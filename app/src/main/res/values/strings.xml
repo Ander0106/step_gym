@@ -1,0 +1,14 @@
+<resources>
+    <string name="app_name">Step_Gym</string>
+    <string name="listo">Listo</string>
+    <string name="hoy_vacio">Aquí verás tu entrenamiento de hoy.</string>
+    <string name="color_de_la_app">Color de la app</string>
+    <string name="color_titulo">Elige tu color</string>
+    <string name="color_descripcion">Cambia los botones y lo que toca ahora.</string>
+    <string name="color_terracota">Terracota</string>
+    <string name="color_terracota_caracter">Cálido</string>
+    <string name="color_azul">Azul</string>
+    <string name="color_azul_caracter">Sereno</string>
+    <string name="color_arena">Arena</string>
+    <string name="color_arena_caracter">Natural</string>
+</resources>
