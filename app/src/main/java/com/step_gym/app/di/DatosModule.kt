@@ -6,10 +6,21 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.room.Room
+import com.step_gym.app.datos.RelojAndroid
+import com.step_gym.app.datos.catalogo.CatalogoAssetsRepository
+import com.step_gym.app.datos.db.NotaDao
 import com.step_gym.app.datos.db.SesionDao
 import com.step_gym.app.datos.db.StepGymDatabase
 import com.step_gym.app.datos.preferencias.PreferenciasDataStoreRepository
+import com.step_gym.app.datos.repositorio.NotaRoomRepository
+import com.step_gym.app.datos.repositorio.SesionRoomRepository
+import com.step_gym.app.descanso.AvisoDescansoAndroid
+import com.step_gym.dominio.contrato.AvisoDescanso
+import com.step_gym.dominio.contrato.CatalogoRepository
+import com.step_gym.dominio.contrato.NotaRepository
 import com.step_gym.dominio.contrato.PreferenciasRepository
+import com.step_gym.dominio.contrato.Reloj
+import com.step_gym.dominio.contrato.SesionRepository
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -25,6 +36,21 @@ abstract class DatosModule {
     @Binds
     abstract fun preferencias(repositorio: PreferenciasDataStoreRepository): PreferenciasRepository
 
+    @Binds
+    abstract fun catalogo(repositorio: CatalogoAssetsRepository): CatalogoRepository
+
+    @Binds
+    abstract fun sesiones(repositorio: SesionRoomRepository): SesionRepository
+
+    @Binds
+    abstract fun notas(repositorio: NotaRoomRepository): NotaRepository
+
+    @Binds
+    abstract fun reloj(reloj: RelojAndroid): Reloj
+
+    @Binds
+    abstract fun avisoDescanso(aviso: AvisoDescansoAndroid): AvisoDescanso
+
     companion object {
         @Provides
         @Singleton
@@ -33,6 +59,9 @@ abstract class DatosModule {
 
         @Provides
         fun sesionDao(base: StepGymDatabase): SesionDao = base.sesionDao()
+
+        @Provides
+        fun notaDao(base: StepGymDatabase): NotaDao = base.notaDao()
 
         @Provides
         @Singleton

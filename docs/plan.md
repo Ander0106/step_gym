@@ -1,6 +1,6 @@
 # Plan de Step_Gym
 
-Estado: aprobado, solo Android. El proyecto base ya compila; sigue la etapa 1.
+Estado: aprobado, solo Android. Etapa 1 construida y probada en emulador; falta completar un entrenamiento real en un teléfono.
 
 ## 1. Qué construimos
 

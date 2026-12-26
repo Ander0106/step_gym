@@ -38,4 +38,12 @@ class PesoTest {
         assertEquals(ColorApp.TERRACOTA, ColorApp.desde("ROSA"))
         assertEquals(ColorApp.TERRACOTA, ColorApp.desde(null))
     }
+
+    @Test
+    fun `convierte a medias unidades y no toca su propia unidad`() {
+        assertEquals(Peso(8800, UnidadPeso.LB), Peso(4000, UnidadPeso.KG).en(UnidadPeso.LB))
+        assertEquals(Peso(4000, UnidadPeso.KG), Peso(8800, UnidadPeso.LB).en(UnidadPeso.KG))
+        assertEquals(Peso(1733, UnidadPeso.KG), Peso(1733, UnidadPeso.KG).en(UnidadPeso.KG))
+        assertEquals(Peso(0, UnidadPeso.LB), Peso(0, UnidadPeso.KG).en(UnidadPeso.LB))
+    }
 }

@@ -40,7 +40,7 @@ import com.step_gym.app.core.diseno.acento
 import com.step_gym.dominio.modelo.ColorApp
 
 @Composable
-fun ColorPantalla(alVolver: () -> Unit, viewModel: ColorViewModel = hiltViewModel()) {
+fun ColorPantalla(alVolver: () -> Unit, viewModel: AjustesViewModel = hiltViewModel()) {
     val elegido by viewModel.color.collectAsStateWithLifecycle()
     ColorContenido(elegido, viewModel::elegir, alVolver)
 }

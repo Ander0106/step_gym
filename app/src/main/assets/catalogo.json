@@ -1,0 +1,300 @@
+{
+  "ejercicios": [
+    {
+      "id": "prensa_piernas",
+      "nombre": "Prensa de piernas",
+      "nivelMinimo": 1,
+      "musculos": [
+        "CUADRICEPS",
+        "GLUTEOS"
+      ],
+      "equipo": "MAQUINA",
+      "medicion": "PESO_REPETICIONES",
+      "conteoPeso": "TOTAL",
+      "pesoInicial": 2000,
+      "pasoPeso": 250,
+      "valorInicial": 12,
+      "valorObjetivo": 12,
+      "ajustes": "Acerca o aleja el asiento hasta que tus rodillas queden dobladas a unos 90° al empezar.",
+      "pasos": [
+        "Apoya toda la espalda y la cadera en el respaldo.",
+        "Pon los pies al ancho de los hombros, en el centro de la plataforma.",
+        "Empuja con todo el pie y vuelve despacio."
+      ],
+      "errores": [
+        "Estirar las rodillas de golpe hasta bloquearlas.",
+        "Despegar la cadera del asiento al bajar."
+      ],
+      "alternativas": [
+        "sentadilla_mancuerna"
+      ],
+      "fuentes": [],
+      "revisadoPor": null
+    },
+    {
+      "id": "extension_piernas",
+      "nombre": "Extensión de piernas",
+      "nivelMinimo": 1,
+      "musculos": [
+        "CUADRICEPS"
+      ],
+      "equipo": "MAQUINA",
+      "medicion": "PESO_REPETICIONES",
+      "conteoPeso": "TOTAL",
+      "pesoInicial": 1000,
+      "pasoPeso": 250,
+      "valorInicial": 12,
+      "valorObjetivo": 12,
+      "ajustes": "La rodilla debe quedar alineada con el eje de la máquina, y el rodillo justo encima del tobillo.",
+      "pasos": [
+        "Siéntate con la espalda apoyada y toma las manijas.",
+        "Estira las piernas sin impulso.",
+        "Baja contando hasta tres."
+      ],
+      "errores": [
+        "Usar impulso para subir el peso.",
+        "Dejar caer el peso al bajar."
+      ],
+      "alternativas": [
+        "subida_cajon"
+      ],
+      "fuentes": [],
+      "revisadoPor": null
+    },
+    {
+      "id": "curl_femoral_sentado",
+      "nombre": "Curl femoral sentado",
+      "nivelMinimo": 1,
+      "musculos": [
+        "FEMORALES"
+      ],
+      "equipo": "MAQUINA",
+      "medicion": "PESO_REPETICIONES",
+      "conteoPeso": "TOTAL",
+      "pesoInicial": 1000,
+      "pasoPeso": 250,
+      "valorInicial": 12,
+      "valorObjetivo": 12,
+      "ajustes": "Alinea la rodilla con el eje de la máquina. El rodillo va detrás del tobillo.",
+      "pasos": [
+        "Ajusta el soporte sobre los muslos para que no se levanten.",
+        "Lleva los talones hacia abajo y atrás.",
+        "Vuelve despacio hasta casi estirar las piernas."
+      ],
+      "errores": [
+        "Arquear la espalda para ayudarte.",
+        "Hacer solo la mitad del recorrido."
+      ],
+      "alternativas": [
+        "peso_muerto_rumano"
+      ],
+      "fuentes": [],
+      "revisadoPor": null
+    },
+    {
+      "id": "elevacion_talones",
+      "nombre": "Elevación de talones",
+      "nivelMinimo": 1,
+      "musculos": [
+        "PANTORRILLAS"
+      ],
+      "equipo": "MANCUERNAS",
+      "medicion": "PESO_REPETICIONES",
+      "conteoPeso": "POR_MANO",
+      "pesoInicial": 400,
+      "pasoPeso": 100,
+      "valorInicial": 12,
+      "valorObjetivo": 12,
+      "ajustes": "Usa un escalón firme. Apoya la mitad delantera del pie y ten algo cerca para sostenerte.",
+      "pasos": [
+        "Baja los talones hasta sentir un estiramiento suave.",
+        "Sube lo más alto que puedas.",
+        "Quédate un segundo arriba y baja lento."
+      ],
+      "errores": [
+        "Rebotar abajo.",
+        "Doblar las rodillas para impulsarte."
+      ],
+      "alternativas": [],
+      "fuentes": [],
+      "revisadoPor": null
+    },
+    {
+      "id": "plancha",
+      "nombre": "Plancha",
+      "nivelMinimo": 1,
+      "musculos": [
+        "ABDOMEN"
+      ],
+      "equipo": "NINGUNO",
+      "medicion": "SEGUNDOS",
+      "conteoPeso": null,
+      "pesoInicial": null,
+      "pasoPeso": null,
+      "valorInicial": 20,
+      "valorObjetivo": 30,
+      "ajustes": "No necesita máquina. Usa una colchoneta.",
+      "pasos": [
+        "Apoya los antebrazos con los codos debajo de los hombros.",
+        "Aprieta abdomen y glúteos.",
+        "Mantén el cuerpo en línea recta y sigue respirando."
+      ],
+      "errores": [
+        "Dejar caer la cadera.",
+        "Aguantar la respiración."
+      ],
+      "alternativas": [
+        "bicho_muerto"
+      ],
+      "fuentes": [],
+      "revisadoPor": null
+    },
+    {
+      "id": "sentadilla_mancuerna",
+      "nombre": "Sentadilla con mancuerna",
+      "nivelMinimo": 1,
+      "musculos": [
+        "CUADRICEPS",
+        "GLUTEOS"
+      ],
+      "equipo": "MANCUERNAS",
+      "medicion": "PESO_REPETICIONES",
+      "conteoPeso": "TOTAL",
+      "pesoInicial": 600,
+      "pasoPeso": 100,
+      "valorInicial": 12,
+      "valorObjetivo": 12,
+      "ajustes": "Sostén una mancuerna vertical pegada al pecho, con las dos manos.",
+      "pasos": [
+        "Pies al ancho de los hombros, puntas un poco hacia afuera.",
+        "Baja como si te sentaras, con el pecho arriba.",
+        "Empuja el suelo para subir."
+      ],
+      "errores": [
+        "Levantar los talones.",
+        "Dejar que las rodillas se junten."
+      ],
+      "alternativas": [],
+      "fuentes": [],
+      "revisadoPor": null
+    },
+    {
+      "id": "subida_cajon",
+      "nombre": "Subida al cajón",
+      "nivelMinimo": 1,
+      "musculos": [
+        "CUADRICEPS",
+        "GLUTEOS"
+      ],
+      "equipo": "MANCUERNAS",
+      "medicion": "PESO_REPETICIONES",
+      "conteoPeso": "POR_MANO",
+      "pesoInicial": 200,
+      "pasoPeso": 100,
+      "valorInicial": 12,
+      "valorObjetivo": 12,
+      "ajustes": "Elige un cajón firme, más bajo que tu rodilla. Haz las repeticiones con cada pierna.",
+      "pasos": [
+        "Apoya todo el pie sobre el cajón.",
+        "Sube empujando con esa pierna.",
+        "Baja despacio, sin dejarte caer."
+      ],
+      "errores": [
+        "Impulsarte con la pierna de abajo.",
+        "Usar un cajón demasiado alto."
+      ],
+      "alternativas": [],
+      "fuentes": [],
+      "revisadoPor": null
+    },
+    {
+      "id": "peso_muerto_rumano",
+      "nombre": "Peso muerto rumano",
+      "nivelMinimo": 1,
+      "musculos": [
+        "FEMORALES"
+      ],
+      "equipo": "MANCUERNAS",
+      "medicion": "PESO_REPETICIONES",
+      "conteoPeso": "POR_MANO",
+      "pesoInicial": 400,
+      "pasoPeso": 100,
+      "valorInicial": 12,
+      "valorObjetivo": 12,
+      "ajustes": "De pie, con una mancuerna en cada mano. Empieza muy liviano para aprender el movimiento.",
+      "pasos": [
+        "Dobla apenas las rodillas.",
+        "Lleva la cadera hacia atrás con la espalda recta.",
+        "Vuelve apretando los glúteos."
+      ],
+      "errores": [
+        "Encorvar la espalda.",
+        "Bajar más de lo que tu flexibilidad permite."
+      ],
+      "alternativas": [],
+      "fuentes": [],
+      "revisadoPor": null
+    },
+    {
+      "id": "bicho_muerto",
+      "nombre": "Bicho muerto",
+      "nivelMinimo": 1,
+      "musculos": [
+        "ABDOMEN"
+      ],
+      "equipo": "NINGUNO",
+      "medicion": "REPETICIONES",
+      "conteoPeso": null,
+      "pesoInicial": null,
+      "pasoPeso": null,
+      "valorInicial": 8,
+      "valorObjetivo": 10,
+      "ajustes": "No necesita máquina. Acuéstate boca arriba en una colchoneta.",
+      "pasos": [
+        "Sube brazos y piernas, con las rodillas a 90°.",
+        "Estira un brazo y la pierna contraria.",
+        "Vuelve y cambia de lado."
+      ],
+      "errores": [
+        "Despegar la zona baja de la espalda.",
+        "Ir demasiado rápido."
+      ],
+      "alternativas": [],
+      "fuentes": [],
+      "revisadoPor": null
+    }
+  ],
+  "rutinas": [
+    {
+      "id": "piernas_abdomen",
+      "nombre": "Piernas y abdomen",
+      "ejercicios": [
+        {
+          "ejercicioId": "prensa_piernas",
+          "series": 3,
+          "valorObjetivo": 12
+        },
+        {
+          "ejercicioId": "extension_piernas",
+          "series": 3,
+          "valorObjetivo": 12
+        },
+        {
+          "ejercicioId": "curl_femoral_sentado",
+          "series": 3,
+          "valorObjetivo": 12
+        },
+        {
+          "ejercicioId": "elevacion_talones",
+          "series": 3,
+          "valorObjetivo": 12
+        },
+        {
+          "ejercicioId": "plancha",
+          "series": 3,
+          "valorObjetivo": 30
+        }
+      ]
+    }
+  ]
+}

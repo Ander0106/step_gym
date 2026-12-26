@@ -6,11 +6,13 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.step_gym.app.core.LocalUnidad
 import com.step_gym.app.core.diseno.Step_GymTheme
-import com.step_gym.app.pantallas.ajustes.ColorViewModel
+import com.step_gym.app.pantallas.ajustes.AjustesViewModel
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -21,10 +23,15 @@ class MainActivity : ComponentActivity() {
         val barras = SystemBarStyle.dark(Color.TRANSPARENT)
         enableEdgeToEdge(statusBarStyle = barras, navigationBarStyle = barras)
         setContent {
-            val viewModel: ColorViewModel = hiltViewModel()
+            val viewModel: AjustesViewModel = hiltViewModel()
             val color by viewModel.color.collectAsStateWithLifecycle()
-            // Hasta leer el color guardado se ve solo el fondo, para no mostrar otro color un instante.
-            color?.let { Step_GymTheme(it) { Navegacion() } }
+            val unidad by viewModel.unidad.collectAsStateWithLifecycle()
+            // Hasta leer lo guardado se ve solo el fondo, para no mostrar otro color un instante.
+            val colorElegido = color ?: return@setContent
+            val unidadElegida = unidad ?: return@setContent
+            CompositionLocalProvider(LocalUnidad provides unidadElegida) {
+                Step_GymTheme(colorElegido) { Navegacion() }
+            }
         }
     }
 }

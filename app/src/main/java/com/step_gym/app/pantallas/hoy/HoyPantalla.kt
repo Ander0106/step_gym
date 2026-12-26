@@ -1,45 +1,325 @@
 package com.step_gym.app.pantallas.hoy
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.step_gym.app.R
-import com.step_gym.app.core.diseno.Step_GymTheme
+import com.step_gym.app.core.LocalUnidad
+import com.step_gym.app.core.diseno.BotonPrincipal
+import com.step_gym.app.core.diseno.BotonSecundario
+import com.step_gym.app.core.diseno.Iconos
+import com.step_gym.app.core.diseno.Opciones
+import com.step_gym.app.core.diseno.Tarjeta
+import com.step_gym.app.core.diseno.Titulo
+import com.step_gym.app.core.diseno.figura.FiguraEjercicio
+import com.step_gym.app.core.textoFecha
+import com.step_gym.app.core.textoSeries
+import com.step_gym.app.pantallas.ajustes.AjustesViewModel
+import com.step_gym.dominio.modelo.UnidadPeso
 
-/** Pantalla base. La rutina del día se agrega en la etapa 1. */
 @Composable
-fun HoyPantalla(alAbrirColor: () -> Unit) {
+fun HoyPantalla(
+    alEntrenar: () -> Unit,
+    alVerResumen: (sesionId: String) -> Unit,
+    alVerEjercicio: (id: String) -> Unit,
+    alAbrirColor: () -> Unit,
+    viewModel: HoyViewModel = hiltViewModel(),
+    ajustes: AjustesViewModel = hiltViewModel(),
+) {
+    val estado by viewModel.estado.collectAsStateWithLifecycle()
     Scaffold { margen ->
-        Column(
-            modifier = Modifier.fillMaxSize().padding(margen).padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium)
-            Text(
-                stringResource(R.string.hoy_vacio),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+        estado?.let {
+            Contenido(
+                estado = it,
+                margen = margen,
+                alEmpezar = { viewModel.empezar(alEntrenar) },
+                alVerResumen = alVerResumen,
+                alVerEjercicio = alVerEjercicio,
+                alAbrirColor = alAbrirColor,
+                alElegirUnidad = ajustes::elegir,
             )
-            Button(onClick = alAbrirColor, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                Text(stringResource(R.string.color_de_la_app))
+        }
+    }
+}
+
+@Composable
+private fun Contenido(
+    estado: HoyEstado,
+    margen: PaddingValues,
+    alEmpezar: () -> Unit,
+    alVerResumen: (String) -> Unit,
+    alVerEjercicio: (String) -> Unit,
+    alAbrirColor: () -> Unit,
+    alElegirUnidad: (UnidadPeso) -> Unit,
+) {
+    LazyColumn(Modifier.fillMaxSize().padding(margen), contentPadding = PaddingValues(18.dp)) {
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                Encabezado(estado)
+                Semana(estado.semana)
+                estado.terminadaHoy?.let { id ->
+                    Tarjeta {
+                        Titulo(stringResource(R.string.hoy_hecho))
+                        BotonPrincipal(
+                            stringResource(R.string.hoy_ver_resumen),
+                            { alVerResumen(id) },
+                            Modifier.padding(vertical = 10.dp),
+                        )
+                        BotonSecundario(stringResource(R.string.hoy_otra_vez), alEmpezar, Modifier.fillMaxWidth())
+                    }
+                }
+            }
+        }
+        item { Box(Modifier.size(18.dp)) }
+        itemsIndexed(estado.paradas, key = { i, _ -> i }) { i, parada ->
+            ParadaCamino(
+                parada = parada,
+                actual = i == estado.actual,
+                subtitulo = if (estado.enCurso) {
+                    stringResource(R.string.entreno_posicion, i + 1, estado.paradas.size)
+                } else {
+                    stringResource(R.string.hoy_primer_ejercicio)
+                },
+                boton = stringResource(if (estado.enCurso) R.string.hoy_continuar else R.string.hoy_empezar),
+                primera = i == 0,
+                ultima = i == estado.paradas.lastIndex,
+                alEmpezar = alEmpezar,
+                alVerEjercicio = { alVerEjercicio(parada.ejercicio.id) },
+            )
+        }
+        item {
+            Column(Modifier.padding(top = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Titulo(stringResource(R.string.hoy_ajustes))
+                Surface(
+                    onClick = alAbrirColor,
+                    color = MaterialTheme.colorScheme.surfaceContainer,
+                    shape = MaterialTheme.shapes.large,
+                ) {
+                    Row(
+                        Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    ) {
+                        Box(Modifier.size(28.dp).background(MaterialTheme.colorScheme.primary, CircleShape))
+                        Text(stringResource(R.string.color_de_la_app), Modifier.weight(1f))
+                        Icon(Iconos.Siguiente, contentDescription = null)
+                    }
+                }
+                Tarjeta {
+                    Text(stringResource(R.string.unidad_de_peso))
+                    Opciones(
+                        opciones = listOf(
+                            UnidadPeso.KG to stringResource(R.string.unidad_kilos),
+                            UnidadPeso.LB to stringResource(R.string.unidad_libras),
+                        ),
+                        elegida = LocalUnidad.current,
+                        alElegir = alElegirUnidad,
+                        modifier = Modifier.padding(top = 10.dp),
+                    )
+                }
             }
         }
     }
 }
 
-@Preview
 @Composable
-private fun HoyPreview() {
-    Step_GymTheme { HoyPantalla {} }
+private fun Encabezado(estado: HoyEstado) {
+    Column {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                stringResource(R.string.hoy_saludo),
+                Modifier.weight(1f),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            if (estado.semanasSeguidas > 0) {
+                Icon(Iconos.Racha, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                Text(
+                    pluralStringResource(R.plurals.hoy_racha, estado.semanasSeguidas, estado.semanasSeguidas),
+                    Modifier.padding(start = 4.dp),
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
+        }
+        Text(
+            estado.rutina,
+            Modifier.semantics { heading() },
+            style = MaterialTheme.typography.headlineMedium,
+            fontWeight = FontWeight.SemiBold,
+        )
+    }
 }
+
+@Composable
+private fun Semana(dias: List<DiaSemana>) {
+    val esquema = MaterialTheme.colorScheme
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        dias.forEach { dia ->
+            val fecha = textoFecha(dia.fecha)
+            val leido = when {
+                dia.entrenado -> stringResource(R.string.hoy_dia_entrenado, fecha)
+                dia.esHoy -> stringResource(R.string.hoy_dia_actual, fecha)
+                else -> fecha
+            }
+            val (fondo, texto) = when {
+                dia.entrenado -> esquema.tertiary to esquema.onTertiary
+                dia.esHoy -> esquema.primary to esquema.onPrimary
+                else -> esquema.surfaceContainer to esquema.onSurface
+            }
+            Column(
+                Modifier.clearAndSetSemantics { contentDescription = leido },
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Text(
+                    INICIALES[dia.fecha.dayOfWeek.value - 1],
+                    style = MaterialTheme.typography.labelLarge,
+                )
+                Box(Modifier.size(38.dp).background(fondo, CircleShape), contentAlignment = Alignment.Center) {
+                    if (dia.entrenado) {
+                        Icon(Iconos.Check, contentDescription = null, Modifier.size(20.dp), tint = texto)
+                    } else {
+                        Text(
+                            dia.fecha.dayOfMonth.toString(),
+                            color = texto,
+                            maxLines = 1,
+                            style = MaterialTheme.typography.labelLarge,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+private val INICIALES = listOf("L", "M", "M", "J", "V", "S", "D")
+
+@Composable
+private fun ParadaCamino(
+    parada: Parada,
+    actual: Boolean,
+    subtitulo: String,
+    boton: String,
+    primera: Boolean,
+    ultima: Boolean,
+    alEmpezar: () -> Unit,
+    alVerEjercicio: () -> Unit,
+) {
+    val esquema = MaterialTheme.colorScheme
+    val ejercicio = parada.ejercicio
+    val estadoTexto = when {
+        parada.completo -> stringResource(R.string.hoy_completado)
+        parada.ultimaVez != null ->
+            stringResource(R.string.hoy_ultima_vez, textoSeries(parada.ultimaVez.series, ejercicio.medicion))
+        else -> stringResource(R.string.hoy_sin_registros)
+    }
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .drawBehind {
+                // Línea de puntos que une los ejercicios, de centro a centro.
+                val x = COLUMNA.toPx() / 2
+                val medio = size.height / 2
+                drawLine(
+                    color = esquema.outlineVariant,
+                    start = Offset(x, if (primera) medio else 0f),
+                    end = Offset(x, if (ultima) medio else size.height),
+                    strokeWidth = 5.dp.toPx(),
+                    cap = StrokeCap.Round,
+                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(0.1f, 11.dp.toPx())),
+                )
+            }
+            .padding(vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        val borde = when {
+            actual -> esquema.primary
+            parada.completo -> esquema.tertiary
+            else -> esquema.surfaceVariant
+        }
+        Box(Modifier.width(COLUMNA), contentAlignment = Alignment.Center) {
+            Box(
+                Modifier
+                    .size(if (actual) 78.dp else 62.dp)
+                    .clip(CircleShape)
+                    .background(esquema.surfaceVariant)
+                    .border(4.dp, borde, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                FiguraEjercicio(ejercicio.id, Modifier.fillMaxSize().padding(8.dp))
+            }
+        }
+        val abrir = Modifier.clickable(
+            onClickLabel = stringResource(R.string.hoy_ver_como),
+            onClick = alVerEjercicio,
+        )
+        if (actual) {
+            Tarjeta(Modifier.padding(start = 12.dp)) {
+                Column(Modifier.fillMaxWidth().then(abrir)) {
+                    Text(subtitulo, color = esquema.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+                    Titulo(ejercicio.nombre)
+                    Text(estadoTexto, color = esquema.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+                }
+                BotonPrincipal(boton, alEmpezar, Modifier.padding(top = 10.dp), Iconos.Empezar)
+            }
+        } else {
+            Column(
+                Modifier
+                    .padding(start = 12.dp)
+                    .fillMaxWidth()
+                    .clip(MaterialTheme.shapes.medium)
+                    .then(abrir)
+                    .heightIn(min = 56.dp)
+                    .padding(4.dp),
+                verticalArrangement = Arrangement.Center,
+            ) {
+                Text(ejercicio.nombre, fontWeight = FontWeight.Bold)
+                Text(
+                    estadoTexto,
+                    color = if (parada.completo) esquema.tertiary else esquema.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+        }
+    }
+}
+
+private val COLUMNA = 80.dp

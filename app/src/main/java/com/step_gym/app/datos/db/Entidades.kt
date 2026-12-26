@@ -66,3 +66,10 @@ data class SerieEntity(
     val segundos: Int? = null,
     @ColumnInfo(name = "registrada_en") val registradaEn: Long,
 )
+
+@Entity(tableName = "nota_ejercicio")
+data class NotaEntity(
+    @PrimaryKey @ColumnInfo(name = "ejercicio_id") val ejercicioId: String,
+    val texto: String,
+    @ColumnInfo(name = "actualizada_en") val actualizadaEn: Long,
+)

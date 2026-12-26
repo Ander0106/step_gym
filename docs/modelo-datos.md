@@ -68,10 +68,13 @@ FROM sesion_ejercicio se
 JOIN sesion s ON s.id = se.sesion_id
 WHERE se.ejercicio_id = :ejercicio
   AND s.estado = 'TERMINADA'
+  AND s.iniciada_en < :antesDe
   AND EXISTS (SELECT 1 FROM serie r WHERE r.sesion_ejercicio_id = se.id)
 ORDER BY s.iniciada_en DESC
 LIMIT 1;
 ```
+
+`:antesDe` permite que el resumen compare con la sesión anterior y no consigo misma.
 
 ## Tablas que llegan después
 
@@ -92,10 +95,13 @@ Se agregan con una migración en su etapa, para no crear tablas que nadie usa.
   "id": "prensa_piernas",
   "nombre": "Prensa de piernas",
   "nivelMinimo": 1,
-  "musculos": ["cuadriceps", "gluteos"],
-  "equipo": "maquina",
+  "musculos": ["CUADRICEPS", "GLUTEOS"],
+  "equipo": "MAQUINA",
   "medicion": "PESO_REPETICIONES",
   "conteoPeso": "TOTAL",
+  "pesoInicial": 2000,
+  "pasoPeso": 250,
+  "valorInicial": 12,
   "ajustes": "...",
   "pasos": ["..."],
   "errores": ["..."],
@@ -104,5 +110,7 @@ Se agregan con una migración en su etapa, para no crear tablas que nadie usa.
   "revisadoPor": null
 }
 ```
+
+`pesoInicial` es lo que aparece la primera vez y `pasoPeso` lo que suman los botones, en centésimas de kilo. El archivo es `app/src/main/assets/catalogo.json` y también contiene las rutinas.
 
 El `id` y el significado del peso nunca cambian. Si un ejercicio pasa a medirse de otra forma, se crea uno nuevo.

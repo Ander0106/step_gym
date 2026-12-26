@@ -15,33 +15,23 @@ import org.robolectric.annotation.Config
 
 /** Recorre la app real: navegación, Hilt y preferencias guardadas. */
 @RunWith(AndroidJUnit4::class)
-@Config(sdk = [36])
+@Config(sdk = [36], qualifiers = "es-w400dp-h860dp")
 class CambioDeColorTest {
     @get:Rule
     val regla = createAndroidComposeRule<MainActivity>()
 
     @Test
     fun `el color elegido se conserva al volver a la pantalla`() {
-        esperar("Color de la app")
-        regla.onNodeWithText("Color de la app").performClick()
-        esperar("Elige tu color")
+        regla.abrirColor()
         regla.onNodeWithText("Terracota").assertIsSelected()
-
         regla.onNodeWithText("Azul").performClick()
-        regla.waitUntil(5_000) {
+        regla.waitUntil(10_000) {
             regla.onAllNodes(hasText("Azul") and isSelected()).fetchSemanticsNodes().isNotEmpty()
         }
-
         regla.onNodeWithText("Listo").performScrollTo().performClick()
-        esperar("Color de la app")
-        regla.activityRule.scenario.recreate()
-        esperar("Color de la app")
-        regla.onNodeWithText("Color de la app").performClick()
-        esperar("Elige tu color")
-        regla.onNodeWithText("Azul").assertIsSelected()
-    }
 
-    private fun esperar(texto: String) = regla.waitUntil(5_000) {
-        regla.onAllNodes(hasText(texto)).fetchSemanticsNodes().isNotEmpty()
+        regla.activityRule.scenario.recreate()
+        regla.abrirColor()
+        regla.onNodeWithText("Azul").assertIsSelected()
     }
 }

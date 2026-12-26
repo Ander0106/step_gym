@@ -34,6 +34,7 @@ Step_Gym/
     datos/catalogo/             lectura del JSON
     datos/preferencias/         color y ajustes
     datos/repositorio/          implementan los contratos del dominio
+    descanso/                   aviso de fin de descanso
     di/                         módulos de Hilt
     pantallas/hoy/              pantalla, ViewModel y estado juntos
     pantallas/entrenamiento/
@@ -59,10 +60,11 @@ Comprobadas al compilar el proyecto. La lista exacta está en `gradle/libs.versi
 | Room | 2.8.5 |
 | Navigation Compose | 2.10.2 |
 | DataStore | 1.3.0 |
+| Serialización JSON | 1.9.0 |
 | Java para compilar | 25, el incluido en Android Studio |
 | Android mínimo / objetivo | API 26 / API 37 |
 
-La lectura del JSON se agrega junto con el catálogo. CameraX y BiometricPrompt entran en la etapa 4, no antes.
+CameraX y BiometricPrompt entran en la etapa 4, no antes.
 
 ## 4. Ejemplo: guardar una serie
 
@@ -85,9 +87,15 @@ Si falla el guardado, la serie no aparece como hecha y se muestra un error con o
 | Dos módulos | Uno solo, o uno por pantalla | Protege las reglas sin complicar la compilación |
 | Casos de uso solo si hay lógica | Una clase por cada acción | Evita clases que solo reenvían llamadas |
 
-### Por validar en la etapa 1
+### Aviso de fin de descanso
 
-El aviso de fin de descanso **con la pantalla apagada**. Android limita las alarmas exactas y el trabajo en segundo plano, y cada fabricante se comporta distinto. Se prueba en teléfonos reales antes de elegir la solución.
+`DescansoService` es un servicio en primer plano de tipo `shortService`. No necesita el permiso de alarmas exactas y Android le garantiza unos 3 minutos, por eso el descanso llega como máximo a 2:45.
+
+- Con permiso de notificaciones: notificación con sonido y vibración. Sin permiso: solo vibración.
+- La cuenta en pantalla usa un reloj que no cambia si se cambia la hora del teléfono.
+- Si Android cierra la app durante el descanso, el aviso se programa otra vez al volver al entrenamiento.
+
+Comprobado en un emulador con Android 16 en reposo profundo. **Falta comprobarlo en teléfonos reales**: algunos fabricantes cierran los servicios para ahorrar batería.
 
 ## 6. Pruebas
 

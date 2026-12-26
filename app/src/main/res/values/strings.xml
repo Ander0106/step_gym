@@ -1,7 +1,189 @@
 <resources>
     <string name="app_name">Step_Gym</string>
     <string name="listo">Listo</string>
-    <string name="hoy_vacio">Aquí verás tu entrenamiento de hoy.</string>
+    <string name="volver">Volver</string>
+    <string name="guardar">Guardar</string>
+    <string name="cancelar">Cancelar</string>
+    <string name="unir">%1$s · %2$s</string>
+    <string name="peso_kg">%1$s kg</string>
+    <string name="peso_lb">%1$s lb</string>
+    <string name="serie_peso">%1$s × %2$d</string>
+    <string name="serie_repeticiones">%1$d rep.</string>
+    <string name="serie_segundos">%1$d s</string>
+    <plurals name="repeticiones">
+        <item quantity="one">%1$s repetición</item>
+        <item quantity="many">%1$s repeticiones</item>
+        <item quantity="other">%1$s repeticiones</item>
+    </plurals>
+
+    <string name="musculo_cuadriceps">cuádriceps</string>
+    <string name="musculo_gluteos">glúteos</string>
+    <string name="musculo_femorales">parte de atrás del muslo</string>
+    <string name="musculo_pantorrillas">pantorrillas</string>
+    <string name="musculo_abdomen">abdomen</string>
+
+    <string name="hoy_saludo">Hola, hoy te toca</string>
+    <plurals name="hoy_racha">
+        <item quantity="one">%1$d semana</item>
+        <item quantity="many">%1$d semanas</item>
+        <item quantity="other">%1$d semanas</item>
+    </plurals>
+    <string name="hoy_dia_entrenado">%1$s, entrenaste</string>
+    <string name="hoy_dia_actual">%1$s, hoy</string>
+    <string name="hoy_primer_ejercicio">Primer ejercicio</string>
+    <string name="hoy_ultima_vez">Última vez: %1$s</string>
+    <string name="hoy_sin_registros">Aún sin registros</string>
+    <string name="hoy_completado">Completado</string>
+    <string name="hoy_empezar">Empezar</string>
+    <string name="hoy_continuar">Continuar</string>
+    <string name="hoy_hecho">Entrenamiento de hoy completo</string>
+    <string name="hoy_ver_resumen">Ver resumen</string>
+    <string name="hoy_otra_vez">Entrenar otra vez</string>
+    <string name="hoy_ver_como">ver cómo se hace</string>
+    <string name="hoy_ajustes">Ajustes</string>
+
+    <string name="entreno_salir">Salir</string>
+    <string name="entreno_terminar">Terminar</string>
+    <string name="entreno_posicion">Ejercicio %1$d de %2$d</string>
+    <string name="entreno_serie">Serie %1$d de %2$d</string>
+    <string name="entreno_series_listas">%1$d series listas</string>
+    <string name="entreno_ultima_vez">La última vez, %1$s</string>
+    <string name="entreno_primera_vez">Es tu primera vez. Empieza liviano: deberías terminar sintiendo que podías hacer unas 3 repeticiones más.</string>
+    <string name="entreno_primera_vez_sin_peso">Es tu primera vez. Hazlo con calma y detente si pierdes la postura.</string>
+    <string name="entreno_objetivo_repeticiones">Objetivo: %1$d repeticiones por serie</string>
+    <string name="entreno_objetivo_segundos">Objetivo: %1$d segundos por serie</string>
+    <string name="entreno_kilos">kilos</string>
+    <string name="entreno_kilos_mano">kilos por mano</string>
+    <string name="entreno_libras">libras</string>
+    <string name="entreno_libras_mano">libras por mano</string>
+    <string name="entreno_repeticiones">repeticiones</string>
+    <string name="entreno_segundos">segundos</string>
+    <string name="entreno_bajar">Bajar %1$s</string>
+    <string name="entreno_subir">Subir %1$s</string>
+    <string name="entreno_error_peso">Escribe el peso. Usa 0 si es sin peso.</string>
+    <string name="entreno_error_valor">Escribe un número mayor que 0.</string>
+    <string name="entreno_error_guardar">No se pudo guardar la serie. Inténtalo otra vez.</string>
+    <string name="entreno_serie_lista">Serie lista</string>
+    <string name="entreno_siguiente">Siguiente: %1$s</string>
+    <string name="entreno_terminar_todo">Terminar entrenamiento</string>
+    <string name="entreno_como">Cómo se hace</string>
+    <string name="entreno_anterior">Anterior</string>
+    <string name="entreno_pasar">Pasar al siguiente</string>
+    <string name="entreno_serie_hecha">Serie %1$d: %2$s</string>
+    <string name="entreno_corregir">Corregir</string>
+    <string name="entreno_corregir_serie">Corregir serie %1$d</string>
+    <string name="entreno_corrigiendo">Corrigiendo serie %1$d</string>
+    <string name="entreno_guardar_cambio">Guardar cambio</string>
+    <string name="entreno_seguir">Seguir entrenando</string>
+    <string name="entreno_guardar_terminar">Terminar y guardar</string>
+    <string name="entreno_descartar">Descartar</string>
+    <string name="entreno_dialogo_terminar">¿Terminar ahora?</string>
+    <string name="entreno_dialogo_terminar_texto">Se guardan las series que ya registraste.</string>
+    <string name="entreno_dialogo_descartar">¿Descartar este entrenamiento?</string>
+    <string name="entreno_dialogo_descartar_texto">Lo que registraste hoy no contará en tu progreso.</string>
+    <string name="entreno_dialogo_vacio">Todavía no registraste ninguna serie</string>
+    <string name="entreno_dialogo_vacio_texto">Puedes seguir o descartar este entrenamiento.</string>
+
+    <string name="sugerencia_subir">Completaste todo dos veces seguidas. Hoy prueba con %1$s.</string>
+    <string name="sugerencia_confirmar">Repite %1$s. Si completas las %2$d series de %3$d sin llegar al límite, la próxima vez subes.</string>
+    <string name="sugerencia_consolidar">Repite %1$s. La última vez completaste todo, pero sin margen para más.</string>
+    <string name="sugerencia_completar">Repite %1$s y busca %2$d repeticiones en las %3$d series.</string>
+    <string name="sugerencia_aliviar">La última vez llegaste al límite. Repite el peso, o bájalo un poco si te cuesta.</string>
+    <string name="sugerencia_sumar">Ya llegas al objetivo. Intenta sumar un poco más.</string>
+    <plurals name="sugerencia_mantener_repeticiones">
+        <item quantity="one">Intenta mantener %1$d repetición en las %2$d series.</item>
+        <item quantity="many">Intenta mantener %1$d repeticiones en las %2$d series.</item>
+        <item quantity="other">Intenta mantener %1$d repeticiones en las %2$d series.</item>
+    </plurals>
+    <plurals name="sugerencia_mantener_segundos">
+        <item quantity="one">Intenta mantener %1$d segundo en las %2$d series.</item>
+        <item quantity="many">Intenta mantener %1$d segundos en las %2$d series.</item>
+        <item quantity="other">Intenta mantener %1$d segundos en las %2$d series.</item>
+    </plurals>
+
+    <string name="esfuerzo_repeticiones">¿Cuántas repeticiones más podías hacer?</string>
+    <string name="esfuerzo_segundos">¿Cuántos segundos más podías aguantar?</string>
+    <string name="esfuerzo_ninguna">Ninguna</string>
+    <string name="esfuerzo_1_o_2">1 o 2</string>
+    <string name="esfuerzo_3_o_mas">3 o más</string>
+    <string name="esfuerzo_ninguno">Ninguno</string>
+    <string name="esfuerzo_unos_5">Unos 5</string>
+    <string name="esfuerzo_10_o_mas">10 o más</string>
+
+    <string name="nota">Nota</string>
+    <string name="nota_editar">Cambiar nota</string>
+    <string name="nota_titulo">Nota para la próxima vez</string>
+    <string name="nota_ejemplo">Ej.: asiento en posición 4</string>
+    <string name="nota_tuya">Tu nota: %1$s</string>
+    <string name="opciones_ocupada">Está ocupada</string>
+    <string name="opciones_otra">Otra opción</string>
+    <string name="opciones_titulo">Cambiar por hoy</string>
+    <string name="opciones_texto">Trabaja lo mismo y guarda su propio historial.</string>
+
+    <string name="descanso_restante">Descanso: %1$d segundos</string>
+    <string name="descanso_mas">+15 s</string>
+    <string name="descanso_mas_leer">Sumar 15 segundos</string>
+    <string name="descanso_saltar">Saltar descanso</string>
+    <string name="descanso_titulo">Descansando</string>
+    <string name="descanso_fin">Descanso terminado</string>
+    <string name="descanso_fin_texto">Ya puedes hacer la siguiente serie.</string>
+    <string name="descanso_canal_cuenta">Cuenta del descanso</string>
+    <string name="descanso_canal_fin">Fin del descanso</string>
+
+    <string name="resumen_titulo">¡Lo lograste!</string>
+    <plurals name="resumen_ejercicios">
+        <item quantity="one">ejercicio</item>
+        <item quantity="many">ejercicios</item>
+        <item quantity="other">ejercicios</item>
+    </plurals>
+    <plurals name="resumen_series">
+        <item quantity="one">serie</item>
+        <item quantity="many">series</item>
+        <item quantity="other">series</item>
+    </plurals>
+    <string name="resumen_minutos">min</string>
+    <string name="resumen_hecho">Lo que hiciste</string>
+    <string name="resumen_primera_vez">Primer registro</string>
+    <string name="resumen_seguir">Faltó algo, seguir entrenando</string>
+    <string name="resumen_igual">Igual que la última vez</string>
+    <string name="resumen_subio">Subiste %1$s</string>
+    <string name="resumen_bajo">%1$s menos que la última vez</string>
+    <plurals name="resumen_mas_repeticiones">
+        <item quantity="one">%1$d repetición más que la última vez</item>
+        <item quantity="many">%1$d repeticiones más que la última vez</item>
+        <item quantity="other">%1$d repeticiones más que la última vez</item>
+    </plurals>
+    <plurals name="resumen_menos_repeticiones">
+        <item quantity="one">%1$d repetición menos que la última vez</item>
+        <item quantity="many">%1$d repeticiones menos que la última vez</item>
+        <item quantity="other">%1$d repeticiones menos que la última vez</item>
+    </plurals>
+    <plurals name="resumen_mas_segundos">
+        <item quantity="one">%1$d segundo más que la última vez</item>
+        <item quantity="many">%1$d segundos más que la última vez</item>
+        <item quantity="other">%1$d segundos más que la última vez</item>
+    </plurals>
+    <plurals name="resumen_menos_segundos">
+        <item quantity="one">%1$d segundo menos que la última vez</item>
+        <item quantity="many">%1$d segundos menos que la última vez</item>
+        <item quantity="other">%1$d segundos menos que la última vez</item>
+    </plurals>
+
+    <string name="ejercicio_dibujo">Dibujo de %1$s</string>
+    <string name="ejercicio_trabaja">Trabaja: %1$s</string>
+    <string name="ejercicio_historial">Tu historial</string>
+    <string name="ejercicio_sin_historial">Aquí verás tus marcas después de la primera sesión.</string>
+    <string name="ejercicio_antes">Antes de empezar</string>
+    <string name="ejercicio_pasos">Pasos</string>
+    <string name="ejercicio_paso">%1$d. %2$s</string>
+    <string name="ejercicio_errores">Errores comunes</string>
+    <string name="ejercicio_otra_opcion">Otra opción</string>
+    <string name="ejercicio_cuidado">Si sientes dolor, detente.</string>
+    <string name="ejercicio_sin_revisar">Un entrenador todavía no revisó estas indicaciones.</string>
+
+    <string name="unidad_de_peso">Unidad de peso</string>
+    <string name="unidad_kilos">Kilos</string>
+    <string name="unidad_libras">Libras</string>
     <string name="color_de_la_app">Color de la app</string>
     <string name="color_titulo">Elige tu color</string>
     <string name="color_descripcion">Cambia los botones y lo que toca ahora.</string>

@@ -1,6 +1,7 @@
 package com.step_gym.app.core.diseno
 
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import com.step_gym.dominio.modelo.ColorApp
 
@@ -48,3 +49,17 @@ internal fun esquemaDe(color: ColorApp) = darkColorScheme(
     error = Error,
     onError = Fondo,
 )
+
+/** Ropa de los dibujos. Combina con el color elegido sin perderse en el fondo. */
+data class Ropa(val camiseta: Color, val short: Color)
+
+internal fun ropaDe(color: ColorApp) = when (color) {
+    ColorApp.TERRACOTA -> Ropa(Texto, Color(0xFF74878F))
+    ColorApp.AZUL -> Ropa(color.acento, Color(0xFFEEF1F4))
+    ColorApp.ARENA -> Ropa(Texto, Color(0xFF6F8A76))
+}
+
+val LocalRopa = staticCompositionLocalOf { ropaDe(ColorApp.INICIAL) }
+
+/** Amarillo de aviso, igual con cualquier color. */
+val ColorAviso = Color(0xFFE3C27A)
