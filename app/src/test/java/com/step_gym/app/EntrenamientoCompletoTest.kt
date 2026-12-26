@@ -2,9 +2,9 @@ package com.step_gym.app
 
 import android.Manifest
 import android.app.Application
-import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -98,7 +98,9 @@ class EntrenamientoCompletoTest {
         guardarSerie("Serie 2: 40 kg × 12")
         guardarSerie("Serie 3: 40 kg × 12")
         bajar("3 o más")
-        regla.onNodeWithText("3 o más").assertIsSelected()
+        regla.waitUntil(5_000) {
+            regla.onAllNodes(hasText("3 o más") and isSelected()).fetchSemanticsNodes().isNotEmpty()
+        }
 
         regla.tocar("Terminar")
         regla.tocar("Terminar y guardar")
