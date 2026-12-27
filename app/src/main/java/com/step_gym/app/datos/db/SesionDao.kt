@@ -15,8 +15,21 @@ interface SesionDao {
     @Query("SELECT * FROM sesion WHERE estado = 'EN_CURSO' ORDER BY iniciada_en DESC LIMIT 1")
     fun observarEnCurso(): Flow<SesionCompleta?>
 
-    @Query("SELECT id, fecha_local FROM sesion WHERE estado = 'TERMINADA' ORDER BY iniciada_en DESC")
+    @Query("SELECT id, rutina_id, fecha_local FROM sesion WHERE estado = 'TERMINADA' ORDER BY iniciada_en DESC")
     fun observarTerminadas(): Flow<List<SesionFecha>>
+
+    @Query(
+        """
+        SELECT se.ejercicio_id, s.fecha_local, r.peso_centesimas, r.unidad,
+               COALESCE(r.repeticiones, r.segundos, 0) AS valor
+        FROM serie r
+        JOIN sesion_ejercicio se ON se.id = r.sesion_ejercicio_id
+        JOIN sesion s ON s.id = se.sesion_id
+        WHERE s.estado = 'TERMINADA'
+        ORDER BY s.iniciada_en, se.orden, r.numero
+        """,
+    )
+    fun observarMarcas(): Flow<List<FilaMarca>>
 
     @Transaction
     @Query("SELECT * FROM sesion WHERE id = :id")

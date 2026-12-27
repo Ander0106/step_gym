@@ -51,4 +51,4 @@ data class Registro(
 )
 
 /** Una sesión terminada, sin sus series. */
-data class SesionTerminada(val id: String, val fecha: LocalDate)
+data class SesionTerminada(val id: String, val rutinaId: String, val fecha: LocalDate)

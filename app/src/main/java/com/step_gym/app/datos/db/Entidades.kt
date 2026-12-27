@@ -67,6 +67,17 @@ data class SerieEntity(
     @ColumnInfo(name = "registrada_en") val registradaEn: Long,
 )
 
+/** Una por día. Al menos uno de peso y foto tiene valor. */
+@Entity(tableName = "medicion")
+data class MedicionEntity(
+    @PrimaryKey @ColumnInfo(name = "fecha_local") val fechaLocal: String,
+    @ColumnInfo(name = "peso_centesimas") val pesoCentesimas: Int? = null,
+    val unidad: UnidadPeso? = null,
+    /** Nombre del archivo en la carpeta privada de fotos. */
+    val foto: String? = null,
+    @ColumnInfo(name = "actualizada_en") val actualizadaEn: Long,
+)
+
 @Entity(tableName = "nota_ejercicio")
 data class NotaEntity(
     @PrimaryKey @ColumnInfo(name = "ejercicio_id") val ejercicioId: String,

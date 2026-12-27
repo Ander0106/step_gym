@@ -1,9 +1,12 @@
 package com.step_gym.app
 
 import com.step_gym.dominio.contrato.AvisoDescanso
+import com.step_gym.dominio.contrato.AvisoRecordatorio
 import com.step_gym.dominio.contrato.PreferenciasRepository
 import com.step_gym.dominio.contrato.Reloj
 import com.step_gym.dominio.modelo.ColorApp
+import com.step_gym.dominio.modelo.PlanElegido
+import com.step_gym.dominio.modelo.Recordatorio
 import com.step_gym.dominio.modelo.UnidadPeso
 import java.time.LocalDate
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -31,14 +34,41 @@ class AvisoFalso : AvisoDescanso {
     }
 }
 
+class RecordatorioFalso : AvisoRecordatorio {
+    var ultimo: Recordatorio? = null
+    override fun programar(recordatorio: Recordatorio) {
+        ultimo = recordatorio
+    }
+}
+
 class PreferenciasFalsas : PreferenciasRepository {
     override val color = MutableStateFlow(ColorApp.INICIAL)
     override val unidad = MutableStateFlow(UnidadPeso.INICIAL)
+    override val plan = MutableStateFlow<PlanElegido?>(null)
+    override val proponerNivelDesde = MutableStateFlow(0)
+    override val bloquearFotos = MutableStateFlow(false)
+    override val recordatorio = MutableStateFlow<Recordatorio?>(null)
     override suspend fun cambiarColor(color: ColorApp) {
         this.color.value = color
     }
 
     override suspend fun cambiarUnidad(unidad: UnidadPeso) {
         this.unidad.value = unidad
+    }
+
+    override suspend fun elegirPlan(plan: PlanElegido) {
+        this.plan.value = plan
+    }
+
+    override suspend fun posponerNivel(sesiones: Int) {
+        proponerNivelDesde.value = sesiones
+    }
+
+    override suspend fun cambiarBloqueo(activo: Boolean) {
+        bloquearFotos.value = activo
+    }
+
+    override suspend fun cambiarRecordatorio(recordatorio: Recordatorio) {
+        this.recordatorio.value = recordatorio
     }
 }

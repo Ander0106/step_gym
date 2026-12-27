@@ -1,4 +1,4 @@
--- Step_Gym, base de datos versión 1 (etapa 1).
+-- Step_Gym, base de datos versión 3 (etapa 4).
 -- Referencia de diseño: en la app, Room genera estas tablas desde las entidades.
 -- Horas en milisegundos UTC. Peso en centésimas de su unidad: 17,5 kg = 1750 KG.
 
@@ -41,3 +41,19 @@ CREATE TABLE serie (
   FOREIGN KEY (sesion_ejercicio_id) REFERENCES sesion_ejercicio (id) ON DELETE CASCADE
 );
 CREATE UNIQUE INDEX index_serie_sesion_ejercicio_id_numero ON serie (sesion_ejercicio_id, numero);
+
+-- Desde la versión 2.
+CREATE TABLE nota_ejercicio (
+  ejercicio_id   TEXT    NOT NULL PRIMARY KEY,
+  texto          TEXT    NOT NULL,
+  actualizada_en INTEGER NOT NULL
+);
+
+-- Desde la versión 3.
+CREATE TABLE medicion (
+  fecha_local     TEXT    NOT NULL PRIMARY KEY, -- una por día
+  peso_centesimas INTEGER,
+  unidad          TEXT,                         -- KG o LB, nulo si no hay peso
+  foto            TEXT,                         -- nombre del archivo en files/fotos
+  actualizada_en  INTEGER NOT NULL
+);

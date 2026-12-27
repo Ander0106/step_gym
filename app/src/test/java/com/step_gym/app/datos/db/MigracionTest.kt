@@ -6,6 +6,7 @@ import android.database.sqlite.SQLiteDatabase
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.step_gym.dominio.modelo.UnidadPeso
 import java.io.File
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -31,6 +32,8 @@ class MigracionTest {
             assertEquals(2250, base.sesionDao().series(fila.sesionEjercicioId).single().pesoCentesimas)
             base.notaDao().guardar(NotaEntity("prensa_piernas", "Asiento en 4", 1))
             assertEquals("Asiento en 4", base.notaDao().observar().first().single().texto)
+            base.medicionDao().guardar(MedicionEntity("2026-12-25", 6240, UnidadPeso.KG, null, 1))
+            assertEquals(6240, base.medicionDao().delDia("2026-12-25")?.pesoCentesimas)
         } finally {
             base.close()
         }

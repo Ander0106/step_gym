@@ -148,11 +148,16 @@ private fun Contenido(
     ) { margen ->
         // Cada ejercicio empieza arriba, aunque el anterior se haya quedado a mitad de la lista.
         key(estado.ejercicio.id) {
+            val desplazamiento = rememberScrollState()
+            // Al corregir, los números quedan a la vista aunque se haya bajado hasta la lista.
+            LaunchedEffect(estado.corrigiendo) {
+                if (estado.corrigiendo != null) desplazamiento.animateScrollTo(0)
+            }
             Column(
                 Modifier
                     .fillMaxSize()
                     .padding(margen)
-                    .verticalScroll(rememberScrollState())
+                    .verticalScroll(desplazamiento)
                     .padding(horizontal = 18.dp)
                     .padding(bottom = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -272,7 +277,9 @@ private fun SeriesHechas(estado: Entrenando, alCorregir: (numero: Int) -> Unit) 
             val leido = stringResource(R.string.entreno_corregir_serie, serie.numero)
             TextButton({ alCorregir(serie.numero) }, Modifier.heightIn(min = 48.dp)) {
                 Text(
-                    stringResource(R.string.entreno_corregir),
+                    stringResource(
+                        if (estado.corrigiendo == serie.numero) R.string.entreno_corrigiendo_esta else R.string.entreno_corregir,
+                    ),
                     Modifier.semantics { contentDescription = leido },
                 )
             }

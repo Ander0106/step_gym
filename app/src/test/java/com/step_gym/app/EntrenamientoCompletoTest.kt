@@ -38,6 +38,7 @@ class EntrenamientoCompletoTest {
 
     @Test
     fun `registra, continua donde quedo y muestra el resumen`() {
+        regla.elegirPlan()
         regla.tocar("Empezar")
         regla.esperar("Serie 1 de 3")
 
@@ -73,11 +74,98 @@ class EntrenamientoCompletoTest {
         regla.esperar("Primer registro")
         regla.onNodeWithText("Listo").performScrollTo().performClick()
         regla.esperar("Entrenamiento de hoy completo")
-        regla.esperar("Última vez: 42,5 kg · 12, 12, 12 repeticiones")
+        // El plan pasa a la rutina siguiente.
+        regla.esperar("La próxima vez te toca")
+        regla.esperar("1 de 5 días esta semana")
+        regla.esperar("Press de pecho en máquina")
+    }
+
+    @Test
+    fun `el plan se puede cambiar y avisa si hay un problema de salud`() {
+        regla.tocar("Ganar músculo")
+        regla.tocar("Continuar")
+        regla.tocar("A veces, sin constancia")
+        regla.tocar("Continuar")
+        regla.onNodeWithText("Sí, algo de esto").performScrollTo().performClick()
+        regla.esperar("Consulta primero con un profesional de salud")
+        regla.tocar("Entendido, continuar")
+        regla.esperar("Para ganar músculo")
+        regla.esperar("Cuerpo completo A")
+        regla.esperar("10 series")
+        regla.tocar("Empezar mi plan")
+        regla.esperar("0 de 5 días esta semana")
+
+        // No vuelve a preguntar al abrir, y el cambio se conserva.
+        regla.activityRule.scenario.recreate()
+        regla.esperar("Cuerpo completo A")
+        regla.tocar("Ajustes")
+        regla.tocar("Mi plan")
+        regla.esperar("Tu plan de principiante")
+        regla.onNodeWithText("Un músculo por día").performScrollTo().performClick()
+        regla.onNodeWithText("3").performScrollTo().performClick()
+        regla.esperar("Con menos de 5 días")
+        regla.tocar("Guardar")
+        regla.tocar("Hoy")
+        regla.esperar("Piernas y abdomen")
+        regla.esperar("0 de 3 días esta semana")
+    }
+
+    @Test
+    fun `quien ya entrena empieza en progreso y puede bajar`() {
+        regla.tocar("Continuar")
+        regla.tocar("Seguido, 2 o más veces por semana")
+        regla.onNodeWithText("Sí").performScrollTo().performClick()
+        regla.tocar("Continuar")
+        regla.onNodeWithText("No").performScrollTo().performClick()
+        regla.tocar("Continuar")
+        regla.esperar("Tu plan en progreso")
+        regla.tocar("Empezar mi plan")
+        regla.esperar("Sentadilla con mancuerna")
+
+        regla.activityRule.scenario.recreate()
+        regla.esperar("Sentadilla con mancuerna")
+        regla.tocar("Ajustes")
+        regla.tocar("Mi plan")
+        regla.esperar("Tu plan en progreso")
+        regla.onNodeWithText("Principiante").performScrollTo().performClick()
+        regla.esperar("Tu plan de principiante")
+        regla.tocar("Guardar")
+        regla.tocar("Hoy")
+        regla.esperar("Prensa de piernas")
+    }
+
+    @Test
+    fun `elige un musculo suelto sin mover el plan`() {
+        regla.elegirPlan()
+        abrirElegir()
+        regla.onNodeWithText("Brazos").performScrollTo().performClick()
+        regla.esperar("Tu plan no cambia")
+        regla.tocar("Entrenar brazos")
+        regla.esperar("Curl de bíceps con mancuernas")
+        guardarSerie("Serie 1: 3 kg × 12")
+        regla.tocar("Terminar")
+        regla.tocar("Terminar y guardar")
+        regla.esperar("¡Lo lograste!")
+        regla.onNodeWithText("Listo").performScrollTo().performClick()
+        regla.esperar("Piernas y abdomen")
+
+        // Recién entrenada: avisa, pero no lo impide.
+        abrirElegir()
+        regla.onNodeWithText("Brazos").performScrollTo().performClick()
+        regla.esperar("Trabajaste brazos hoy o ayer")
+        regla.onNodeWithText("Piernas").performScrollTo().performClick()
+        regla.esperar("Es lo que te toca en tu plan")
+    }
+
+    private fun abrirElegir() {
+        regla.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Entrenar otro músculo"))
+        regla.tocar("Entrenar otro músculo")
+        regla.esperar("¿Qué quieres entrenar?")
     }
 
     @Test
     fun `cambia de maquina, corrige, marca el esfuerzo y retoma`() {
+        regla.elegirPlan()
         regla.tocar("Empezar")
         bajar("Está ocupada")
         regla.tocar("Sentadilla con mancuerna")
@@ -110,8 +198,9 @@ class EntrenamientoCompletoTest {
 
         // En libras cambia lo que se ve, no lo guardado.
         regla.esperar("Hola, hoy te toca")
-        regla.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Libras"))
+        regla.tocar("Ajustes")
         regla.tocar("Libras")
+        regla.tocar("Hoy")
         regla.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Continuar"))
         regla.tocar("Continuar")
         regla.esperar("Serie 1: 88 lb × 12")
@@ -125,6 +214,7 @@ class EntrenamientoCompletoTest {
 
     @Test
     fun `sin series ofrece descartar`() {
+        regla.elegirPlan()
         regla.tocar("Empezar")
         regla.tocar("Terminar")
         regla.esperar("Todavía no registraste ninguna serie")

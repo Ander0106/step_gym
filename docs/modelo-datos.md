@@ -1,6 +1,6 @@
 # Modelo de datos de Step_Gym
 
-SQL de la versión 1: [esquema.sql](esquema.sql).
+SQL de la versión 2: [esquema.sql](esquema.sql).
 
 ## Tablas de la etapa 1
 
@@ -60,10 +60,10 @@ Room no permite declararlas en las entidades, así que se aplican en el reposito
 - Si hay peso, hay unidad, y el peso no es negativo.
 - Solo las sesiones `TERMINADA` cuentan para "la última vez".
 
-## Consulta clave: la última vez
+## Consulta clave: el historial
 
 ```sql
-SELECT se.id, s.fecha_local
+SELECT se.id, s.fecha_local, se.series_objetivo, se.valor_objetivo, se.esfuerzo
 FROM sesion_ejercicio se
 JOIN sesion s ON s.id = se.sesion_id
 WHERE se.ejercicio_id = :ejercicio
@@ -71,22 +71,27 @@ WHERE se.ejercicio_id = :ejercicio
   AND s.iniciada_en < :antesDe
   AND EXISTS (SELECT 1 FROM serie r WHERE r.sesion_ejercicio_id = se.id)
 ORDER BY s.iniciada_en DESC
-LIMIT 1;
+LIMIT :limite;   -- 1 la última vez, 2 la sugerencia, 6 el historial
 ```
 
 `:antesDe` permite que el resumen compare con la sesión anterior y no consigo misma.
 
-## Tablas que llegan después
+## Cambios de la etapa 2 (versión 2 de la base)
 
-Se agregan con una migración en su etapa, para no crear tablas que nadie usa.
+- **`nota_ejercicio`**: una nota por ejercicio, con `ejercicio_id`, `texto` y `actualizada_en`. Se agrega con una migración automática, probada sobre una base de la versión 1.
+- **`esfuerzo`**: 0 al límite, 1 una o dos repeticiones de margen, 2 tres o más.
+- **`reemplaza_a`**: ejercicio del plan cuando se usó otra opción. Vuelve a nulo si se regresa a él.
+- **La unidad elegida va en DataStore.** Cada serie conserva la unidad con la que se escribió.
 
-| Etapa | Tabla | Para qué |
-|---|---|---|
-| 2 | `nota_ejercicio` | "Asiento en posición 4" |
-| 3 | `perfil` | Objetivo, nivel, días, equipo |
-| 3 | `cambio_nivel` | Historial de niveles, para que subir o bajar no borre nada |
-| 3 | `plan_activo` | Plan en uso y próxima rutina |
-| 4 | `medicion` | Peso corporal y nombre del archivo de la foto |
+## Plan elegido (etapa 3)
+
+Objetivo, nivel, modo y días son preferencias y van en DataStore, sin tabla. La próxima rutina no se guarda: se calcula con el `rutina_id` de la última sesión terminada que pertenece al plan o que trabajó la zona que tocaba. También se guarda desde cuántas sesiones se puede volver a proponer el nivel 2. Los planes están en `catalogo.json`, por nivel y modo.
+
+## Cambios de la etapa 4 (versión 3 de la base)
+
+- **`medicion`**: una por día, con peso corporal, nombre del archivo de la foto, o ambos. Se agrega con una migración automática.
+- **Las fotos son archivos**, no van en la base. Están en `files/fotos`, la carpeta privada de la app. Al cambiar o borrar una medición se eliminan los archivos que ya nadie usa.
+- **Exportar** lee las tablas de la propia base: una tabla nueva entra sin cambiar código. El ZIP lleva `datos.json` (todo), `entrenamientos.csv`, `mediciones.csv` y, si se elige, `fotos/`.
 
 ## Formato del catálogo
 
@@ -102,6 +107,7 @@ Se agregan con una migración en su etapa, para no crear tablas que nadie usa.
   "pesoInicial": 2000,
   "pasoPeso": 250,
   "valorInicial": 12,
+  "valorObjetivo": 12,
   "ajustes": "...",
   "pasos": ["..."],
   "errores": ["..."],
@@ -111,6 +117,6 @@ Se agregan con una migración en su etapa, para no crear tablas que nadie usa.
 }
 ```
 
-`pesoInicial` es lo que aparece la primera vez y `pasoPeso` lo que suman los botones, en centésimas de kilo. El archivo es `app/src/main/assets/catalogo.json` y también contiene las rutinas.
+`pesoInicial` es lo que aparece la primera vez y `pasoPeso` lo que suman los botones, en centésimas de kilo. `valorObjetivo` es la meta por serie cuando el ejercicio reemplaza a otro que se mide distinto. El archivo es `app/src/main/assets/catalogo.json` y también contiene las rutinas.
 
 El `id` y el significado del peso nunca cambian. Si un ejercicio pasa a medirse de otra forma, se crea uno nuevo.

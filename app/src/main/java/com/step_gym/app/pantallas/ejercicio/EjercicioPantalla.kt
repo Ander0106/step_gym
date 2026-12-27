@@ -21,11 +21,13 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -66,6 +68,7 @@ fun EjercicioPantalla(
 @Composable
 private fun Contenido(estado: EjercicioEstado, alVolver: () -> Unit, alVerEjercicio: (String) -> Unit) {
     val esquema = MaterialTheme.colorScheme
+    val navegador = LocalUriHandler.current
     val ejercicio = estado.ejercicio
     val dibujo = stringResource(R.string.ejercicio_dibujo, ejercicio.nombre)
     Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding()) {
@@ -123,6 +126,12 @@ private fun Contenido(estado: EjercicioEstado, alVolver: () -> Unit, alVerEjerci
             }
             Column {
                 Text(stringResource(R.string.ejercicio_cuidado), fontWeight = FontWeight.Bold)
+                ejercicio.fuentes.forEach { fuente ->
+                    // Falla si el teléfono no tiene navegador.
+                    TextButton({ runCatching { navegador.openUri(fuente) } }) {
+                        Text(stringResource(R.string.ejercicio_fuente))
+                    }
+                }
                 if (ejercicio.revisadoPor == null) {
                     Text(stringResource(R.string.ejercicio_sin_revisar), color = esquema.onSurfaceVariant)
                 }

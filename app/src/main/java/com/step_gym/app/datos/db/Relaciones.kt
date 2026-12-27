@@ -3,6 +3,7 @@ package com.step_gym.app.datos.db
 import androidx.room.ColumnInfo
 import androidx.room.Embedded
 import androidx.room.Relation
+import com.step_gym.dominio.modelo.UnidadPeso
 
 data class EjercicioConSeries(
     @Embedded val ejercicio: SesionEjercicioEntity,
@@ -25,4 +26,16 @@ data class FilaHistorial(
     val esfuerzo: Int?,
 )
 
-data class SesionFecha(val id: String, @ColumnInfo(name = "fecha_local") val fechaLocal: String)
+data class SesionFecha(
+    val id: String,
+    @ColumnInfo(name = "rutina_id") val rutinaId: String,
+    @ColumnInfo(name = "fecha_local") val fechaLocal: String,
+)
+
+data class FilaMarca(
+    @ColumnInfo(name = "ejercicio_id") val ejercicioId: String,
+    @ColumnInfo(name = "fecha_local") val fechaLocal: String,
+    @ColumnInfo(name = "peso_centesimas") val pesoCentesimas: Int?,
+    val unidad: UnidadPeso?,
+    val valor: Int,
+)

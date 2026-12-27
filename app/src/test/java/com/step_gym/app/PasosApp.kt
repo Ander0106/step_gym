@@ -1,14 +1,12 @@
 package com.step_gym.app
 
 import androidx.compose.ui.test.hasContentDescription
-import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.rules.ActivityScenarioRule
 
@@ -28,8 +26,23 @@ fun ReglaApp.escribir(campo: String, texto: String) {
 }
 
 fun ReglaApp.abrirColor() {
-    esperar("Hola, hoy te toca")
-    onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Color de la app"))
-    onNodeWithText("Color de la app").performClick()
+    // Tras cambiar el color se vuelve a Ajustes, que ya puede estar abierto.
+    if (onAllNodes(hasText("Color de la app")).fetchSemanticsNodes().isEmpty()) tocar("Ajustes")
+    tocar("Color de la app")
     esperar("Elige tu color")
+}
+
+/** Pasa la bienvenida con el plan de un músculo por día, que empieza por piernas. */
+fun ReglaApp.elegirPlan() {
+    tocar("Continuar")
+    tocar("Nunca, o lo dejé hace mucho")
+    tocar("Continuar")
+    esperar("¿Te pasa algo de esto?")
+    onNodeWithText("No").performScrollTo().performClick()
+    tocar("Continuar")
+    esperar("Tu plan de principiante")
+    onNodeWithText("Un músculo por día").performScrollTo().performClick()
+    esperar("Piernas y abdomen")
+    tocar("Empezar mi plan")
+    esperar("Hola, hoy te toca")
 }

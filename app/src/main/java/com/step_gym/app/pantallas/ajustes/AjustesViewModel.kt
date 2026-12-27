@@ -25,6 +25,13 @@ class AjustesViewModel @Inject constructor(
     val unidad: StateFlow<UnidadPeso?> =
         preferencias.unidad.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
+    val bloquearFotos: StateFlow<Boolean> =
+        preferencias.bloquearFotos.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
+    fun bloquearFotos(activo: Boolean) {
+        viewModelScope.launch { preferencias.cambiarBloqueo(activo) }
+    }
+
     fun elegir(color: ColorApp) {
         viewModelScope.launch { preferencias.cambiarColor(color) }
     }

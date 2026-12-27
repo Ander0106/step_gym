@@ -6,6 +6,8 @@ import com.step_gym.dominio.modelo.Esfuerzo
 import com.step_gym.dominio.modelo.Peso
 import com.step_gym.dominio.modelo.Registro
 import com.step_gym.dominio.modelo.UnidadPeso
+import java.time.LocalDate
+import java.time.temporal.ChronoUnit
 
 data class Valores(val peso: Peso?, val valor: Int)
 
@@ -28,6 +30,9 @@ enum class Motivo {
     /** Le faltaron y además llegó al límite. */
     ALIVIAR,
 
+    /** Estuvo un tiempo sin entrenar: vuelve con menos. */
+    VOLVER,
+
     /** Sin peso: ya llega al objetivo. */
     SUMAR,
 
@@ -42,18 +47,52 @@ const val SESIONES_PARA_SUGERIR = 2
 
 private const val PESO_MAXIMO = 999_900
 
+/** Días sin entrenar desde los que se baja, y cuánto por ciento. Un entrenador debe confirmarlos. */
+const val DIAS_DE_PAUSA = 14
+private const val DIAS_DE_PAUSA_LARGA = 28
+private const val BAJA_POR_PAUSA = 10
+private const val BAJA_POR_PAUSA_LARGA = 20
+
+/**
+ * El mayor hueco sin entrenar nada desde la última vez que hizo un ejercicio ([desde]). No basta
+ * contar los días de ese ejercicio: con pocos días por semana tarda en repetirse sin que haya pausa.
+ */
+fun diasDePausa(desde: LocalDate, entrenados: Collection<LocalDate>, hoy: LocalDate): Int =
+    (entrenados.filter { it > desde && it < hoy } + desde + hoy).sorted()
+        .zipWithNext { a, b -> ChronoUnit.DAYS.between(a, b) }.max().toInt()
+
+private fun bajaPorPausa(dias: Int) = when {
+    dias >= DIAS_DE_PAUSA_LARGA -> BAJA_POR_PAUSA_LARGA
+    dias >= DIAS_DE_PAUSA -> BAJA_POR_PAUSA
+    else -> 0
+}
+
 /**
  * Regla de progresión, sección 4 de docs/plan.md. [historial] va del más reciente al más antiguo.
- * Es una propuesta: un entrenador debe validarla.
+ * [pausa] son los días de [diasDePausa]. Es una propuesta: un entrenador debe validarla.
  */
-fun sugerir(ejercicio: Ejercicio, valorObjetivo: Int, historial: List<Registro>, unidad: UnidadPeso): Sugerencia {
+fun sugerir(
+    ejercicio: Ejercicio,
+    valorObjetivo: Int,
+    historial: List<Registro>,
+    unidad: UnidadPeso,
+    pausa: Int = 0,
+): Sugerencia {
+    val baja = bajaPorPausa(pausa)
     val ultima = historial.getOrNull(0)?.takeIf { it.series.isNotEmpty() }
-    if (!ejercicio.usaPeso) return sugerirSinPeso(ejercicio, ultima)
+    if (!ejercicio.usaPeso) return sugerirSinPeso(ejercicio, ultima, baja)
 
     val peso = ultima?.series?.last()?.peso?.en(unidad)
     if (ultima == null || peso == null) {
         val inicial = Peso(ejercicio.pesoInicial ?: 0, UnidadPeso.KG).en(unidad)
         return Sugerencia(Valores(inicial, valorObjetivo), Motivo.PRIMERA_VEZ)
+    }
+    if (baja > 0) {
+        // Baja a un peso que exista en el gimnasio, sin quedar en cero.
+        val paso = ejercicio.pasoEn(unidad)
+        val menos = peso.centesimas * (100 - baja) / 100 / paso * paso
+        val centesimas = menos.coerceAtLeast(minOf(paso, peso.centesimas))
+        return Sugerencia(Valores(Peso(centesimas, unidad), valorObjetivo), Motivo.VOLVER)
     }
     val completa = ultima.completo(unidad)
     val alLimite = ultima.esfuerzo == Esfuerzo.LIMITE
@@ -72,11 +111,15 @@ fun sugerir(ejercicio: Ejercicio, valorObjetivo: Int, historial: List<Registro>,
     }
 }
 
-private fun sugerirSinPeso(ejercicio: Ejercicio, ultima: Registro?): Sugerencia {
+private fun sugerirSinPeso(ejercicio: Ejercicio, ultima: Registro?, baja: Int): Sugerencia {
     if (ultima == null) return Sugerencia(Valores(null, ejercicio.valorInicial), Motivo.PRIMERA_VEZ)
+    val marca = ultima.series.maxOf { it.valor }
+    if (baja > 0) {
+        return Sugerencia(Valores(null, (marca * (100 - baja) / 100).coerceAtLeast(1)), Motivo.VOLVER)
+    }
     val completa = ultima.completo(UnidadPeso.INICIAL)
     return Sugerencia(
-        Valores(null, ultima.series.maxOf { it.valor }),
+        Valores(null, marca),
         if (completa) Motivo.SUMAR else Motivo.MANTENER,
     )
 }

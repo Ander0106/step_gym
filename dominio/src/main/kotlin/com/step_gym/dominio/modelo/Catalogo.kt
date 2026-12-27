@@ -1,6 +1,19 @@
 package com.step_gym.dominio.modelo
 
-enum class Musculo { CUADRICEPS, GLUTEOS, FEMORALES, PANTORRILLAS, ABDOMEN }
+enum class Musculo { CUADRICEPS, GLUTEOS, FEMORALES, PANTORRILLAS, ABDOMEN, PECHO, ESPALDA, HOMBROS, BICEPS, TRICEPS }
+
+/** Partes del cuerpo entre las que elige la persona. */
+enum class Zona { PECHO, ESPALDA, HOMBROS, BRAZOS, PIERNAS, ABDOMEN }
+
+val Musculo.zona: Zona
+    get() = when (this) {
+        Musculo.CUADRICEPS, Musculo.GLUTEOS, Musculo.FEMORALES, Musculo.PANTORRILLAS -> Zona.PIERNAS
+        Musculo.ABDOMEN -> Zona.ABDOMEN
+        Musculo.PECHO -> Zona.PECHO
+        Musculo.ESPALDA -> Zona.ESPALDA
+        Musculo.HOMBROS -> Zona.HOMBROS
+        Musculo.BICEPS, Musculo.TRICEPS -> Zona.BRAZOS
+    }
 
 enum class Equipo { MAQUINA, MANCUERNAS, NINGUNO }
 
@@ -30,6 +43,8 @@ data class Ejercicio(
     val fuentes: List<String>,
     val revisadoPor: String?,
 ) {
+    /** La del músculo principal, que va primero. */
+    val zona get() = musculos.first().zona
     val usaPeso get() = medicion == Medicion.PESO_REPETICIONES
     val esTiempo get() = medicion == Medicion.SEGUNDOS
 
@@ -39,12 +54,27 @@ data class Ejercicio(
 
 data class EjercicioRutina(val ejercicioId: String, val series: Int, val valorObjetivo: Int)
 
-data class Rutina(val id: String, val nombre: String, val ejercicios: List<EjercicioRutina>)
+/** [zona] es la principal que trabaja. Null si es de cuerpo completo. */
+data class Rutina(
+    val id: String,
+    val nombre: String,
+    val ejercicios: List<EjercicioRutina>,
+    val zona: Zona? = null,
+)
 
-class Catalogo(val ejercicios: List<Ejercicio>, val rutinas: List<Rutina>) {
+class Catalogo(val ejercicios: List<Ejercicio>, val rutinas: List<Rutina>, val planes: List<Plan>) {
     private val porId = ejercicios.associateBy { it.id }
 
     fun ejercicio(id: String): Ejercicio? = porId[id]
+
+    fun rutina(id: String): Rutina? = rutinas.find { it.id == id }
+
+    /** Rutina suelta de una zona, fuera de los planes. */
+    fun rutinaDe(zona: Zona): Rutina = rutinas.first { it.zona == zona && it.esSuelta }
+
+    private val Rutina.esSuelta get() = planes.none { id in it.rutinas }
+
+    fun plan(modo: ModoPlan, nivel: Int): Plan = planes.first { it.modo == modo && it.nivel == nivel }
 
     /** Problemas de contenido. Vacío si el catálogo se puede usar. */
     fun problemas(): List<String> = buildList {
@@ -59,6 +89,19 @@ class Catalogo(val ejercicios: List<Ejercicio>, val rutinas: List<Rutina>) {
             e.alternativas.filter { it == e.id || it !in porId }.forEach { add("${e.id}: alternativa inválida $it") }
         }
         if (rutinas.isEmpty()) add("No hay rutinas")
+        rutinas.groupBy { it.id }.filterValues { it.size > 1 }.keys.forEach { add("Rutina repetida: $it") }
+        PlanElegido.NIVELES.forEach { n ->
+            ModoPlan.entries.filter { m -> planes.none { it.modo == m && it.nivel == n } }
+                .forEach { add("Falta el plan $it del nivel $n") }
+        }
+        Zona.entries.filter { z -> rutinas.none { it.zona == z && it.esSuelta } }
+            .forEach { add("Falta la rutina de $it") }
+        planes.forEach { p ->
+            if (p.rutinas.isEmpty()) add("${p.modo}: plan vacío")
+            p.rutinas.filter { rutina(it) == null }.forEach { add("${p.modo}: no existe $it") }
+            p.rutinas.mapNotNull(::rutina).flatMap { it.ejercicios }.mapNotNull { ejercicio(it.ejercicioId) }
+                .filter { it.nivelMinimo > p.nivel }.forEach { add("${p.modo}: ${it.id} es de un nivel mayor") }
+        }
         rutinas.forEach { r ->
             if (r.ejercicios.isEmpty()) add("${r.id}: rutina vacía")
             r.ejercicios.forEach {

@@ -2,11 +2,15 @@ package com.step_gym.dominio.contrato
 
 import com.step_gym.dominio.modelo.Catalogo
 import com.step_gym.dominio.modelo.Esfuerzo
+import com.step_gym.dominio.modelo.Marca
+import com.step_gym.dominio.modelo.MedicionCorporal
 import com.step_gym.dominio.modelo.Peso
+import com.step_gym.dominio.modelo.Recordatorio
 import com.step_gym.dominio.modelo.Registro
 import com.step_gym.dominio.modelo.Rutina
 import com.step_gym.dominio.modelo.Sesion
 import com.step_gym.dominio.modelo.SesionTerminada
+import java.io.OutputStream
 import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
 
@@ -19,6 +23,9 @@ interface SesionRepository {
 
     /** De la más reciente a la más antigua. */
     val terminadas: Flow<List<SesionTerminada>>
+
+    /** Todas las series terminadas, de la más antigua a la más reciente. */
+    val marcas: Flow<List<Marca>>
 
     suspend fun sesion(id: String): Sesion?
 
@@ -64,10 +71,38 @@ interface NotaRepository {
     suspend fun guardar(ejercicioId: String, texto: String)
 }
 
+/** Peso corporal y fotos. Hay una medición por día. */
+interface MedicionRepository {
+    /** De la más reciente a la más antigua. */
+    val mediciones: Flow<List<MedicionCorporal>>
+
+    /** Guarda en la medición de hoy. Lo que llega nulo no se toca. [foto] es un JPEG. */
+    suspend fun guardar(peso: Peso?, foto: ByteArray?)
+
+    suspend fun borrarPeso(fecha: LocalDate)
+
+    suspend fun borrarFoto(fecha: LocalDate)
+}
+
+/** Todo lo que la persona guardó en la app. */
+interface DatosPersonales {
+    /** Escribe un ZIP con todos los registros y cierra [salida]. */
+    suspend fun exportar(salida: OutputStream, conFotos: Boolean)
+
+    /** Borra registros, fotos y preferencias. No se puede deshacer. */
+    suspend fun borrarTodo()
+}
+
 /** Avisa que terminó el descanso, aunque la pantalla esté apagada. */
 interface AvisoDescanso {
     fun programar(hasta: Long)
     fun cancelar()
+}
+
+/** Avisa los días que la persona eligió para entrenar. */
+interface AvisoRecordatorio {
+    /** Reemplaza el aviso anterior. Si está apagado, lo quita. */
+    fun programar(recordatorio: Recordatorio)
 }
 
 interface Reloj {

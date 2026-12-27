@@ -33,6 +33,14 @@ private val PIELES = listOf(Color(0xFFC98A62), Color(0xFF8D5A3C), Color(0xFFE6B0
 private val CABELLOS = listOf(Color(0xFF2A1A14), Color(0xFF1B1210), Color(0xFF5B3320))
 private val CABELLO: Path = PathParser().parsePathString("M10 -9A14 14 0 1 0 -9 10Q-7 -3 10 -9Z").toPath()
 
+private val BOCA_ABAJO = setOf("plancha", "curl_femoral_acostado", "perro_pajaro", "flexiones_rodillas")
+private val ACOSTADAS = BOCA_ABAJO + setOf(
+    "bicho_muerto", "press_mancuernas_suelo", "puente_gluteos", "encogimiento_abdominal", "plancha_lateral",
+)
+
+/** Se sostienen: no hay movimiento que mostrar. */
+private val QUIETAS = setOf("plancha", "plancha_lateral")
+
 private class Colores(val piel: Color, val cabello: Color, val ropa: Ropa, val claro: Color, val maquina: Color)
 
 /** Persona haciendo el ejercicio. Con [animada], alterna el inicio y el final del movimiento. */
@@ -41,10 +49,9 @@ fun FiguraEjercicio(ejercicioId: String, modifier: Modifier = Modifier, animada:
     val dibujo = DIBUJOS[ejercicioId] ?: return
     val colores = colores(DIBUJOS.keys.indexOf(ejercicioId))
     val equipo = remember(dibujo) { PathParser().parsePathString(dibujo.equipo).toPath() }
-    val acostada = ejercicioId == "plancha" || ejercicioId == "bicho_muerto"
-    val bocaAbajo = ejercicioId == "plancha"
-    // La plancha se sostiene: no hay movimiento que mostrar.
-    val alterna = animada && !bocaAbajo && movimientoPermitido()
+    val acostada = ejercicioId in ACOSTADAS
+    val bocaAbajo = ejercicioId in BOCA_ABAJO
+    val alterna = animada && ejercicioId !in QUIETAS && movimientoPermitido()
     var activa by remember(ejercicioId) { mutableStateOf(0) }
     if (alterna) {
         LaunchedEffect(ejercicioId) {
@@ -141,12 +148,20 @@ private fun DrawScope.accesorio(a: Accesorio, color: Color) {
     when (a) {
         is Plataforma -> drawLine(color, Offset(a.x, 58f), Offset(a.x, 142f), 9f)
         is Rodillo -> drawCircle(color, 9f, Offset(a.x, a.y))
+        is Cable -> {
+            drawLine(color, Offset(a.poleaX, a.poleaY), Offset(a.x, a.y), 2.5f)
+            drawCircle(color, 7f, Offset(a.x, a.y))
+        }
         is Mancuerna -> {
-            drawLine(color, Offset(a.x - 13, a.y), Offset(a.x + 13, a.y), 5f)
+            val centro = Offset(a.x, a.y)
+            val largo = if (a.vertical) Offset(0f, 1f) else Offset(1f, 0f)
+            val ancho = Offset(largo.y, largo.x)
+            drawLine(color, centro - largo * 13f, centro + largo * 13f, 5f)
             listOf(-12f, 12f).forEach {
-                drawLine(color, Offset(a.x + it, a.y - 8), Offset(a.x + it, a.y + 8), 8f)
+                drawLine(color, centro + largo * it - ancho * 8f, centro + largo * it + ancho * 8f, 8f)
             }
         }
+        is Varios -> a.partes.forEach { accesorio(it, color) }
     }
 }
 

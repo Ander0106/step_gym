@@ -15,8 +15,11 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-private val FECHA = DateTimeFormatter.ofPattern("EEEE d 'de' MMMM", Locale.forLanguageTag("es"))
-private val FECHA_CORTA = DateTimeFormatter.ofPattern("d MMM", Locale.forLanguageTag("es"))
+/** La app está solo en español. */
+val IDIOMA: Locale = Locale.forLanguageTag("es")
+
+private val FECHA = DateTimeFormatter.ofPattern("EEEE d 'de' MMMM", IDIOMA)
+private val FECHA_CORTA = DateTimeFormatter.ofPattern("d MMM", IDIOMA)
 
 fun textoFecha(fecha: LocalDate): String = fecha.format(FECHA)
 
@@ -60,4 +63,9 @@ val Musculo.nombre: Int
         Musculo.FEMORALES -> R.string.musculo_femorales
         Musculo.PANTORRILLAS -> R.string.musculo_pantorrillas
         Musculo.ABDOMEN -> R.string.musculo_abdomen
+        Musculo.PECHO -> R.string.musculo_pecho
+        Musculo.ESPALDA -> R.string.musculo_espalda
+        Musculo.HOMBROS -> R.string.musculo_hombros
+        Musculo.BICEPS -> R.string.musculo_biceps
+        Musculo.TRICEPS -> R.string.musculo_triceps
     }

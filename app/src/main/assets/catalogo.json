@@ -26,9 +26,12 @@
         "Despegar la cadera del asiento al bajar."
       ],
       "alternativas": [
-        "sentadilla_mancuerna"
+        "sentadilla_mancuerna",
+        "sentadilla_banco"
       ],
-      "fuentes": [],
+      "fuentes": [
+        "https://www.acefitness.org/resources/everyone/exercise-library/154/seated-leg-press/"
+      ],
       "revisadoPor": null
     },
     {
@@ -58,7 +61,9 @@
       "alternativas": [
         "subida_cajon"
       ],
-      "fuentes": [],
+      "fuentes": [
+        "https://www.acefitness.org/continuing-education/certified/february-2026/9056/the-ace-workout-builder-for-injury-prevention/"
+      ],
       "revisadoPor": null
     },
     {
@@ -86,9 +91,13 @@
         "Hacer solo la mitad del recorrido."
       ],
       "alternativas": [
-        "peso_muerto_rumano"
+        "peso_muerto_rumano",
+        "curl_femoral_acostado",
+        "puente_gluteos"
       ],
-      "fuentes": [],
+      "fuentes": [
+        "https://www.acefitness.org/continuing-education/certified/february-2026/9056/the-ace-workout-builder-for-injury-prevention/"
+      ],
       "revisadoPor": null
     },
     {
@@ -115,8 +124,12 @@
         "Rebotar abajo.",
         "Doblar las rodillas para impulsarte."
       ],
-      "alternativas": [],
-      "fuentes": [],
+      "alternativas": [
+        "elevacion_talones_sentado"
+      ],
+      "fuentes": [
+        "https://www.acefitness.org/education-and-resources/lifestyle/exercise-library/body-part/legs-calves-and-shins/view-all"
+      ],
       "revisadoPor": null
     },
     {
@@ -144,9 +157,12 @@
         "Aguantar la respiración."
       ],
       "alternativas": [
-        "bicho_muerto"
+        "bicho_muerto",
+        "plancha_lateral"
       ],
-      "fuentes": [],
+      "fuentes": [
+        "https://www.acefitness.org/resources/everyone/exercise-library/32/front-plank/"
+      ],
       "revisadoPor": null
     },
     {
@@ -174,8 +190,12 @@
         "Levantar los talones.",
         "Dejar que las rodillas se junten."
       ],
-      "alternativas": [],
-      "fuentes": [],
+      "alternativas": [
+        "prensa_piernas"
+      ],
+      "fuentes": [
+        "https://www.acefitness.org/resources/everyone/exercise-library/362/goblet-squat/"
+      ],
       "revisadoPor": null
     },
     {
@@ -203,8 +223,12 @@
         "Impulsarte con la pierna de abajo.",
         "Usar un cajón demasiado alto."
       ],
-      "alternativas": [],
-      "fuentes": [],
+      "alternativas": [
+        "extension_piernas"
+      ],
+      "fuentes": [
+        "https://www.acefitness.org/resources/pros/expert-articles/5028/6-lower-body-exercises-to-do-instead-of-squats/"
+      ],
       "revisadoPor": null
     },
     {
@@ -231,8 +255,12 @@
         "Encorvar la espalda.",
         "Bajar más de lo que tu flexibilidad permite."
       ],
-      "alternativas": [],
-      "fuentes": [],
+      "alternativas": [
+        "curl_femoral_sentado"
+      ],
+      "fuentes": [
+        "https://www.acefitness.org/continuing-education/certified/may-2025/8865/the-ace-do-it-better-series-the-romanian-deadlift/"
+      ],
       "revisadoPor": null
     },
     {
@@ -259,8 +287,1040 @@
         "Despegar la zona baja de la espalda.",
         "Ir demasiado rápido."
       ],
-      "alternativas": [],
-      "fuentes": [],
+      "alternativas": [
+        "perro_pajaro",
+        "plancha"
+      ],
+      "fuentes": [
+        "https://www.acefitness.org/continuing-education/certified/august-2023/8401/building-the-body-s-foundation-how-to-safely-progress-core-training/"
+      ],
+      "revisadoPor": null
+    },
+    {
+      "id": "press_pecho_maquina",
+      "nombre": "Press de pecho en máquina",
+      "nivelMinimo": 1,
+      "musculos": [
+        "PECHO",
+        "TRICEPS"
+      ],
+      "equipo": "MAQUINA",
+      "medicion": "PESO_REPETICIONES",
+      "conteoPeso": "TOTAL",
+      "pesoInicial": 1000,
+      "pasoPeso": 250,
+      "valorInicial": 12,
+      "valorObjetivo": 12,
+      "ajustes": "Sube o baja el asiento hasta que las manijas queden a la altura de la mitad del pecho.",
+      "pasos": [
+        "Apoya la espalda y la cabeza en el respaldo.",
+        "Empuja las manijas hacia adelante sin levantar los hombros.",
+        "Vuelve despacio hasta sentir que el pecho se estira un poco."
+      ],
+      "errores": [
+        "Subir los hombros hacia las orejas.",
+        "Estirar los codos de golpe."
+      ],
+      "alternativas": [
+        "press_mancuernas_suelo",
+        "press_inclinado_mancuernas"
+      ],
+      "fuentes": [
+        "https://www.acefitness.org/resources/everyone/exercise-library/188/seated-chest-press/"
+      ],
+      "revisadoPor": null
+    },
+    {
+      "id": "press_mancuernas_suelo",
+      "nombre": "Press con mancuernas en el suelo",
+      "nivelMinimo": 1,
+      "musculos": [
+        "PECHO",
+        "TRICEPS"
+      ],
+      "equipo": "MANCUERNAS",
+      "medicion": "PESO_REPETICIONES",
+      "conteoPeso": "POR_MANO",
+      "pesoInicial": 300,
+      "pasoPeso": 100,
+      "valorInicial": 12,
+      "valorObjetivo": 12,
+      "ajustes": "Acuéstate boca arriba, con las rodillas dobladas y los pies apoyados.",
+      "pasos": [
+        "Sostén las mancuernas sobre el pecho.",
+        "Baja despacio hasta que los brazos toquen el suelo.",
+        "Empuja hacia arriba sin chocar las mancuernas."
+      ],
+      "errores": [
+        "Dejar caer los codos contra el suelo.",
+        "Abrir los codos en línea recta con los hombros."
+      ],
+      "alternativas": [
+        "press_pecho_maquina",
+        "press_inclinado_mancuernas"
+      ],
+      "fuentes": [
+        "https://www.acefitness.org/resources/everyone/exercise-library/19/chest-press/"
+      ],
+      "revisadoPor": null
+    },
+    {
+      "id": "aperturas_maquina",
+      "nombre": "Aperturas en máquina",
+      "nivelMinimo": 1,
+      "musculos": [
+        "PECHO"
+      ],
+      "equipo": "MAQUINA",
+      "medicion": "PESO_REPETICIONES",
+      "conteoPeso": "TOTAL",
+      "pesoInicial": 1000,
+      "pasoPeso": 250,
+      "valorInicial": 12,
+      "valorObjetivo": 12,
+      "ajustes": "Ajusta el asiento para que las manijas queden a la altura del pecho.",
+      "pasos": [
+        "Apoya la espalda y dobla un poco los codos.",
+        "Junta las manijas delante del pecho, como en un abrazo.",
+        "Abre despacio hasta que los brazos queden casi en línea con el pecho."
+      ],
+      "errores": [
+        "Llevar los brazos demasiado atrás.",
+        "Doblar y estirar los codos en cada repetición."
+      ],
+      "alternativas": [
+        "flexiones_inclinadas",
+        "press_mancuernas_suelo"
+      ],
+      "fuentes": [
+        "https://www.acefitness.org/resources/pros/expert-articles/8972/be-a-chest-day-champion-an-evidence-based-approach-to-training-the-chest/"
+      ],
+      "revisadoPor": null
+    },
+    {
+      "id": "flexiones_inclinadas",
+      "nombre": "Flexiones con manos en un banco",
+      "nivelMinimo": 1,
+      "musculos": [
+        "PECHO",
+        "TRICEPS"
+      ],
+      "equipo": "NINGUNO",
+      "medicion": "REPETICIONES",
+      "conteoPeso": null,
+      "pesoInicial": null,
+      "pasoPeso": null,
+      "valorInicial": 6,
+      "valorObjetivo": 10,
+      "ajustes": "Usa un banco firme que no se mueva. Cuanto más alto es el apoyo, más fácil resulta.",
+      "pasos": [
+        "Apoya las manos un poco más abiertas que los hombros.",
+        "Mantén el cuerpo recto, de la cabeza a los talones.",
+        "Baja el pecho hacia el banco y empuja para subir."
+      ],
+      "errores": [
+        "Dejar caer la cadera.",
+        "Adelantar la cabeza para llegar al banco."
+      ],
+      "alternativas": [
+        "press_mancuernas_suelo",
+        "flexiones_rodillas"
+      ],
+      "fuentes": [
+        "https://www.acefitness.org/resources/pros/expert-articles/8972/be-a-chest-day-champion-an-evidence-based-approach-to-training-the-chest/"
+      ],
+      "revisadoPor": null
+    },
+    {
+      "id": "jalon_polea",
+      "nombre": "Jalón en polea",
+      "nivelMinimo": 1,
+      "musculos": [
+        "ESPALDA",
+        "BICEPS"
+      ],
+      "equipo": "MAQUINA",
+      "medicion": "PESO_REPETICIONES",
+      "conteoPeso": "TOTAL",
+      "pesoInicial": 1500,
+      "pasoPeso": 250,
+      "valorInicial": 12,
+      "valorObjetivo": 12,
+      "ajustes": "Ajusta el rodillo para que tus muslos queden firmes debajo.",
+      "pasos": [
+        "Toma la barra un poco más abierta que los hombros.",
+        "Lleva los codos hacia abajo hasta que la barra llegue cerca del pecho.",
+        "Deja subir la barra despacio."
+      ],
+      "errores": [
+        "Echarse muy atrás para bajar el peso.",
+        "Bajar la barra por detrás del cuello."
+      ],
+      "alternativas": [
+        "remo_mancuerna",
+        "remo_maquina"
+      ],
+      "fuentes": [
+        "https://www.acefitness.org/resources/everyone/exercise-library/158/seated-lat-pulldown/"
+      ],
+      "revisadoPor": null
+    },
+    {
+      "id": "remo_sentado_polea",
+      "nombre": "Remo sentado en polea",
+      "nivelMinimo": 1,
+      "musculos": [
+        "ESPALDA",
+        "BICEPS"
+      ],
+      "equipo": "MAQUINA",
+      "medicion": "PESO_REPETICIONES",
+      "conteoPeso": "TOTAL",
+      "pesoInicial": 1500,
+      "pasoPeso": 250,
+      "valorInicial": 12,
+      "valorObjetivo": 12,
+      "ajustes": "Apoya los pies en la plataforma y deja las rodillas un poco dobladas.",
+      "pasos": [
+        "Siéntate con la espalda recta y el pecho arriba.",
+        "Lleva el agarre hacia el abdomen, con los codos hacia atrás.",
+        "Estira los brazos despacio sin encorvarte."
+      ],
+      "errores": [
+        "Balancear el cuerpo para mover el peso.",
+        "Encorvar la espalda al estirar los brazos."
+      ],
+      "alternativas": [
+        "remo_mancuerna",
+        "remo_maquina"
+      ],
+      "fuentes": [
+        "https://www.acefitness.org/resources/everyone/exercise-library/168/seated-row/"
+      ],
+      "revisadoPor": null
+    },
+    {
+      "id": "remo_mancuerna",
+      "nombre": "Remo con mancuerna",
+      "nivelMinimo": 1,
+      "musculos": [
+        "ESPALDA",
+        "BICEPS"
+      ],
+      "equipo": "MANCUERNAS",
+      "medicion": "PESO_REPETICIONES",
+      "conteoPeso": "POR_MANO",
+      "pesoInicial": 400,
+      "pasoPeso": 100,
+      "valorInicial": 12,
+      "valorObjetivo": 12,
+      "ajustes": "Apoya una mano y una rodilla en un banco. Haz todas las repeticiones de un lado y luego las del otro.",
+      "pasos": [
+        "Mantén la espalda recta, casi paralela al suelo.",
+        "Lleva el codo hacia atrás, cerca del cuerpo.",
+        "Baja la mancuerna despacio."
+      ],
+      "errores": [
+        "Girar el cuerpo para subir el peso.",
+        "Encorvar la espalda."
+      ],
+      "alternativas": [
+        "remo_sentado_polea",
+        "remo_maquina"
+      ],
+      "fuentes": [
+        "https://www.acefitness.org/resources/everyone/exercise-library/126/single-arm-row/"
+      ],
+      "revisadoPor": null
+    },
+    {
+      "id": "press_hombros_maquina",
+      "nombre": "Press de hombros en máquina",
+      "nivelMinimo": 1,
+      "musculos": [
+        "HOMBROS",
+        "TRICEPS"
+      ],
+      "equipo": "MAQUINA",
+      "medicion": "PESO_REPETICIONES",
+      "conteoPeso": "TOTAL",
+      "pesoInicial": 500,
+      "pasoPeso": 250,
+      "valorInicial": 12,
+      "valorObjetivo": 12,
+      "ajustes": "Ajusta el asiento para que las manijas empiecen a la altura de los hombros.",
+      "pasos": [
+        "Apoya toda la espalda en el respaldo.",
+        "Empuja hacia arriba sin levantar los hombros.",
+        "Baja despacio hasta la altura de los hombros."
+      ],
+      "errores": [
+        "Arquear la espalda baja.",
+        "Estirar los codos de golpe."
+      ],
+      "alternativas": [
+        "press_hombros_mancuernas"
+      ],
+      "fuentes": [
+        "https://www.acefitness.org/resources/everyone/exercise-library/body-part/shoulders/"
+      ],
+      "revisadoPor": null
+    },
+    {
+      "id": "press_hombros_mancuernas",
+      "nombre": "Press de hombros con mancuernas",
+      "nivelMinimo": 1,
+      "musculos": [
+        "HOMBROS",
+        "TRICEPS"
+      ],
+      "equipo": "MANCUERNAS",
+      "medicion": "PESO_REPETICIONES",
+      "conteoPeso": "POR_MANO",
+      "pesoInicial": 200,
+      "pasoPeso": 100,
+      "valorInicial": 12,
+      "valorObjetivo": 12,
+      "ajustes": "Siéntate en un banco con respaldo y apoya bien los pies.",
+      "pasos": [
+        "Empieza con las mancuernas a la altura de los hombros.",
+        "Empuja hacia arriba hasta casi estirar los brazos.",
+        "Baja despacio y con control."
+      ],
+      "errores": [
+        "Arquear la espalda baja.",
+        "Bajar las mancuernas con impulso."
+      ],
+      "alternativas": [
+        "press_hombros_maquina"
+      ],
+      "fuentes": [
+        "https://www.acefitness.org/resources/everyone/exercise-library/body-part/shoulders/"
+      ],
+      "revisadoPor": null
+    },
+    {
+      "id": "elevaciones_laterales",
+      "nombre": "Elevaciones laterales",
+      "nivelMinimo": 1,
+      "musculos": [
+        "HOMBROS"
+      ],
+      "equipo": "MANCUERNAS",
+      "medicion": "PESO_REPETICIONES",
+      "conteoPeso": "POR_MANO",
+      "pesoInicial": 100,
+      "pasoPeso": 100,
+      "valorInicial": 12,
+      "valorObjetivo": 12,
+      "ajustes": "Párate con los pies al ancho de la cadera y las mancuernas a los lados.",
+      "pasos": [
+        "Dobla un poco los codos.",
+        "Sube los brazos hacia los lados hasta la altura de los hombros.",
+        "Baja contando hasta tres."
+      ],
+      "errores": [
+        "Balancear el cuerpo para subir el peso.",
+        "Subir los hombros hacia las orejas."
+      ],
+      "alternativas": [
+        "elevaciones_frontales"
+      ],
+      "fuentes": [
+        "https://www.acefitness.org/resources/everyone/exercise-library/26/lateral-raise/"
+      ],
+      "revisadoPor": null
+    },
+    {
+      "id": "remo_cara",
+      "nombre": "Remo a la cara en polea",
+      "nivelMinimo": 1,
+      "musculos": [
+        "HOMBROS",
+        "ESPALDA"
+      ],
+      "equipo": "MAQUINA",
+      "medicion": "PESO_REPETICIONES",
+      "conteoPeso": "TOTAL",
+      "pesoInicial": 500,
+      "pasoPeso": 250,
+      "valorInicial": 12,
+      "valorObjetivo": 12,
+      "ajustes": "Coloca la polea a la altura de la cara y usa la cuerda.",
+      "pasos": [
+        "Da un paso atrás hasta que el cable quede tenso.",
+        "Lleva la cuerda hacia la cara, con los codos abiertos.",
+        "Vuelve despacio sin perder la postura."
+      ],
+      "errores": [
+        "Usar tanto peso que el cuerpo se vaya hacia adelante.",
+        "Bajar los codos y tirar solo con los brazos."
+      ],
+      "alternativas": [
+        "elevaciones_laterales",
+        "aperturas_inversas"
+      ],
+      "fuentes": [
+        "https://www.acefitness.org/resources/pros/expert-articles/9074/smart-shoulder-solutions-an-evidence-based-approach-to-training-the-deltoids/"
+      ],
+      "revisadoPor": null
+    },
+    {
+      "id": "curl_biceps_mancuerna",
+      "nombre": "Curl de bíceps con mancuernas",
+      "nivelMinimo": 1,
+      "musculos": [
+        "BICEPS"
+      ],
+      "equipo": "MANCUERNAS",
+      "medicion": "PESO_REPETICIONES",
+      "conteoPeso": "POR_MANO",
+      "pesoInicial": 300,
+      "pasoPeso": 100,
+      "valorInicial": 12,
+      "valorObjetivo": 12,
+      "ajustes": "Párate derecho, con los codos junto al cuerpo y las palmas hacia adelante.",
+      "pasos": [
+        "Dobla los codos y sube las mancuernas.",
+        "Mantén los codos quietos, junto al cuerpo.",
+        "Baja despacio hasta casi estirar los brazos."
+      ],
+      "errores": [
+        "Balancear la espalda para subir el peso.",
+        "Adelantar los codos."
+      ],
+      "alternativas": [
+        "curl_martillo",
+        "curl_biceps_polea"
+      ],
+      "fuentes": [
+        "https://www.acefitness.org/education-and-resources/lifestyle/exercise-library/body-part/arms/view-all"
+      ],
+      "revisadoPor": null
+    },
+    {
+      "id": "curl_martillo",
+      "nombre": "Curl martillo",
+      "nivelMinimo": 1,
+      "musculos": [
+        "BICEPS"
+      ],
+      "equipo": "MANCUERNAS",
+      "medicion": "PESO_REPETICIONES",
+      "conteoPeso": "POR_MANO",
+      "pesoInicial": 300,
+      "pasoPeso": 100,
+      "valorInicial": 12,
+      "valorObjetivo": 12,
+      "ajustes": "Párate derecho, con las palmas mirando hacia el cuerpo.",
+      "pasos": [
+        "Sube las mancuernas sin girar las manos.",
+        "Mantén los codos quietos, junto al cuerpo.",
+        "Baja despacio hasta casi estirar los brazos."
+      ],
+      "errores": [
+        "Balancear la espalda para subir el peso.",
+        "Dejar caer las mancuernas al bajar."
+      ],
+      "alternativas": [
+        "curl_biceps_mancuerna",
+        "curl_biceps_polea"
+      ],
+      "fuentes": [
+        "https://www.acefitness.org/resources/everyone/exercise-library/10/hammer-curl/"
+      ],
+      "revisadoPor": null
+    },
+    {
+      "id": "extension_triceps_polea",
+      "nombre": "Extensión de tríceps en polea",
+      "nivelMinimo": 1,
+      "musculos": [
+        "TRICEPS"
+      ],
+      "equipo": "MAQUINA",
+      "medicion": "PESO_REPETICIONES",
+      "conteoPeso": "TOTAL",
+      "pesoInicial": 750,
+      "pasoPeso": 250,
+      "valorInicial": 12,
+      "valorObjetivo": 12,
+      "ajustes": "Coloca la polea alta y párate cerca de ella, con los codos junto al cuerpo.",
+      "pasos": [
+        "Empuja el agarre hacia abajo hasta casi estirar los brazos.",
+        "Mantén los codos quietos, junto al cuerpo.",
+        "Deja subir el agarre despacio."
+      ],
+      "errores": [
+        "Inclinar todo el cuerpo sobre el agarre.",
+        "Separar los codos del cuerpo."
+      ],
+      "alternativas": [
+        "extension_triceps_mancuerna",
+        "patada_triceps"
+      ],
+      "fuentes": [
+        "https://www.acefitness.org/resources/everyone/exercise-library/3/triceps-pressdown/"
+      ],
+      "revisadoPor": null
+    },
+    {
+      "id": "extension_triceps_mancuerna",
+      "nombre": "Extensión de tríceps con mancuerna",
+      "nivelMinimo": 1,
+      "musculos": [
+        "TRICEPS"
+      ],
+      "equipo": "MANCUERNAS",
+      "medicion": "PESO_REPETICIONES",
+      "conteoPeso": "TOTAL",
+      "pesoInicial": 300,
+      "pasoPeso": 100,
+      "valorInicial": 12,
+      "valorObjetivo": 12,
+      "ajustes": "Siéntate y sostén una sola mancuerna con las dos manos, por encima de la cabeza.",
+      "pasos": [
+        "Dobla los codos y baja la mancuerna detrás de la cabeza.",
+        "Mantén los codos apuntando hacia arriba.",
+        "Estira los brazos sin bloquear los codos."
+      ],
+      "errores": [
+        "Arquear la espalda baja.",
+        "Abrir los codos hacia los lados."
+      ],
+      "alternativas": [
+        "extension_triceps_polea",
+        "patada_triceps"
+      ],
+      "fuentes": [
+        "https://www.acefitness.org/education-and-resources/lifestyle/exercise-library/body-part/arms/view-all"
+      ],
+      "revisadoPor": null
+    },
+    {
+      "id": "puente_gluteos",
+      "nombre": "Puente de glúteos",
+      "nivelMinimo": 1,
+      "musculos": [
+        "GLUTEOS",
+        "FEMORALES"
+      ],
+      "equipo": "NINGUNO",
+      "medicion": "REPETICIONES",
+      "conteoPeso": null,
+      "pesoInicial": null,
+      "pasoPeso": null,
+      "valorInicial": 10,
+      "valorObjetivo": 12,
+      "ajustes": "Acuéstate boca arriba sobre una colchoneta, con las rodillas dobladas y los pies al ancho de la cadera.",
+      "pasos": [
+        "Aprieta los glúteos y sube la cadera.",
+        "Detente cuando hombros, cadera y rodillas queden en línea.",
+        "Baja despacio hasta el suelo."
+      ],
+      "errores": [
+        "Arquear la espalda baja para subir más.",
+        "Empujar con la punta de los pies en lugar de los talones."
+      ],
+      "alternativas": [
+        "curl_femoral_sentado"
+      ],
+      "fuentes": [
+        "https://www.acefitness.org/resources/everyone/exercise-library/49/glute-bridge/"
+      ],
+      "revisadoPor": null
+    },
+    {
+      "id": "elevacion_cadera_banco",
+      "nombre": "Elevación de cadera en banco",
+      "nivelMinimo": 2,
+      "musculos": [
+        "GLUTEOS",
+        "FEMORALES"
+      ],
+      "equipo": "MANCUERNAS",
+      "medicion": "PESO_REPETICIONES",
+      "conteoPeso": "TOTAL",
+      "pesoInicial": 600,
+      "pasoPeso": 100,
+      "valorInicial": 12,
+      "valorObjetivo": 12,
+      "ajustes": "Apoya la parte alta de la espalda en un banco que no se mueva. Pon la mancuerna acostada sobre la cadera, con una toalla debajo.",
+      "pasos": [
+        "Sujeta la mancuerna con las dos manos.",
+        "Sube la cadera hasta que el tronco quede paralelo al suelo.",
+        "Aprieta los glúteos un momento y baja despacio."
+      ],
+      "errores": [
+        "Arquear la espalda baja al llegar arriba.",
+        "Dejar que las rodillas se junten."
+      ],
+      "alternativas": [
+        "puente_gluteos"
+      ],
+      "fuentes": [
+        "https://www.acefitness.org/resources/everyone/blog/7646/10-exercises-for-defined-glutes/"
+      ],
+      "revisadoPor": null
+    },
+    {
+      "id": "sentadilla_banco",
+      "nombre": "Sentadilla a un banco",
+      "nivelMinimo": 1,
+      "musculos": [
+        "CUADRICEPS",
+        "GLUTEOS"
+      ],
+      "equipo": "NINGUNO",
+      "medicion": "REPETICIONES",
+      "conteoPeso": null,
+      "pesoInicial": null,
+      "pasoPeso": null,
+      "valorInicial": 10,
+      "valorObjetivo": 12,
+      "ajustes": "Pon detrás de ti un banco que no se mueva, a la altura de tus rodillas. Párate a un paso corto, con los pies al ancho de los hombros.",
+      "pasos": [
+        "Lleva la cadera hacia atrás, como para sentarte.",
+        "Toca el banco sin dejarte caer.",
+        "Empuja con todo el pie para pararte."
+      ],
+      "errores": [
+        "Dejarte caer sobre el banco.",
+        "Dejar que las rodillas se junten."
+      ],
+      "alternativas": [
+        "prensa_piernas",
+        "sentadilla_mancuerna"
+      ],
+      "fuentes": [
+        "https://www.acefitness.org/resources/everyone/exercise-library/135/bodyweight-squat/"
+      ],
+      "revisadoPor": null
+    },
+    {
+      "id": "zancada_atras",
+      "nombre": "Zancada hacia atrás",
+      "nivelMinimo": 2,
+      "musculos": [
+        "CUADRICEPS",
+        "GLUTEOS"
+      ],
+      "equipo": "MANCUERNAS",
+      "medicion": "PESO_REPETICIONES",
+      "conteoPeso": "POR_MANO",
+      "pesoInicial": 200,
+      "pasoPeso": 100,
+      "valorInicial": 10,
+      "valorObjetivo": 12,
+      "ajustes": "Párate con los pies al ancho de la cadera y una mancuerna en cada mano. Haz todas las repeticiones de un lado y luego del otro.",
+      "pasos": [
+        "Da un paso largo hacia atrás.",
+        "Baja hasta que la rodilla de atrás quede cerca del suelo.",
+        "Empuja con el pie de adelante para volver."
+      ],
+      "errores": [
+        "Dejar que la rodilla de adelante se vaya hacia adentro.",
+        "Dar un paso tan corto que levante el talón de adelante."
+      ],
+      "alternativas": [
+        "subida_cajon"
+      ],
+      "fuentes": [
+        "https://www.acefitness.org/resources/pros/expert-articles/5028/6-lower-body-exercises-to-do-instead-of-squats/"
+      ],
+      "revisadoPor": null
+    },
+    {
+      "id": "curl_femoral_acostado",
+      "nombre": "Curl femoral acostado",
+      "nivelMinimo": 1,
+      "musculos": [
+        "FEMORALES"
+      ],
+      "equipo": "MAQUINA",
+      "medicion": "PESO_REPETICIONES",
+      "conteoPeso": "TOTAL",
+      "pesoInicial": 1000,
+      "pasoPeso": 250,
+      "valorInicial": 12,
+      "valorObjetivo": 12,
+      "ajustes": "Acuéstate boca abajo, con las rodillas a la altura del eje de la máquina y el rodillo justo sobre los talones.",
+      "pasos": [
+        "Sujeta las manijas y apoya la cadera.",
+        "Dobla las rodillas para acercar los talones a los glúteos.",
+        "Baja despacio, sin soltar el peso."
+      ],
+      "errores": [
+        "Levantar la cadera al subir.",
+        "Dejar caer el peso."
+      ],
+      "alternativas": [
+        "curl_femoral_sentado",
+        "peso_muerto_rumano"
+      ],
+      "fuentes": [
+        "https://www.acefitness.org/resources/everyone/exercise-library/131/prone-lying-hamstrings-curl/"
+      ],
+      "revisadoPor": null
+    },
+    {
+      "id": "elevacion_talones_sentado",
+      "nombre": "Elevación de talones sentado",
+      "nivelMinimo": 1,
+      "musculos": [
+        "PANTORRILLAS"
+      ],
+      "equipo": "MANCUERNAS",
+      "medicion": "PESO_REPETICIONES",
+      "conteoPeso": "POR_MANO",
+      "pesoInicial": 400,
+      "pasoPeso": 100,
+      "valorInicial": 12,
+      "valorObjetivo": 12,
+      "ajustes": "Siéntate en un banco con la punta de los pies sobre un disco o escalón bajo. Apoya una mancuerna en cada muslo, cerca de la rodilla.",
+      "pasos": [
+        "Sube los talones todo lo que puedas.",
+        "Detente un segundo arriba.",
+        "Baja despacio hasta sentir que la pantorrilla se estira."
+      ],
+      "errores": [
+        "Rebotar abajo.",
+        "Hacer el recorrido muy corto."
+      ],
+      "alternativas": [
+        "elevacion_talones"
+      ],
+      "fuentes": [
+        "https://www.acefitness.org/education-and-resources/lifestyle/exercise-library/body-part/legs-calves-and-shins/view-all"
+      ],
+      "revisadoPor": null
+    },
+    {
+      "id": "perro_pajaro",
+      "nombre": "Perro pájaro",
+      "nivelMinimo": 1,
+      "musculos": [
+        "ABDOMEN",
+        "GLUTEOS"
+      ],
+      "equipo": "NINGUNO",
+      "medicion": "REPETICIONES",
+      "conteoPeso": null,
+      "pesoInicial": null,
+      "pasoPeso": null,
+      "valorInicial": 8,
+      "valorObjetivo": 10,
+      "ajustes": "Apoya manos y rodillas en una colchoneta. Las manos van bajo los hombros y las rodillas bajo la cadera. Cuenta una repetición cuando hiciste los dos lados.",
+      "pasos": [
+        "Estira un brazo y la pierna contraria.",
+        "Detente un segundo sin mover la espalda.",
+        "Vuelve despacio y cambia de lado."
+      ],
+      "errores": [
+        "Arquear la espalda baja al subir la pierna.",
+        "Girar la cadera hacia un lado."
+      ],
+      "alternativas": [
+        "bicho_muerto"
+      ],
+      "fuentes": [
+        "https://www.acefitness.org/resources/everyone/exercise-library/14/bird-dog/"
+      ],
+      "revisadoPor": null
+    },
+    {
+      "id": "plancha_lateral",
+      "nombre": "Plancha lateral con rodillas",
+      "nivelMinimo": 1,
+      "musculos": [
+        "ABDOMEN"
+      ],
+      "equipo": "NINGUNO",
+      "medicion": "SEGUNDOS",
+      "conteoPeso": null,
+      "pesoInicial": null,
+      "pasoPeso": null,
+      "valorInicial": 15,
+      "valorObjetivo": 30,
+      "ajustes": "Acuéstate de lado con las rodillas dobladas y el codo bajo el hombro. Haz el tiempo completo de cada lado.",
+      "pasos": [
+        "Sube la cadera hasta formar una línea de la cabeza a las rodillas.",
+        "Mantén el hombro lejos de la oreja y respira.",
+        "Baja y repite del otro lado."
+      ],
+      "errores": [
+        "Dejar caer la cadera.",
+        "Girar el pecho hacia el suelo."
+      ],
+      "alternativas": [
+        "plancha"
+      ],
+      "fuentes": [
+        "https://www.acefitness.org/resources/everyone/exercise-library/100/side-plank-modified/"
+      ],
+      "revisadoPor": null
+    },
+    {
+      "id": "encogimiento_abdominal",
+      "nombre": "Encogimiento abdominal",
+      "nivelMinimo": 1,
+      "musculos": [
+        "ABDOMEN"
+      ],
+      "equipo": "NINGUNO",
+      "medicion": "REPETICIONES",
+      "conteoPeso": null,
+      "pesoInicial": null,
+      "pasoPeso": null,
+      "valorInicial": 10,
+      "valorObjetivo": 12,
+      "ajustes": "Acuéstate boca arriba con las rodillas dobladas, los pies en el suelo y los brazos cruzados sobre el pecho.",
+      "pasos": [
+        "Suelta el aire y despega los hombros del suelo.",
+        "Detente un segundo arriba.",
+        "Baja despacio."
+      ],
+      "errores": [
+        "Tirar del cuello o pegar la barbilla al pecho.",
+        "Subir con impulso."
+      ],
+      "alternativas": [
+        "bicho_muerto",
+        "perro_pajaro"
+      ],
+      "fuentes": [
+        "https://www.acefitness.org/resources/pros/expert-articles/8989/crunch-time-an-evidence-based-approach-to-training-the-abs/"
+      ],
+      "revisadoPor": null
+    },
+    {
+      "id": "press_inclinado_mancuernas",
+      "nombre": "Press inclinado con mancuernas",
+      "nivelMinimo": 1,
+      "musculos": [
+        "PECHO",
+        "HOMBROS"
+      ],
+      "equipo": "MANCUERNAS",
+      "medicion": "PESO_REPETICIONES",
+      "conteoPeso": "POR_MANO",
+      "pesoInicial": 300,
+      "pasoPeso": 100,
+      "valorInicial": 12,
+      "valorObjetivo": 12,
+      "ajustes": "Inclina el respaldo del banco unos 45°. Siéntate con una mancuerna en cada mano, a la altura del pecho.",
+      "pasos": [
+        "Apoya la espalda y los dos pies.",
+        "Empuja las mancuernas hacia arriba, sin chocarlas.",
+        "Baja despacio hasta la altura del pecho."
+      ],
+      "errores": [
+        "Despegar la espalda del banco para empujar.",
+        "Dejar que las muñecas se doblen hacia atrás."
+      ],
+      "alternativas": [
+        "press_pecho_maquina",
+        "press_mancuernas_suelo"
+      ],
+      "fuentes": [
+        "https://www.acefitness.org/resources/everyone/exercise-library/25/incline-chest-press/"
+      ],
+      "revisadoPor": null
+    },
+    {
+      "id": "flexiones_rodillas",
+      "nombre": "Flexiones con rodillas apoyadas",
+      "nivelMinimo": 1,
+      "musculos": [
+        "PECHO",
+        "TRICEPS"
+      ],
+      "equipo": "NINGUNO",
+      "medicion": "REPETICIONES",
+      "conteoPeso": null,
+      "pesoInicial": null,
+      "pasoPeso": null,
+      "valorInicial": 6,
+      "valorObjetivo": 10,
+      "ajustes": "Apoya las rodillas en una colchoneta y las manos en el suelo, un poco más abiertas que los hombros.",
+      "pasos": [
+        "Aprieta el abdomen: el cuerpo va recto de la cabeza a las rodillas.",
+        "Baja el pecho despacio hacia el suelo.",
+        "Empuja el suelo para subir."
+      ],
+      "errores": [
+        "Dejar caer la cadera.",
+        "Abrir los codos en línea con los hombros."
+      ],
+      "alternativas": [
+        "flexiones_inclinadas"
+      ],
+      "fuentes": [
+        "https://www.acefitness.org/resources/everyone/exercise-library/13/bent-knee-push-up/"
+      ],
+      "revisadoPor": null
+    },
+    {
+      "id": "remo_maquina",
+      "nombre": "Remo en máquina con apoyo",
+      "nivelMinimo": 1,
+      "musculos": [
+        "ESPALDA",
+        "BICEPS"
+      ],
+      "equipo": "MAQUINA",
+      "medicion": "PESO_REPETICIONES",
+      "conteoPeso": "TOTAL",
+      "pesoInicial": 1500,
+      "pasoPeso": 250,
+      "valorInicial": 12,
+      "valorObjetivo": 12,
+      "ajustes": "Ajusta el asiento para que las manijas queden a la altura del pecho. Apoya el pecho en la almohadilla.",
+      "pasos": [
+        "Tira llevando los codos hacia atrás, cerca del cuerpo.",
+        "Junta los omóplatos.",
+        "Vuelve despacio hasta estirar los brazos."
+      ],
+      "errores": [
+        "Despegar el pecho para tirar.",
+        "Subir los hombros hacia las orejas."
+      ],
+      "alternativas": [
+        "remo_sentado_polea",
+        "remo_mancuerna"
+      ],
+      "fuentes": [
+        "https://www.acefitness.org/resources/everyone/exercise-library/48/seated-row/"
+      ],
+      "revisadoPor": null
+    },
+    {
+      "id": "elevaciones_frontales",
+      "nombre": "Elevaciones frontales",
+      "nivelMinimo": 1,
+      "musculos": [
+        "HOMBROS"
+      ],
+      "equipo": "MANCUERNAS",
+      "medicion": "PESO_REPETICIONES",
+      "conteoPeso": "POR_MANO",
+      "pesoInicial": 100,
+      "pasoPeso": 100,
+      "valorInicial": 12,
+      "valorObjetivo": 12,
+      "ajustes": "Párate con una mancuerna liviana en cada mano, delante de los muslos.",
+      "pasos": [
+        "Sube los brazos hacia adelante hasta la altura de los hombros.",
+        "Mantén los codos apenas doblados.",
+        "Baja despacio."
+      ],
+      "errores": [
+        "Balancear el cuerpo para subir.",
+        "Subir por encima de los hombros con impulso."
+      ],
+      "alternativas": [
+        "elevaciones_laterales"
+      ],
+      "fuentes": [
+        "https://www.acefitness.org/resources/everyone/exercise-library/equipment/dumbbells/"
+      ],
+      "revisadoPor": null
+    },
+    {
+      "id": "aperturas_inversas",
+      "nombre": "Aperturas inversas en máquina",
+      "nivelMinimo": 1,
+      "musculos": [
+        "HOMBROS",
+        "ESPALDA"
+      ],
+      "equipo": "MAQUINA",
+      "medicion": "PESO_REPETICIONES",
+      "conteoPeso": "TOTAL",
+      "pesoInicial": 500,
+      "pasoPeso": 250,
+      "valorInicial": 12,
+      "valorObjetivo": 12,
+      "ajustes": "Siéntate mirando hacia el respaldo, con el pecho apoyado. Las manijas van a la altura de los hombros.",
+      "pasos": [
+        "Abre los brazos hacia los lados, con los codos apenas doblados.",
+        "Detente cuando los brazos queden en línea con los hombros.",
+        "Vuelve despacio."
+      ],
+      "errores": [
+        "Subir los hombros hacia las orejas.",
+        "Usar impulso para abrir."
+      ],
+      "alternativas": [
+        "remo_cara"
+      ],
+      "fuentes": [
+        "https://www.acefitness.org/resources/everyone/exercise-library/body-part/shoulders/"
+      ],
+      "revisadoPor": null
+    },
+    {
+      "id": "curl_biceps_polea",
+      "nombre": "Curl de bíceps en polea",
+      "nivelMinimo": 1,
+      "musculos": [
+        "BICEPS"
+      ],
+      "equipo": "MAQUINA",
+      "medicion": "PESO_REPETICIONES",
+      "conteoPeso": "TOTAL",
+      "pesoInicial": 750,
+      "pasoPeso": 250,
+      "valorInicial": 12,
+      "valorObjetivo": 12,
+      "ajustes": "Pon la polea en la posición más baja, con una barra corta. Párate a un paso de la máquina.",
+      "pasos": [
+        "Pega los codos al cuerpo.",
+        "Dobla los codos y sube la barra.",
+        "Baja despacio hasta estirar los brazos."
+      ],
+      "errores": [
+        "Mover los codos hacia adelante.",
+        "Inclinarte hacia atrás para subir."
+      ],
+      "alternativas": [
+        "curl_biceps_mancuerna"
+      ],
+      "fuentes": [
+        "https://www.acefitness.org/education-and-resources/lifestyle/exercise-library/body-part/arms/view-all"
+      ],
+      "revisadoPor": null
+    },
+    {
+      "id": "patada_triceps",
+      "nombre": "Patada de tríceps",
+      "nivelMinimo": 1,
+      "musculos": [
+        "TRICEPS"
+      ],
+      "equipo": "MANCUERNAS",
+      "medicion": "PESO_REPETICIONES",
+      "conteoPeso": "POR_MANO",
+      "pesoInicial": 200,
+      "pasoPeso": 100,
+      "valorInicial": 12,
+      "valorObjetivo": 12,
+      "ajustes": "Apoya una mano y una rodilla en un banco, con la espalda recta. Lleva el codo del otro brazo a la altura del cuerpo.",
+      "pasos": [
+        "Estira el brazo hacia atrás sin mover el codo.",
+        "Detente un segundo.",
+        "Vuelve despacio y, al terminar, cambia de lado."
+      ],
+      "errores": [
+        "Bajar el codo.",
+        "Balancear el brazo para subir."
+      ],
+      "alternativas": [
+        "extension_triceps_polea"
+      ],
+      "fuentes": [
+        "https://www.acefitness.org/education-and-resources/lifestyle/exercise-library/body-part/arms/view-all"
+      ],
       "revisadoPor": null
     }
   ],
@@ -268,6 +1328,7 @@
     {
       "id": "piernas_abdomen",
       "nombre": "Piernas y abdomen",
+      "zona": "PIERNAS",
       "ejercicios": [
         {
           "ejercicioId": "prensa_piernas",
@@ -294,6 +1355,575 @@
           "series": 3,
           "valorObjetivo": 30
         }
+      ]
+    },
+    {
+      "id": "pecho",
+      "nombre": "Pecho",
+      "zona": "PECHO",
+      "ejercicios": [
+        {
+          "ejercicioId": "press_pecho_maquina",
+          "series": 3,
+          "valorObjetivo": 12
+        },
+        {
+          "ejercicioId": "aperturas_maquina",
+          "series": 3,
+          "valorObjetivo": 12
+        },
+        {
+          "ejercicioId": "flexiones_inclinadas",
+          "series": 3,
+          "valorObjetivo": 10
+        }
+      ]
+    },
+    {
+      "id": "espalda_abdomen",
+      "nombre": "Espalda y abdomen",
+      "zona": "ESPALDA",
+      "ejercicios": [
+        {
+          "ejercicioId": "jalon_polea",
+          "series": 3,
+          "valorObjetivo": 12
+        },
+        {
+          "ejercicioId": "remo_sentado_polea",
+          "series": 3,
+          "valorObjetivo": 12
+        },
+        {
+          "ejercicioId": "remo_mancuerna",
+          "series": 3,
+          "valorObjetivo": 12
+        },
+        {
+          "ejercicioId": "bicho_muerto",
+          "series": 3,
+          "valorObjetivo": 10
+        }
+      ]
+    },
+    {
+      "id": "hombros_abdomen",
+      "nombre": "Hombros y abdomen",
+      "zona": "HOMBROS",
+      "ejercicios": [
+        {
+          "ejercicioId": "press_hombros_maquina",
+          "series": 3,
+          "valorObjetivo": 12
+        },
+        {
+          "ejercicioId": "elevaciones_laterales",
+          "series": 3,
+          "valorObjetivo": 12
+        },
+        {
+          "ejercicioId": "remo_cara",
+          "series": 3,
+          "valorObjetivo": 12
+        },
+        {
+          "ejercicioId": "plancha",
+          "series": 3,
+          "valorObjetivo": 30
+        }
+      ]
+    },
+    {
+      "id": "brazos",
+      "nombre": "Brazos",
+      "zona": "BRAZOS",
+      "ejercicios": [
+        {
+          "ejercicioId": "curl_biceps_mancuerna",
+          "series": 3,
+          "valorObjetivo": 12
+        },
+        {
+          "ejercicioId": "extension_triceps_polea",
+          "series": 3,
+          "valorObjetivo": 12
+        },
+        {
+          "ejercicioId": "curl_martillo",
+          "series": 3,
+          "valorObjetivo": 12
+        },
+        {
+          "ejercicioId": "extension_triceps_mancuerna",
+          "series": 3,
+          "valorObjetivo": 12
+        }
+      ]
+    },
+    {
+      "id": "completo_a",
+      "nombre": "Cuerpo completo A",
+      "ejercicios": [
+        {
+          "ejercicioId": "prensa_piernas",
+          "series": 3,
+          "valorObjetivo": 12
+        },
+        {
+          "ejercicioId": "press_pecho_maquina",
+          "series": 3,
+          "valorObjetivo": 12
+        },
+        {
+          "ejercicioId": "remo_sentado_polea",
+          "series": 3,
+          "valorObjetivo": 12
+        },
+        {
+          "ejercicioId": "curl_biceps_mancuerna",
+          "series": 3,
+          "valorObjetivo": 12
+        },
+        {
+          "ejercicioId": "plancha",
+          "series": 3,
+          "valorObjetivo": 30
+        }
+      ]
+    },
+    {
+      "id": "completo_b",
+      "nombre": "Cuerpo completo B",
+      "ejercicios": [
+        {
+          "ejercicioId": "curl_femoral_sentado",
+          "series": 3,
+          "valorObjetivo": 12
+        },
+        {
+          "ejercicioId": "jalon_polea",
+          "series": 3,
+          "valorObjetivo": 12
+        },
+        {
+          "ejercicioId": "press_hombros_maquina",
+          "series": 3,
+          "valorObjetivo": 12
+        },
+        {
+          "ejercicioId": "extension_triceps_polea",
+          "series": 3,
+          "valorObjetivo": 12
+        },
+        {
+          "ejercicioId": "bicho_muerto",
+          "series": 3,
+          "valorObjetivo": 10
+        }
+      ]
+    },
+    {
+      "id": "solo_pecho",
+      "nombre": "Pecho",
+      "zona": "PECHO",
+      "ejercicios": [
+        {
+          "ejercicioId": "press_pecho_maquina",
+          "series": 3,
+          "valorObjetivo": 12
+        },
+        {
+          "ejercicioId": "aperturas_maquina",
+          "series": 3,
+          "valorObjetivo": 12
+        },
+        {
+          "ejercicioId": "flexiones_inclinadas",
+          "series": 3,
+          "valorObjetivo": 10
+        }
+      ]
+    },
+    {
+      "id": "solo_espalda",
+      "nombre": "Espalda",
+      "zona": "ESPALDA",
+      "ejercicios": [
+        {
+          "ejercicioId": "jalon_polea",
+          "series": 3,
+          "valorObjetivo": 12
+        },
+        {
+          "ejercicioId": "remo_sentado_polea",
+          "series": 3,
+          "valorObjetivo": 12
+        },
+        {
+          "ejercicioId": "remo_mancuerna",
+          "series": 3,
+          "valorObjetivo": 12
+        }
+      ]
+    },
+    {
+      "id": "solo_hombros",
+      "nombre": "Hombros",
+      "zona": "HOMBROS",
+      "ejercicios": [
+        {
+          "ejercicioId": "press_hombros_maquina",
+          "series": 3,
+          "valorObjetivo": 12
+        },
+        {
+          "ejercicioId": "elevaciones_laterales",
+          "series": 3,
+          "valorObjetivo": 12
+        },
+        {
+          "ejercicioId": "remo_cara",
+          "series": 3,
+          "valorObjetivo": 12
+        }
+      ]
+    },
+    {
+      "id": "solo_brazos",
+      "nombre": "Brazos",
+      "zona": "BRAZOS",
+      "ejercicios": [
+        {
+          "ejercicioId": "curl_biceps_mancuerna",
+          "series": 3,
+          "valorObjetivo": 12
+        },
+        {
+          "ejercicioId": "extension_triceps_polea",
+          "series": 3,
+          "valorObjetivo": 12
+        },
+        {
+          "ejercicioId": "curl_martillo",
+          "series": 3,
+          "valorObjetivo": 12
+        },
+        {
+          "ejercicioId": "extension_triceps_mancuerna",
+          "series": 3,
+          "valorObjetivo": 12
+        }
+      ]
+    },
+    {
+      "id": "solo_piernas",
+      "nombre": "Piernas",
+      "zona": "PIERNAS",
+      "ejercicios": [
+        {
+          "ejercicioId": "prensa_piernas",
+          "series": 3,
+          "valorObjetivo": 12
+        },
+        {
+          "ejercicioId": "extension_piernas",
+          "series": 3,
+          "valorObjetivo": 12
+        },
+        {
+          "ejercicioId": "curl_femoral_sentado",
+          "series": 3,
+          "valorObjetivo": 12
+        },
+        {
+          "ejercicioId": "elevacion_talones",
+          "series": 3,
+          "valorObjetivo": 12
+        },
+        {
+          "ejercicioId": "puente_gluteos",
+          "series": 3,
+          "valorObjetivo": 12
+        }
+      ]
+    },
+    {
+      "id": "solo_abdomen",
+      "nombre": "Abdomen",
+      "zona": "ABDOMEN",
+      "ejercicios": [
+        {
+          "ejercicioId": "plancha",
+          "series": 3,
+          "valorObjetivo": 30
+        },
+        {
+          "ejercicioId": "bicho_muerto",
+          "series": 3,
+          "valorObjetivo": 10
+        },
+        {
+          "ejercicioId": "perro_pajaro",
+          "series": 3,
+          "valorObjetivo": 10
+        }
+      ]
+    },
+    {
+      "id": "completo_2a",
+      "nombre": "Cuerpo completo A",
+      "ejercicios": [
+        {
+          "ejercicioId": "sentadilla_mancuerna",
+          "series": 3,
+          "valorObjetivo": 10
+        },
+        {
+          "ejercicioId": "press_mancuernas_suelo",
+          "series": 3,
+          "valorObjetivo": 10
+        },
+        {
+          "ejercicioId": "jalon_polea",
+          "series": 3,
+          "valorObjetivo": 10
+        },
+        {
+          "ejercicioId": "elevaciones_laterales",
+          "series": 3,
+          "valorObjetivo": 12
+        },
+        {
+          "ejercicioId": "curl_biceps_mancuerna",
+          "series": 3,
+          "valorObjetivo": 12
+        },
+        {
+          "ejercicioId": "plancha",
+          "series": 3,
+          "valorObjetivo": 40
+        }
+      ]
+    },
+    {
+      "id": "completo_2b",
+      "nombre": "Cuerpo completo B",
+      "ejercicios": [
+        {
+          "ejercicioId": "peso_muerto_rumano",
+          "series": 3,
+          "valorObjetivo": 10
+        },
+        {
+          "ejercicioId": "remo_mancuerna",
+          "series": 3,
+          "valorObjetivo": 10
+        },
+        {
+          "ejercicioId": "press_hombros_mancuernas",
+          "series": 3,
+          "valorObjetivo": 10
+        },
+        {
+          "ejercicioId": "zancada_atras",
+          "series": 3,
+          "valorObjetivo": 12
+        },
+        {
+          "ejercicioId": "extension_triceps_mancuerna",
+          "series": 3,
+          "valorObjetivo": 12
+        },
+        {
+          "ejercicioId": "bicho_muerto",
+          "series": 3,
+          "valorObjetivo": 12
+        }
+      ]
+    },
+    {
+      "id": "piernas_2",
+      "nombre": "Piernas y abdomen",
+      "zona": "PIERNAS",
+      "ejercicios": [
+        {
+          "ejercicioId": "sentadilla_mancuerna",
+          "series": 4,
+          "valorObjetivo": 10
+        },
+        {
+          "ejercicioId": "peso_muerto_rumano",
+          "series": 3,
+          "valorObjetivo": 10
+        },
+        {
+          "ejercicioId": "subida_cajon",
+          "series": 3,
+          "valorObjetivo": 12
+        },
+        {
+          "ejercicioId": "elevacion_cadera_banco",
+          "series": 3,
+          "valorObjetivo": 12
+        },
+        {
+          "ejercicioId": "elevacion_talones",
+          "series": 3,
+          "valorObjetivo": 15
+        },
+        {
+          "ejercicioId": "plancha",
+          "series": 3,
+          "valorObjetivo": 40
+        }
+      ]
+    },
+    {
+      "id": "pecho_2",
+      "nombre": "Pecho",
+      "zona": "PECHO",
+      "ejercicios": [
+        {
+          "ejercicioId": "press_mancuernas_suelo",
+          "series": 4,
+          "valorObjetivo": 10
+        },
+        {
+          "ejercicioId": "press_pecho_maquina",
+          "series": 3,
+          "valorObjetivo": 10
+        },
+        {
+          "ejercicioId": "aperturas_maquina",
+          "series": 3,
+          "valorObjetivo": 12
+        },
+        {
+          "ejercicioId": "flexiones_inclinadas",
+          "series": 3,
+          "valorObjetivo": 12
+        }
+      ]
+    },
+    {
+      "id": "espalda_2",
+      "nombre": "Espalda y abdomen",
+      "zona": "ESPALDA",
+      "ejercicios": [
+        {
+          "ejercicioId": "remo_mancuerna",
+          "series": 4,
+          "valorObjetivo": 10
+        },
+        {
+          "ejercicioId": "jalon_polea",
+          "series": 3,
+          "valorObjetivo": 10
+        },
+        {
+          "ejercicioId": "remo_sentado_polea",
+          "series": 3,
+          "valorObjetivo": 12
+        },
+        {
+          "ejercicioId": "bicho_muerto",
+          "series": 3,
+          "valorObjetivo": 12
+        }
+      ]
+    },
+    {
+      "id": "hombros_2",
+      "nombre": "Hombros y abdomen",
+      "zona": "HOMBROS",
+      "ejercicios": [
+        {
+          "ejercicioId": "press_hombros_mancuernas",
+          "series": 4,
+          "valorObjetivo": 10
+        },
+        {
+          "ejercicioId": "elevaciones_laterales",
+          "series": 3,
+          "valorObjetivo": 12
+        },
+        {
+          "ejercicioId": "remo_cara",
+          "series": 3,
+          "valorObjetivo": 12
+        },
+        {
+          "ejercicioId": "plancha",
+          "series": 3,
+          "valorObjetivo": 40
+        }
+      ]
+    },
+    {
+      "id": "brazos_2",
+      "nombre": "Brazos",
+      "zona": "BRAZOS",
+      "ejercicios": [
+        {
+          "ejercicioId": "curl_biceps_mancuerna",
+          "series": 4,
+          "valorObjetivo": 10
+        },
+        {
+          "ejercicioId": "extension_triceps_mancuerna",
+          "series": 4,
+          "valorObjetivo": 10
+        },
+        {
+          "ejercicioId": "curl_martillo",
+          "series": 3,
+          "valorObjetivo": 12
+        },
+        {
+          "ejercicioId": "extension_triceps_polea",
+          "series": 3,
+          "valorObjetivo": 12
+        }
+      ]
+    }
+  ],
+  "planes": [
+    {
+      "nivel": 1,
+      "modo": "CUERPO_COMPLETO",
+      "rutinas": [
+        "completo_a",
+        "completo_b"
+      ]
+    },
+    {
+      "nivel": 1,
+      "modo": "POR_MUSCULO",
+      "rutinas": [
+        "piernas_abdomen",
+        "pecho",
+        "espalda_abdomen",
+        "hombros_abdomen",
+        "brazos"
+      ]
+    },
+    {
+      "nivel": 2,
+      "modo": "CUERPO_COMPLETO",
+      "rutinas": [
+        "completo_2a",
+        "completo_2b"
+      ]
+    },
+    {
+      "nivel": 2,
+      "modo": "POR_MUSCULO",
+      "rutinas": [
+        "piernas_2",
+        "pecho_2",
+        "espalda_2",
+        "hombros_2",
+        "brazos_2"
       ]
     }
   ]

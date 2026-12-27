@@ -17,6 +17,15 @@ object Iconos {
     val Racha = icono("racha", "M12 3c1 4 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 1-2 0-5 1-9z")
     val Siguiente = icono("siguiente", "M9 6l6 6-6 6", espejo = true)
 
+    val Casa = icono("casa", "M4 11l8-7 8 7v9h-5v-6H9v6H4z")
+    val Barras = icono("barras", "M5 20v-6M12 20V4M19 20v-10")
+    val Controles = icono("controles", "M4 7h9M17 7h3M15 5v4M4 17h3M11 17h9M9 15v4")
+    val Camara = icono("camara", "M4 8h4l1.5-3h5L16 8h4v11H4zM12 16.500a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7z")
+    val Girar = icono("girar", "M20 11a8 8 0 0 0-14.500-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14.500 4L20 15M20 20v-5h-5")
+    val Reloj = icono("reloj", "M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 9v4l2.500 2M9 2h6")
+    val Candado = icono("candado", "M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3")
+    val Cerrar = icono("cerrar", "M6 6l12 12M18 6L6 18")
+
     private fun icono(nombre: String, camino: String, espejo: Boolean = false): ImageVector =
         ImageVector.Builder(nombre, 24.dp, 24.dp, 24f, 24f, autoMirror = espejo)
             .addPath(

@@ -217,6 +217,16 @@ class EntrenamientoViewModelTest {
     }
 
     @Test
+    fun `al volver tras una pausa aparece escrito menos peso`() = runBlocking {
+        completarPrensa(Esfuerzo.CON_MARGEN)
+        reloj.hoy = reloj.hoy.plusDays(30)
+        repo.empezar(catalogo.catalogo().rutinas.first())
+        val estado = crear().hasta { true }
+        assertEquals(Motivo.VOLVER, estado.sugerencia.motivo)
+        assertEquals("30", estado.peso)
+    }
+
+    @Test
     fun `en libras muestra, suma y guarda libras`() = runBlocking {
         preferencias.unidad.value = UnidadPeso.LB
         val vm = crear()
@@ -230,7 +240,7 @@ class EntrenamientoViewModelTest {
     @Test
     fun `maquina ocupada cambia el ejercicio y deja volver`() = runBlocking {
         val vm = crear()
-        assertEquals(listOf("sentadilla_mancuerna"), vm.hasta { true }.opciones.map { it.id })
+        assertEquals(listOf("sentadilla_mancuerna", "sentadilla_banco"), vm.hasta { true }.opciones.map { it.id })
         vm.reemplazar("sentadilla_mancuerna")
         val cambiado = vm.hasta { it.ejercicio.id == "sentadilla_mancuerna" }
         assertEquals("6", cambiado.peso)

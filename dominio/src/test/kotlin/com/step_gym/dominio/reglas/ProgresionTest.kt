@@ -98,6 +98,35 @@ class ProgresionTest {
     }
 
     @Test
+    fun `tras una pausa baja el peso segun los dias`() {
+        fun volver(peso: Int, pausa: Int, unidad: UnidadPeso = KG) =
+            sugerir(prensa, 12, listOf(registro(peso, 12, 12, 12), registro(peso, 12, 12, 12)), unidad, pausa)
+        assertEquals(Motivo.SUBIR, volver(4000, 13).motivo)
+        // La prensa del ejemplo suma de a 2,5 kg: el resultado siempre se puede armar.
+        assertEquals(sugerencia(3500, 12, Motivo.VOLVER), volver(4000, 14))
+        assertEquals(sugerencia(3500, 12, Motivo.VOLVER), volver(4000, 27))
+        assertEquals(sugerencia(3000, 12, Motivo.VOLVER), volver(4000, 28))
+        assertEquals("No queda en cero", sugerencia(250, 12, Motivo.VOLVER), volver(250, 90))
+        assertEquals("Sin peso sigue en cero", sugerencia(0, 12, Motivo.VOLVER), volver(0, 90))
+        assertEquals(sugerencia(7500, 12, Motivo.VOLVER, LB), volver(4000, 14, LB))
+        assertEquals(Motivo.PRIMERA_VEZ, sugerir(prensa, 12, emptyList(), KG, 90).motivo)
+        assertEquals(
+            Sugerencia(Valores(null, 32), Motivo.VOLVER),
+            sugerir(plancha, 30, listOf(registro(null, 40, 30, 30)), KG, 30),
+        )
+    }
+
+    @Test
+    fun `la pausa es el mayor hueco sin entrenar nada`() {
+        val hoy = LocalDate.of(2026, 12, 25)
+        fun hace(dias: Long) = hoy.minusDays(dias)
+        assertEquals(20, diasDePausa(hace(20), listOf(hace(20)), hoy))
+        assertEquals("Entrenó otra cosa", 4, diasDePausa(hace(20), listOf(18L, 14, 11, 7, 3).map(::hace), hoy))
+        assertEquals("Volvió ayer con otro músculo", 19, diasDePausa(hace(20), listOf(hace(1)), hoy))
+        assertEquals(0, diasDePausa(hoy, listOf(hoy, hace(40)), hoy))
+    }
+
+    @Test
     fun `la proxima serie copia la anterior de hoy y si no hay usa la sugerencia`() {
         val vacio = EjercicioSesion("x", "x", 0, 3, 12, emptyList())
         val sugerida = sugerencia(4250, 12, Motivo.SUBIR)

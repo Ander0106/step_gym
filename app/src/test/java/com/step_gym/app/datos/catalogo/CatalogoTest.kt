@@ -3,15 +3,38 @@ package com.step_gym.app.datos.catalogo
 import com.step_gym.app.core.diseno.figura.DIBUJOS
 import java.io.File
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CatalogoTest {
     private val catalogo = leerCatalogo(File("src/main/assets/catalogo.json").readText())
 
     @Test
-    fun `el catalogo no tiene problemas y trae los 9 ejercicios`() {
+    fun `el catalogo no tiene problemas y trae los 40 ejercicios`() {
         assertEquals(emptyList<String>(), catalogo.problemas())
-        assertEquals(9, catalogo.ejercicios.size)
+        assertEquals(40, catalogo.ejercicios.size)
+    }
+
+    @Test
+    fun `los planes no repiten ejercicio en dias seguidos`() {
+        catalogo.planes.forEach { plan ->
+            val ids = plan.rutinas.map { id -> catalogo.rutina(id)!!.ejercicios.map { it.ejercicioId } }
+            ids.forEachIndexed { i, hoy ->
+                assertEquals("${plan.modo} ${plan.nivel}, día ${i + 1}", emptySet<String>(), hoy intersect ids[(i + 1) % ids.size].toSet())
+            }
+        }
+        assertEquals(4, catalogo.planes.size)
+    }
+
+    @Test
+    fun `cada ejercicio tiene fuente y otra opcion de su nivel`() {
+        catalogo.ejercicios.forEach { e ->
+            assertTrue(e.id, e.fuentes.isNotEmpty() && e.fuentes.all { it.startsWith("https://") })
+            val opciones = e.alternativas.mapNotNull(catalogo::ejercicio)
+            assertTrue("${e.id}: sin otra opción", opciones.isNotEmpty())
+            assertTrue("${e.id}: opción más difícil", opciones.all { it.nivelMinimo <= e.nivelMinimo })
+            assertTrue("${e.id}: opción de otra zona", opciones.all { it.zona == e.zona })
+        }
     }
 
     @Test

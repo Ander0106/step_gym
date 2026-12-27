@@ -23,7 +23,11 @@ internal class Pose(
 internal sealed interface Accesorio
 internal class Plataforma(val x: Float) : Accesorio
 internal class Rodillo(val x: Float, val y: Float) : Accesorio
-internal class Mancuerna(val x: Float, val y: Float) : Accesorio
+internal class Mancuerna(val x: Float, val y: Float, val vertical: Boolean = false) : Accesorio
+
+/** Agarre en ([x], [y]) unido a la polea de la máquina. */
+internal class Cable(val x: Float, val y: Float, val poleaX: Float, val poleaY: Float) : Accesorio
+internal class Varios(vararg val partes: Accesorio) : Accesorio
 
 internal class Dibujo(val equipo: String, val poses: List<Pose>, val principal: Int = 0)
 

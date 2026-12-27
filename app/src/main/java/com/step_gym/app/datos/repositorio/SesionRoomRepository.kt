@@ -12,12 +12,14 @@ import com.step_gym.dominio.modelo.Ejercicio
 import com.step_gym.dominio.modelo.EjercicioSesion
 import com.step_gym.dominio.modelo.Esfuerzo
 import com.step_gym.dominio.modelo.EstadoSesion
+import com.step_gym.dominio.modelo.Marca
 import com.step_gym.dominio.modelo.Peso
 import com.step_gym.dominio.modelo.Registro
 import com.step_gym.dominio.modelo.Rutina
 import com.step_gym.dominio.modelo.Serie
 import com.step_gym.dominio.modelo.Sesion
 import com.step_gym.dominio.modelo.SesionTerminada
+import com.step_gym.dominio.modelo.UnidadPeso
 import com.step_gym.dominio.reglas.objetivoAlReemplazar
 import java.time.LocalDate
 import java.util.UUID
@@ -37,7 +39,13 @@ class SesionRoomRepository @Inject constructor(
         dao.observarEnCurso().map { it?.aDominio() }.distinctUntilChanged()
 
     override val terminadas: Flow<List<SesionTerminada>> = dao.observarTerminadas()
-        .map { filas -> filas.map { SesionTerminada(it.id, LocalDate.parse(it.fechaLocal)) } }
+        .map { filas -> filas.map { SesionTerminada(it.id, it.rutinaId, LocalDate.parse(it.fechaLocal)) } }
+        .distinctUntilChanged()
+
+    override val marcas: Flow<List<Marca>> = dao.observarMarcas()
+        .map { filas ->
+            filas.map { Marca(it.ejercicioId, LocalDate.parse(it.fechaLocal), leerPeso(it.pesoCentesimas, it.unidad), it.valor) }
+        }
         .distinctUntilChanged()
 
     override suspend fun sesion(id: String): Sesion? = dao.sesion(id)?.aDominio()
@@ -175,12 +183,11 @@ private fun SesionCompleta.aDominio() = Sesion(
 
 private fun Int?.aEsfuerzo(): Esfuerzo? = this?.let(Esfuerzo.entries::getOrNull)
 
-private fun SerieEntity.aDominio(): Serie {
-    val centesimas = pesoCentesimas
-    val unidadPeso = unidad
-    return Serie(
-        numero = numero,
-        peso = if (centesimas != null && unidadPeso != null) Peso(centesimas, unidadPeso) else null,
-        valor = repeticiones ?: segundos ?: 0,
-    )
-}
+private fun SerieEntity.aDominio() = Serie(
+    numero = numero,
+    peso = leerPeso(pesoCentesimas, unidad),
+    valor = repeticiones ?: segundos ?: 0,
+)
+
+internal fun leerPeso(centesimas: Int?, unidad: UnidadPeso?): Peso? =
+    if (centesimas != null && unidad != null) Peso(centesimas, unidad) else null

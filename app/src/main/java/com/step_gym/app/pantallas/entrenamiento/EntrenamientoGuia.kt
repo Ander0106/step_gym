@@ -91,6 +91,11 @@ private fun textoSugerencia(estado: Entrenando): String {
         Motivo.CONSOLIDAR -> stringResource(R.string.sugerencia_consolidar, peso)
         Motivo.COMPLETAR -> stringResource(R.string.sugerencia_completar, peso, meta, series)
         Motivo.ALIVIAR -> stringResource(R.string.sugerencia_aliviar)
+        Motivo.VOLVER -> if (valores.peso == null) {
+            stringResource(R.string.sugerencia_volver_sin_peso, valores.valor)
+        } else {
+            stringResource(R.string.sugerencia_volver, peso)
+        }
         Motivo.SUMAR -> stringResource(R.string.sugerencia_sumar)
         Motivo.MANTENER -> pluralStringResource(
             if (estado.ejercicio.esTiempo) {

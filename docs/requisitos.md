@@ -1,4 +1,6 @@
-# Requisitos de Step_Gym: etapa 1
+# Requisitos de Step_Gym
+
+# Etapa 1
 
 Alcance: completar un entrenamiento real y no perder ningún registro.
 Las etapas siguientes están en [plan.md](plan.md); sus requisitos se escriben al empezar cada una.
@@ -43,3 +45,87 @@ Las etapas siguientes están en [plan.md](plan.md); sus requisitos se escriben a
 ## Fuera de esta etapa
 
 Sugerencia de peso, notas, máquina ocupada, corregir series, libras, niveles, progreso y fotos.
+
+# Etapa 2: progresión e historial
+
+| Id | Requisito | Se cumple cuando |
+|---|---|---|
+| R12 | Sugerir el peso de hoy | Aparece ya escrito y con una frase que explica por qué |
+| R13 | Preguntar el esfuerzo | Al completar las series se puede responder con un toque, o seguir sin responder |
+| R14 | Ver el historial | Cómo se hace muestra las últimas 6 sesiones de ese ejercicio |
+| R15 | Guardar una nota | Se ve en ese ejercicio hoy y en los próximos entrenamientos |
+| R16 | Máquina ocupada | Cambia por otra opción antes de la primera serie, y se puede volver |
+| R17 | Corregir una serie | Cambia peso o repeticiones sin tocar el descanso ni lo escrito para la siguiente |
+| R18 | Retomar lo terminado | Desde el resumen se reabre el último entrenamiento |
+| R19 | Kilos o libras | Cambia lo que se ve y la unidad de las series nuevas; lo guardado no se convierte |
+
+## Casos límite
+
+- Cambiar de unidad entre dos sesiones: se comparan convertidas, redondeadas a medio kilo o media libra.
+- Cambiar el objetivo del plan: cada sesión se juzga con el que tenía ese día.
+- Actualizar la app desde la versión 1 de la base: no se pierde ningún registro.
+- Una alternativa que ya está en el entrenamiento no se ofrece.
+
+## Fuera de esta etapa
+
+Vuelta tras una pausa, niveles, planes, peso corporal y fotos. Tampoco se puede borrar una serie, solo corregirla.
+
+# Etapa 3: inicio y planes
+
+| Id | Requisito | Se cumple cuando |
+|---|---|---|
+| R20 | Bienvenida | La primera vez pide objetivo, cuidado de la salud y plan; después no vuelve a aparecer |
+| R21 | Aviso de salud | Si la persona marca un riesgo, recomienda consultar antes. La respuesta no se guarda |
+| R22 | Elegir el plan | Cuerpo completo o un músculo por día, de 2 a 5 días, con vista previa de lo que viene |
+| R23 | Cambiar el plan | Desde Mi plan, en Ajustes, sin perder registros |
+| R24 | Seguir el orden | Hoy muestra la rutina que sigue a la última hecha, aunque se falte un día |
+| R25 | Ver el avance semanal | Hoy muestra cuántos días lleva de los que eligió |
+| R26 | Volver tras una pausa | Hoy lo avisa y el peso aparece ya rebajado, con el motivo |
+| R27 | Elegir músculo | Seis zonas con su rutina; dice si cuenta para el plan y si la zona necesita descanso |
+| R28 | Nivel inicial | Sale de dos preguntas, no de que la persona se clasifique |
+| R29 | Cambiar de nivel | La app propone subir y se puede decir que no; en Mi plan se sube o baja sin perder registros |
+
+# Etapa 4: progreso
+
+| Id | Requisito | Se cumple cuando |
+|---|---|---|
+| R30 | Ver el avance | Progreso muestra fuerza por ejercicio, peso corporal, fotos y constancia de 4 semanas |
+| R31 | Registrar el peso | Se escribe o se mueve de a 0,1 kg; uno por día; es opcional y no se juzga el cambio |
+| R32 | Tomar una foto privada | Cámara propia con silueta y temporizador; no aparece en la galería |
+| R33 | Comparar fotos | Dos fotos lado a lado, a elección |
+| R34 | Bloquear las fotos | Pide el bloqueo del teléfono; activarlo y quitarlo también lo pide |
+| R35 | Exportar | ZIP con todos los registros y, si se elige, las fotos |
+| R36 | Borrar todo | Con confirmación; no deja registros, fotos ni preferencias |
+
+## Casos límite
+
+- Peso y foto del mismo día se guardan juntos. Otra foto ese día reemplaza la anterior.
+- Sin permiso de cámara se puede guardar el peso igual.
+- Si falta el archivo de una foto, el peso de ese día se sigue viendo.
+- Si la exportación falla, se borra el archivo a medias.
+- Si el teléfono ya no tiene bloqueo de pantalla, las fotos se abren sin pedirlo.
+
+## Fuera de esta etapa
+
+Volver a cargar un archivo exportado.
+
+# Etapa 5: contenido y prueba con usuarios
+
+| Id | Requisito | Se cumple cuando |
+|---|---|---|
+| R37 | Más ejercicios | Hay 40, cada uno con dibujo, fuente y otra opción de su zona y nivel |
+| R38 | Leer la fuente | Desde Cómo se hace se abre la página en el navegador |
+| R39 | Recordar los días de entrenar | Se eligen días y hora; propone los del plan y viene apagado |
+| R40 | No molestar | No avisa si ya entrenó hoy o tiene un entrenamiento en curso |
+| R41 | Usable con letra al doble | Nada se corta y todo botón tiene nombre, en las 11 pantallas que recorre la prueba |
+
+## Casos límite
+
+- El recordatorio puede llegar unos minutos tarde: la hora exacta pide un permiso especial de Android.
+- Se vuelve a programar al encender el teléfono, cambiar la hora o abrir la app.
+- Sin permiso de notificaciones no se activa, y se explica cómo permitirlas.
+- Borrar todos los datos también quita el recordatorio.
+
+## Falta comprobar en un teléfono
+
+Recorrido con TalkBack, cámara con letra grande y llegada real del recordatorio.

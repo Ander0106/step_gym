@@ -22,6 +22,7 @@ class CambioDeColorTest {
 
     @Test
     fun `el color elegido se conserva al volver a la pantalla`() {
+        regla.elegirPlan()
         regla.abrirColor()
         regla.onNodeWithText("Terracota").assertIsSelected()
         regla.onNodeWithText("Azul").performClick()
@@ -31,6 +32,7 @@ class CambioDeColorTest {
         regla.onNodeWithText("Listo").performScrollTo().performClick()
 
         regla.activityRule.scenario.recreate()
+        regla.esperar("Ajustes")
         regla.abrirColor()
         regla.onNodeWithText("Azul").assertIsSelected()
     }

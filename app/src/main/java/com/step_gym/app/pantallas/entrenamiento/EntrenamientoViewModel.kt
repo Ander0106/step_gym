@@ -19,6 +19,7 @@ import com.step_gym.dominio.modelo.UnidadPeso
 import com.step_gym.dominio.reglas.Descanso
 import com.step_gym.dominio.reglas.SESIONES_PARA_SUGERIR
 import com.step_gym.dominio.reglas.Sugerencia
+import com.step_gym.dominio.reglas.diasDePausa
 import com.step_gym.dominio.reglas.sugerir
 import com.step_gym.dominio.reglas.valoresIniciales
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -31,6 +32,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
@@ -270,6 +272,8 @@ class EntrenamientoViewModel @Inject constructor(
         val siguiente = sesion.ejercicios.getOrNull(enSesion.orden + 1)
             ?.let { catalogo.ejercicio(it.ejercicioId)?.nombre }
         val historial = sesiones.historial(ejercicio.id, SESIONES_PARA_SUGERIR)
+        val pausa = historial.firstOrNull()
+            ?.let { ultima -> diasDePausa(ultima.fecha, sesiones.terminadas.first().map { it.fecha }, sesion.fecha) } ?: 0
         val enUso = sesion.ejercicios.map { it.ejercicioId }
         val opciones = if (enSesion.series.isEmpty()) {
             (listOfNotNull(enSesion.reemplazaA) + ejercicio.alternativas).distinct().filter { it !in enUso }
@@ -288,7 +292,7 @@ class EntrenamientoViewModel @Inject constructor(
             ejercicio = ejercicio,
             siguiente = siguiente,
             ultimaVez = historial.firstOrNull(),
-            sugerencia = sugerir(ejercicio, enSesion.valorObjetivo, historial, unidad),
+            sugerencia = sugerir(ejercicio, enSesion.valorObjetivo, historial, unidad, pausa),
             opciones = opciones.mapNotNull(catalogo::ejercicio),
             unidad = unidad,
         )

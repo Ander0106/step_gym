@@ -20,10 +20,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -42,39 +43,43 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.step_gym.app.R
-import com.step_gym.app.core.LocalUnidad
 import com.step_gym.app.core.diseno.BotonPrincipal
 import com.step_gym.app.core.diseno.BotonSecundario
+import com.step_gym.app.core.diseno.FilaEnlace
 import com.step_gym.app.core.diseno.Iconos
-import com.step_gym.app.core.diseno.Opciones
 import com.step_gym.app.core.diseno.Tarjeta
 import com.step_gym.app.core.diseno.Titulo
 import com.step_gym.app.core.diseno.figura.FiguraEjercicio
 import com.step_gym.app.core.textoFecha
 import com.step_gym.app.core.textoSeries
-import com.step_gym.app.pantallas.ajustes.AjustesViewModel
-import com.step_gym.dominio.modelo.UnidadPeso
 
 @Composable
 fun HoyPantalla(
+    barra: @Composable () -> Unit,
     alEntrenar: () -> Unit,
     alVerResumen: (sesionId: String) -> Unit,
     alVerEjercicio: (id: String) -> Unit,
-    alAbrirColor: () -> Unit,
+    alElegirMusculo: () -> Unit,
+    alSubirNivel: () -> Unit,
+    alFaltarPlan: () -> Unit,
     viewModel: HoyViewModel = hiltViewModel(),
-    ajustes: AjustesViewModel = hiltViewModel(),
 ) {
     val estado by viewModel.estado.collectAsStateWithLifecycle()
-    Scaffold { margen ->
-        estado?.let {
+    val faltarPlan by rememberUpdatedState(alFaltarPlan)
+    LaunchedEffect(estado?.sinPlan) {
+        if (estado?.sinPlan == true) faltarPlan()
+    }
+    Scaffold(bottomBar = barra) { margen ->
+        estado?.takeUnless { it.sinPlan }?.let {
             Contenido(
                 estado = it,
                 margen = margen,
                 alEmpezar = { viewModel.empezar(alEntrenar) },
                 alVerResumen = alVerResumen,
                 alVerEjercicio = alVerEjercicio,
-                alAbrirColor = alAbrirColor,
-                alElegirUnidad = ajustes::elegir,
+                alElegirMusculo = alElegirMusculo,
+                alSubirNivel = alSubirNivel,
+                alPosponerNivel = viewModel::posponerNivel,
             )
         }
     }
@@ -87,14 +92,53 @@ private fun Contenido(
     alEmpezar: () -> Unit,
     alVerResumen: (String) -> Unit,
     alVerEjercicio: (String) -> Unit,
-    alAbrirColor: () -> Unit,
-    alElegirUnidad: (UnidadPeso) -> Unit,
+    alElegirMusculo: () -> Unit,
+    alSubirNivel: () -> Unit,
+    alPosponerNivel: () -> Unit,
 ) {
     LazyColumn(Modifier.fillMaxSize().padding(margen), contentPadding = PaddingValues(18.dp)) {
         item {
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Encabezado(estado)
                 Semana(estado.semana)
+                estado.diasPlan?.let { dias ->
+                    val cumplida = estado.diasHechos >= dias
+                    Text(
+                        if (cumplida) {
+                            stringResource(R.string.hoy_semana_cumplida)
+                        } else {
+                            stringResource(R.string.hoy_dias_semana, estado.diasHechos, dias)
+                        },
+                        color = if (cumplida) {
+                            MaterialTheme.colorScheme.tertiary
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+                estado.pausa?.let {
+                    Tarjeta {
+                        Titulo(stringResource(R.string.hoy_vuelta))
+                        Text(stringResource(R.string.hoy_vuelta_texto, it), Modifier.padding(top = 4.dp))
+                    }
+                }
+                if (estado.proponerNivel) {
+                    Tarjeta {
+                        Titulo(stringResource(R.string.subir_titulo))
+                        Text(stringResource(R.string.subir_texto), Modifier.padding(top = 4.dp))
+                        BotonPrincipal(
+                            stringResource(R.string.subir_ver),
+                            alSubirNivel,
+                            Modifier.padding(vertical = 10.dp),
+                        )
+                        BotonSecundario(
+                            stringResource(R.string.subir_ahora_no),
+                            alPosponerNivel,
+                            Modifier.fillMaxWidth(),
+                        )
+                    }
+                }
                 estado.terminadaHoy?.let { id ->
                     Tarjeta {
                         Titulo(stringResource(R.string.hoy_hecho))
@@ -127,34 +171,7 @@ private fun Contenido(
         }
         item {
             Column(Modifier.padding(top = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Titulo(stringResource(R.string.hoy_ajustes))
-                Surface(
-                    onClick = alAbrirColor,
-                    color = MaterialTheme.colorScheme.surfaceContainer,
-                    shape = MaterialTheme.shapes.large,
-                ) {
-                    Row(
-                        Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(14.dp),
-                    ) {
-                        Box(Modifier.size(28.dp).background(MaterialTheme.colorScheme.primary, CircleShape))
-                        Text(stringResource(R.string.color_de_la_app), Modifier.weight(1f))
-                        Icon(Iconos.Siguiente, contentDescription = null)
-                    }
-                }
-                Tarjeta {
-                    Text(stringResource(R.string.unidad_de_peso))
-                    Opciones(
-                        opciones = listOf(
-                            UnidadPeso.KG to stringResource(R.string.unidad_kilos),
-                            UnidadPeso.LB to stringResource(R.string.unidad_libras),
-                        ),
-                        elegida = LocalUnidad.current,
-                        alElegir = alElegirUnidad,
-                        modifier = Modifier.padding(top = 10.dp),
-                    )
-                }
+                if (!estado.enCurso) FilaEnlace(stringResource(R.string.hoy_elegir), alElegirMusculo)
             }
         }
     }
@@ -165,7 +182,7 @@ private fun Encabezado(estado: HoyEstado) {
     Column {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                stringResource(R.string.hoy_saludo),
+                stringResource(if (estado.terminadaHoy == null) R.string.hoy_saludo else R.string.hoy_proxima),
                 Modifier.weight(1f),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

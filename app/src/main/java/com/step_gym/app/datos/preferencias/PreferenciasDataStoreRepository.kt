@@ -3,12 +3,21 @@ package com.step_gym.app.datos.preferencias
 import androidx.datastore.core.DataStore
 import androidx.datastore.core.IOException
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.step_gym.dominio.contrato.PreferenciasRepository
 import com.step_gym.dominio.modelo.ColorApp
+import com.step_gym.dominio.modelo.ModoPlan
+import com.step_gym.dominio.modelo.Objetivo
+import com.step_gym.dominio.modelo.PlanElegido
+import com.step_gym.dominio.modelo.Recordatorio
 import com.step_gym.dominio.modelo.UnidadPeso
+import java.time.DayOfWeek
+import java.time.LocalTime
 import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -25,6 +34,28 @@ class PreferenciasDataStoreRepository @Inject constructor(
 
     override val unidad: Flow<UnidadPeso> = datos.map { UnidadPeso.desde(it[UNIDAD]) }.distinctUntilChanged()
 
+    override val plan: Flow<PlanElegido?> = datos.map { p ->
+        val modo = ModoPlan.entries.find { it.name == p[MODO] }
+        val objetivo = Objetivo.entries.find { it.name == p[OBJETIVO] }
+        val dias = p[DIAS]?.takeIf { it in PlanElegido.DIAS }
+        // Los planes guardados antes de que hubiera niveles son de principiante.
+        val nivel = p[NIVEL]?.takeIf { it in PlanElegido.NIVELES } ?: PlanElegido.PRINCIPIANTE
+        if (modo == null || objetivo == null || dias == null) null else PlanElegido(objetivo, modo, dias, nivel)
+    }.distinctUntilChanged()
+
+    override val proponerNivelDesde: Flow<Int> = datos.map { it[PROPONER_DESDE] ?: 0 }.distinctUntilChanged()
+
+    override val bloquearFotos: Flow<Boolean> = datos.map { it[BLOQUEAR_FOTOS] ?: false }.distinctUntilChanged()
+
+    override val recordatorio: Flow<Recordatorio?> = datos.map { p ->
+        val minutos = p[RECORDATORIO_HORA]?.takeIf { it in 0 until 24 * 60 } ?: return@map null
+        Recordatorio(
+            activo = p[RECORDATORIO_ACTIVO] ?: false,
+            dias = p[RECORDATORIO_DIAS].orEmpty().mapNotNull { n -> DayOfWeek.entries.find { it.name == n } }.toSet(),
+            hora = LocalTime.of(minutos / 60, minutos % 60),
+        )
+    }.distinctUntilChanged()
+
     override suspend fun cambiarColor(color: ColorApp) {
         almacen.edit { it[COLOR] = color.name }
     }
@@ -33,7 +64,41 @@ class PreferenciasDataStoreRepository @Inject constructor(
         almacen.edit { it[UNIDAD] = unidad.name }
     }
 
+    override suspend fun elegirPlan(plan: PlanElegido) {
+        almacen.edit {
+            it[OBJETIVO] = plan.objetivo.name
+            it[MODO] = plan.modo.name
+            it[DIAS] = plan.dias
+            it[NIVEL] = plan.nivel
+        }
+    }
+
+    override suspend fun posponerNivel(sesiones: Int) {
+        almacen.edit { it[PROPONER_DESDE] = sesiones }
+    }
+
+    override suspend fun cambiarBloqueo(activo: Boolean) {
+        almacen.edit { it[BLOQUEAR_FOTOS] = activo }
+    }
+
+    override suspend fun cambiarRecordatorio(recordatorio: Recordatorio) {
+        almacen.edit { p ->
+            p[RECORDATORIO_ACTIVO] = recordatorio.activo
+            p[RECORDATORIO_DIAS] = recordatorio.dias.map { it.name }.toSet()
+            p[RECORDATORIO_HORA] = recordatorio.hora.hour * 60 + recordatorio.hora.minute
+        }
+    }
+
     private companion object {
+        val RECORDATORIO_ACTIVO = booleanPreferencesKey("recordatorio_activo")
+        val RECORDATORIO_DIAS = stringSetPreferencesKey("recordatorio_dias")
+        val RECORDATORIO_HORA = intPreferencesKey("recordatorio_minuto_del_dia")
+        val OBJETIVO = stringPreferencesKey("plan_objetivo")
+        val MODO = stringPreferencesKey("plan_modo")
+        val DIAS = intPreferencesKey("plan_dias")
+        val BLOQUEAR_FOTOS = booleanPreferencesKey("bloquear_fotos")
+        val NIVEL = intPreferencesKey("plan_nivel")
+        val PROPONER_DESDE = intPreferencesKey("proponer_nivel_desde")
         val COLOR = stringPreferencesKey("color")
         val UNIDAD = stringPreferencesKey("unidad")
     }

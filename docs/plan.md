@@ -1,6 +1,6 @@
 # Plan de Step_Gym
 
-Estado: aprobado, solo Android. Etapa 1 construida y probada en emulador; falta completar un entrenamiento real en un teléfono.
+Estado: aprobado, solo Android. Etapas 1 y 2 construidas y probadas en emulador. Etapas 3 y 4 construidas, con pruebas automáticas y sin revisión visual. La cámara todavía no se probó en un teléfono. Etapa 5: listos los 40 ejercicios, las fuentes, los recordatorios, la revisión automática de accesibilidad y las guías; **faltan la revisión del entrenador y la prueba con usuarios**. Falta completar un entrenamiento real en un teléfono.
 
 ## 1. Qué construimos
 
@@ -40,8 +40,17 @@ Son una propuesta. **Un entrenador debe validarlas antes de que las usen otras p
 2. **Subir:** objetivo completo en todas las series, dos sesiones seguidas, con el mismo peso y sin llegar al límite.
 3. **Repetir:** si no completó el objetivo.
 4. **Repetir o bajar:** si llegó al límite sin completar.
-5. **Volver tras una pausa:** bajar el peso. Falta definir cuánto según los días.
+5. **Volver tras una pausa:** 10 % menos desde 14 días sin entrenar y 20 % menos desde 28.
 6. **Máquina ocupada:** ofrecer una alternativa del mismo músculo, con su propio historial.
+
+Cómo quedaron en la app (`Progresion.kt`), para que el entrenador las revise:
+
+- Subir suma 2,5 kg o 5 lb en máquinas, y 1 kg o 2 lb en mancuernas.
+- Completar es hacer todas las series, llegar al objetivo en cada una y no cambiar de peso.
+- El esfuerzo se pregunta al terminar cada ejercicio y es opcional. Solo cuenta el de la última sesión.
+- Completar llegando al límite no sube: repite el peso hasta que sobre algo.
+- Sin peso (plancha): mantener la mejor marca y, al llegar al objetivo, sumar un poco más.
+- La pausa es el mayor hueco **sin entrenar nada** desde la última vez de ese ejercicio. El peso baja a un múltiplo de lo que suma el ejercicio, así que en pesos chicos puede bajar más del 20 %.
 
 ### Niveles
 
@@ -57,17 +66,34 @@ Son una propuesta. **Un entrenador debe validarlas antes de que las usen otras p
 - La app **propone** subir y la persona decide. También puede bajar sin perder su historial.
 - Cada ejercicio indica desde qué nivel se recomienda.
 
-### Punto a revisar: el reparto semanal
+### Plan de principiante
 
-En los diseños puse un músculo por día (lunes pecho, miércoles espalda, viernes piernas). Para principiantes suele recomendarse más bien **cuerpo completo 2 o 3 días por semana**: cada ejercicio se practica más seguido y faltar un día no deja un músculo sin entrenar.
+La persona elige el modo y los días (de 2 a 5, empieza en 5). Puede cambiarlos cuando quiera sin perder su historial.
 
-Propuesta: usar cuerpo completo en el plan inicial, y dejar el reparto por músculos para quien ya tiene experiencia. Cambia el contenido de la rutina, no el diseño.
+| Modo | Cómo se turna | Series por ejercicio |
+|---|---|---|
+| **Cuerpo completo** | Rutinas A y B, sin repetir ejercicios de un día al otro | 3 con 2 o 3 días; 2 con 4 o 5 días |
+| **Un músculo por día** | Piernas y abdomen, pecho, espalda y abdomen, hombros y abdomen, brazos | 3 |
+
+- El plan sigue el orden de las rutinas, no el calendario: si falta un día, continúa donde quedó.
+- **Para el entrenador:** cinco días seguidos es mucho para quien nunca entrenó. Por eso cuerpo completo baja a 2 series. Debe confirmar ese volumen, los pesos iniciales y la selección de ejercicios.
+
+### Nivel 2 y Elegir músculo
+
+- **Nivel inicial:** 2 si entrena 2 o más veces por semana y hace lo básico con mancuernas sin ayuda. Si no, 1.
+- **Proponer subir:** 24 sesiones, y al menos 2 días de entrenamiento en 6 de las últimas 8 semanas. La persona confirma que controla la técnica. Si dice que no, se vuelve a proponer 12 sesiones después.
+- **Qué cambia en el nivel 2:** más mancuernas, hasta 6 ejercicios y 4 series en el principal. Todavía no cambia cuánto explica la app.
+- **Elegir músculo:** entrenamiento suelto. El plan solo avanza si era la zona que tocaba. Avisa si se trabajó hoy o ayer, pero no lo impide.
+
+Todos estos valores son propuestas para que el entrenador los confirme (`Niveles.kt`, `Planes.kt`, `catalogo.json`).
 
 ## 5. Contenido
 
 Es la parte que no depende de programar y la que más puede frenar el lanzamiento.
 
-- Unos 40 ejercicios, empezando por los 9 del prototipo.
+- 40 ejercicios, cada uno con dibujo, textos, otra opción y una fuente. Ninguno está revisado por un entrenador.
+- 21 de ellos citan un artículo o una lista de ACE, no la ficha exacta de ese ejercicio. La guía del entrenador los señala.
+- Fuente general de las reglas: posición del ACSM de 2026, https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823. Solo se consultó el resumen.
 - Por ejercicio: textos, video o ilustración, alternativas, fuente y revisión de un entrenador.
 - Los videos deben ser propios o tener licencia para uso en apps.
 - Un ejercicio sin `revisadoPor` no sale en la versión pública.
@@ -75,7 +101,9 @@ Es la parte que no depende de programar y la que más puede frenar el lanzamient
 ## 6. Privacidad y salud
 
 - Fotos en almacenamiento interno, con bloqueo opcional y ocultas en la vista de apps recientes.
-- Fotos excluidas de la copia automática de Android, salvo que la persona la active.
+- Fotos excluidas de la copia automática de Android en la nube. Sí pasan al transferir los datos de un teléfono a otro.
+- El bloqueo usa el PIN, la huella o el rostro del propio teléfono y se vuelve a cerrar al salir de la app.
+- El archivo exportado no lleva contraseña, y la app lo avisa si incluye fotos.
 - Exportar y borrar todos los datos desde Ajustes.
 - Cuestionario de salud al inicio. Si hay señales de riesgo, recomendar consultar a un profesional.
 - Mensaje visible: la app no reemplaza a un médico ni a un entrenador.
@@ -104,6 +132,9 @@ Pantalla Progreso, peso corporal, fotos con silueta, bloqueo, exportar y borrar 
 Catálogo completo y revisado, recordatorios, accesibilidad, y prueba con 10 a 15 principiantes.
 **Lista cuando:** se corrigieron los problemas que se repitieron entre los usuarios.
 
+- Guía para los usuarios: [prueba-usuarios.md](prueba-usuarios.md).
+- Guía para el entrenador: página «Revisión del entrenador». Sus respuestas traen el id de cada ejercicio; con ellas se corrige `catalogo.json` y se completa `revisadoPor`.
+
 ### Etapa 6. Publicación
 Nombre definitivo, ícono, política de privacidad y ficha de Google Play.
 Los requisitos de Google Play sobre apps de salud y pruebas previas cambian: hay que revisarlos al llegar aquí.
@@ -113,13 +144,13 @@ Los requisitos de Google Play sobre apps de salud y pruebas previas cambian: hay
 | Riesgo | Cómo lo reducimos |
 |---|---|
 | Nadie valida el contenido | Conseguir al entrenador durante la etapa 1 |
-| Perder datos al cambiar de teléfono | Exportar en la etapa 4; evaluar cuentas después |
+| Perder datos al cambiar de teléfono | Exportar ya está; todavía no se puede importar. Evaluar importación o cuentas después |
 | El aviso de descanso no suena con la pantalla apagada | Probarlo en teléfonos reales en la etapa 1 |
 | Crecer demasiado antes de lanzar | Lo que no esté en las etapas 1 a 5 pasa a la versión 2 |
 
 ## 9. Decisiones pendientes
 
 1. **Registro del nombre Step_Gym.** Revisar Google Play y marcas antes de publicar.
-2. **¿Cuerpo completo o un músculo por día?** Antes de la etapa 3. Recomendación: cuerpo completo para principiantes.
+2. ~~¿Cuerpo completo o un músculo por día?~~ Decidido: los dos, a elección de la persona.
 3. **¿Quién es el entrenador que revisa?** Antes de la etapa 5; mejor durante la etapa 1.
 4. **Identificador definitivo.** Antes de publicar: después no se puede cambiar.
