@@ -11,11 +11,13 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.step_gym.dominio.contrato.PreferenciasRepository
 import com.step_gym.dominio.modelo.ColorApp
+import com.step_gym.dominio.modelo.ModoApp
 import com.step_gym.dominio.modelo.ModoPlan
 import com.step_gym.dominio.modelo.Objetivo
 import com.step_gym.dominio.modelo.PlanElegido
 import com.step_gym.dominio.modelo.Recordatorio
 import com.step_gym.dominio.modelo.UnidadPeso
+import com.step_gym.dominio.reglas.Descanso
 import java.time.DayOfWeek
 import java.time.LocalTime
 import javax.inject.Inject
@@ -32,6 +34,8 @@ class PreferenciasDataStoreRepository @Inject constructor(
 
     override val color: Flow<ColorApp> = datos.map { ColorApp.desde(it[COLOR]) }.distinctUntilChanged()
 
+    override val modo: Flow<ModoApp> = datos.map { ModoApp.desde(it[MODO_APP]) }.distinctUntilChanged()
+
     override val unidad: Flow<UnidadPeso> = datos.map { UnidadPeso.desde(it[UNIDAD]) }.distinctUntilChanged()
 
     override val plan: Flow<PlanElegido?> = datos.map { p ->
@@ -47,6 +51,9 @@ class PreferenciasDataStoreRepository @Inject constructor(
 
     override val bloquearFotos: Flow<Boolean> = datos.map { it[BLOQUEAR_FOTOS] ?: false }.distinctUntilChanged()
 
+    override val descanso: Flow<Int> =
+        datos.map { p -> p[DESCANSO]?.takeIf { it in Descanso.OPCIONES } ?: Descanso.INICIAL }.distinctUntilChanged()
+
     override val recordatorio: Flow<Recordatorio?> = datos.map { p ->
         val minutos = p[RECORDATORIO_HORA]?.takeIf { it in 0 until 24 * 60 } ?: return@map null
         Recordatorio(
@@ -58,6 +65,10 @@ class PreferenciasDataStoreRepository @Inject constructor(
 
     override suspend fun cambiarColor(color: ColorApp) {
         almacen.edit { it[COLOR] = color.name }
+    }
+
+    override suspend fun cambiarModo(modo: ModoApp) {
+        almacen.edit { it[MODO_APP] = modo.name }
     }
 
     override suspend fun cambiarUnidad(unidad: UnidadPeso) {
@@ -81,6 +92,10 @@ class PreferenciasDataStoreRepository @Inject constructor(
         almacen.edit { it[BLOQUEAR_FOTOS] = activo }
     }
 
+    override suspend fun cambiarDescanso(segundos: Int) {
+        almacen.edit { it[DESCANSO] = segundos }
+    }
+
     override suspend fun cambiarRecordatorio(recordatorio: Recordatorio) {
         almacen.edit { p ->
             p[RECORDATORIO_ACTIVO] = recordatorio.activo
@@ -90,6 +105,7 @@ class PreferenciasDataStoreRepository @Inject constructor(
     }
 
     private companion object {
+        val DESCANSO = intPreferencesKey("descanso_segundos")
         val RECORDATORIO_ACTIVO = booleanPreferencesKey("recordatorio_activo")
         val RECORDATORIO_DIAS = stringSetPreferencesKey("recordatorio_dias")
         val RECORDATORIO_HORA = intPreferencesKey("recordatorio_minuto_del_dia")
@@ -99,6 +115,7 @@ class PreferenciasDataStoreRepository @Inject constructor(
         val BLOQUEAR_FOTOS = booleanPreferencesKey("bloquear_fotos")
         val NIVEL = intPreferencesKey("plan_nivel")
         val PROPONER_DESDE = intPreferencesKey("proponer_nivel_desde")
+        val MODO_APP = stringPreferencesKey("modo_claro_oscuro")
         val COLOR = stringPreferencesKey("color")
         val UNIDAD = stringPreferencesKey("unidad")
     }

@@ -26,7 +26,7 @@ fun GraficoBarras(valores: List<Int>, leido: String, modifier: Modifier = Modifi
         valores.forEachIndexed { i, valor ->
             val alto = (size.height * valor / mayor).coerceAtLeast(4.dp.toPx())
             drawRoundRect(
-                color = if (i == valores.lastIndex) esquema.primary else esquema.tertiary,
+                color = if (i == valores.lastIndex) esquema.tertiary else esquema.outline.copy(alpha = 0.55f),
                 topLeft = Offset(paso * i + (paso - ancho) / 2, size.height - alto),
                 size = Size(ancho, alto),
                 cornerRadius = CornerRadius(6.dp.toPx()),
@@ -57,9 +57,9 @@ fun GraficoLinea(puntos: List<Pair<Long, Int>>, leido: String, modifier: Modifie
         }
         drawPath(
             camino,
-            esquema.tertiary,
-            style = Stroke(4.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
+            esquema.primary,
+            style = Stroke(3.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
         )
-        drawCircle(esquema.primary, 7.dp.toPx(), lugares.last())
+        drawCircle(esquema.primary, 6.dp.toPx(), lugares.last())
     }
 }

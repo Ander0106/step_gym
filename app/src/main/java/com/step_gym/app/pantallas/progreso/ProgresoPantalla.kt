@@ -19,7 +19,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -28,7 +27,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -37,6 +35,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.step_gym.app.R
@@ -46,6 +45,8 @@ import com.step_gym.app.core.diseno.BotonSecundario
 import com.step_gym.app.core.diseno.GraficoBarras
 import com.step_gym.app.core.diseno.GraficoLinea
 import com.step_gym.app.core.diseno.Iconos
+import com.step_gym.app.core.diseno.PantallaConBarra
+import com.step_gym.app.core.diseno.Parrafo
 import com.step_gym.app.core.diseno.Tarjeta
 import com.step_gym.app.core.diseno.Titulo
 import com.step_gym.app.core.privado.FotosBloqueadas
@@ -71,10 +72,16 @@ fun ProgresoPantalla(
 ) {
     val estado by viewModel.estado.collectAsStateWithLifecycle()
     val identidad = rememberIdentidad()
-    Scaffold(bottomBar = barra) { margen ->
+    PantallaConBarra(barra) { margen ->
         estado?.let { actual ->
             Column(
-                Modifier.fillMaxSize().padding(margen).verticalScroll(rememberScrollState()).padding(18.dp),
+                Modifier
+                    .fillMaxSize()
+                    .padding(top = margen.calculateTopPadding())
+                    .verticalScroll(rememberScrollState())
+                    // El contenido pasa por detrás de la barra, pero lo último queda por encima.
+                    .padding(bottom = margen.calculateBottomPadding())
+                    .padding(18.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 Text(
@@ -95,7 +102,7 @@ fun ProgresoPantalla(
 
 @Composable
 private fun Suave(texto: String, modifier: Modifier = Modifier) =
-    Text(texto, modifier, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+    Parrafo(texto, modifier, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
 
 @Composable
 private fun SeccionFotos(estado: ProgresoEstado, alDesbloquear: () -> Unit, alVerFotos: () -> Unit) {
@@ -104,7 +111,7 @@ private fun SeccionFotos(estado: ProgresoEstado, alDesbloquear: () -> Unit, alVe
         Suave(stringResource(R.string.progreso_fotos_privadas))
         when {
             estado.fotosBloqueadas -> FotosBloqueadas(alDesbloquear)
-            estado.fotos.isEmpty() -> Text(stringResource(R.string.progreso_sin_fotos), Modifier.padding(top = 8.dp))
+            estado.fotos.isEmpty() -> Parrafo(stringResource(R.string.progreso_sin_fotos), Modifier.padding(top = 8.dp))
             else -> {
                 Row(Modifier.padding(vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     listOf(estado.fotos.first(), estado.fotos.last()).distinct().forEach {
@@ -125,7 +132,7 @@ private fun SeccionFuerza(avances: List<AvanceEjercicio>) {
         Titulo(stringResource(R.string.progreso_fuerza))
         val actual = avances.find { it.ejercicio.id == elegido } ?: avances.firstOrNull()
         if (actual == null) {
-            Text(stringResource(R.string.progreso_sin_fuerza), Modifier.padding(top = 8.dp))
+            Parrafo(stringResource(R.string.progreso_sin_fuerza), Modifier.padding(top = 8.dp))
             return@Tarjeta
         }
         val resumen = textoAvance(actual)
@@ -183,7 +190,7 @@ private fun SeccionPeso(pesos: List<MedicionCorporal>, alBorrar: (LocalDate) -> 
     Tarjeta {
         Titulo(stringResource(R.string.progreso_peso))
         if (valores.isEmpty()) {
-            Text(stringResource(R.string.progreso_sin_peso), Modifier.padding(top = 8.dp))
+            Parrafo(stringResource(R.string.progreso_sin_peso), Modifier.padding(top = 8.dp))
             return@Tarjeta
         }
         val (inicio, primero) = valores.first()
@@ -256,7 +263,7 @@ private fun SeccionConstancia(estado: ProgresoEstado) {
                             Modifier
                                 .size(30.dp)
                                 .background(if (dia.entrenado) esquema.tertiary else esquema.surfaceVariant, CircleShape)
-                                .then(if (dia.esHoy) Modifier.border(3.dp, esquema.primary, CircleShape) else Modifier),
+                                .then(if (dia.esHoy) Modifier.border(2.dp, esquema.primary, CircleShape) else Modifier),
                             contentAlignment = Alignment.Center,
                         ) {
                             if (dia.entrenado) {

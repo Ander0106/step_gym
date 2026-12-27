@@ -34,9 +34,9 @@ class PesoTest {
 
     @Test
     fun `un color desconocido vuelve al inicial`() {
-        assertEquals(ColorApp.AZUL, ColorApp.desde("AZUL"))
-        assertEquals(ColorApp.TERRACOTA, ColorApp.desde("ROSA"))
-        assertEquals(ColorApp.TERRACOTA, ColorApp.desde(null))
+        assertEquals(ColorApp.ARENA, ColorApp.desde("ARENA"))
+        assertEquals(ColorApp.AZUL, ColorApp.desde("ROSA"))
+        assertEquals(ColorApp.AZUL, ColorApp.desde(null))
     }
 
     @Test

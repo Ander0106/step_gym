@@ -1,14 +1,28 @@
 package com.step_gym.app
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -17,6 +31,8 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.step_gym.app.core.diseno.Iconos
+import com.step_gym.app.core.diseno.cristalBarra
+import com.step_gym.app.core.diseno.cristalPieza
 import com.step_gym.app.core.privado.OcultarEnRecientes
 import com.step_gym.app.pantallas.ajustes.AjustesPantalla
 import com.step_gym.app.pantallas.ajustes.ColorPantalla
@@ -144,32 +160,55 @@ fun Navegacion() {
 @Composable
 private fun Barra(actual: String, control: NavHostController) {
     val esquema = MaterialTheme.colorScheme
-    NavigationBar(containerColor = esquema.surfaceContainer) {
+    // Con letra grande la barra se ensancha para que los nombres entren.
+    val costado = if (LocalDensity.current.fontScale > 1.3f) 6.dp else 28.dp
+    Row(
+        Modifier
+            .navigationBarsPadding()
+            .padding(horizontal = costado, vertical = 10.dp)
+            .fillMaxWidth()
+            .cristalBarra(CAPSULA_BARRA)
+            .padding(5.dp)
+            .selectableGroup(),
+    ) {
         listOf(
             Triple(Rutas.HOY, Iconos.Casa, R.string.barra_hoy),
             Triple(Rutas.PROGRESO, Iconos.Barras, R.string.progreso_titulo),
             Triple(Rutas.AJUSTES, Iconos.Controles, R.string.hoy_ajustes),
         ).forEach { (ruta, icono, texto) ->
-            NavigationBarItem(
-                selected = ruta == actual,
-                onClick = {
-                    control.navigate(ruta) {
-                        popUpTo(Rutas.HOY) { saveState = true }
-                        launchSingleTop = true
-                        restoreState = true
+            val elegida = ruta == actual
+            Column(
+                Modifier
+                    .weight(1f)
+                    .then(if (elegida) Modifier.cristalPieza(CAPSULA_BARRA) else Modifier)
+                    .clip(CAPSULA_BARRA)
+                    .selectable(elegida, role = Role.Tab) {
+                        control.navigate(ruta) {
+                            popUpTo(Rutas.HOY) { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
                     }
-                },
-                icon = { Icon(icono, contentDescription = null) },
-                label = { Text(stringResource(texto)) },
-                colors = NavigationBarItemDefaults.colors(
-                    selectedIconColor = esquema.onPrimary,
-                    indicatorColor = esquema.primary,
-                    selectedTextColor = esquema.onSurface,
-                ),
-            )
+                    .heightIn(min = 50.dp)
+                    .padding(vertical = 5.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+            ) {
+                val color = if (elegida) esquema.onSurface else esquema.onSurfaceVariant
+                Icon(icono, null, Modifier.size(22.dp), tint = if (elegida) esquema.primary else color)
+                Text(
+                    stringResource(texto),
+                    color = color,
+                    maxLines = 1,
+                    softWrap = false,
+                    style = MaterialTheme.typography.labelMedium,
+                )
+            }
         }
     }
 }
+
+private val CAPSULA_BARRA = RoundedCornerShape(32.dp)
 
 /** Solo cierra esa pantalla, aunque se toque dos veces. */
 private fun NavHostController.cerrar(entrada: NavBackStackEntry) {

@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -26,7 +25,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -42,6 +40,7 @@ import com.step_gym.app.core.LocalUnidad
 import com.step_gym.app.core.diseno.BotonSecundario
 import com.step_gym.app.core.diseno.ColorAviso
 import com.step_gym.app.core.diseno.Iconos
+import com.step_gym.app.core.diseno.Parrafo
 import com.step_gym.app.core.diseno.Tarjeta
 import com.step_gym.app.core.diseno.Titulo
 import com.step_gym.app.core.diseno.figura.FiguraEjercicio
@@ -75,8 +74,6 @@ private fun Contenido(estado: EjercicioEstado, alVolver: () -> Unit, alVerEjerci
         Column(
             Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(bottomStart = 40.dp, bottomEnd = 40.dp))
-                .background(esquema.surfaceVariant)
                 .statusBarsPadding()
                 .padding(start = 8.dp, end = 8.dp, bottom = 16.dp),
         ) {
@@ -101,11 +98,11 @@ private fun Contenido(estado: EjercicioEstado, alVolver: () -> Unit, alVerEjerci
                 Text(stringResource(R.string.ejercicio_trabaja, musculos), color = esquema.onSurfaceVariant)
             }
             Seccion(stringResource(R.string.ejercicio_historial)) { Historial(ejercicio, estado.historial) }
-            estado.nota?.let { Text(stringResource(R.string.nota_tuya, it)) }
-            Seccion(stringResource(R.string.ejercicio_antes)) { Text(ejercicio.ajustes) }
+            estado.nota?.let { Parrafo(stringResource(R.string.nota_tuya, it)) }
+            Seccion(stringResource(R.string.ejercicio_antes)) { Parrafo(ejercicio.ajustes) }
             Seccion(stringResource(R.string.ejercicio_pasos)) {
                 ejercicio.pasos.forEachIndexed { i, paso ->
-                    Text(stringResource(R.string.ejercicio_paso, i + 1, paso))
+                    Parrafo(stringResource(R.string.ejercicio_paso, i + 1, paso))
                 }
             }
             Tarjeta {
@@ -115,7 +112,7 @@ private fun Contenido(estado: EjercicioEstado, alVolver: () -> Unit, alVerEjerci
                     color = ColorAviso,
                     style = MaterialTheme.typography.titleMedium,
                 )
-                ejercicio.errores.forEach { Text("• $it", Modifier.padding(top = 4.dp)) }
+                ejercicio.errores.forEach { Parrafo("• $it", Modifier.padding(top = 4.dp)) }
             }
             if (estado.alternativas.isNotEmpty()) {
                 Seccion(stringResource(R.string.ejercicio_otra_opcion)) {
@@ -133,7 +130,7 @@ private fun Contenido(estado: EjercicioEstado, alVolver: () -> Unit, alVerEjerci
                     }
                 }
                 if (ejercicio.revisadoPor == null) {
-                    Text(stringResource(R.string.ejercicio_sin_revisar), color = esquema.onSurfaceVariant)
+                    Parrafo(stringResource(R.string.ejercicio_sin_revisar), color = esquema.onSurfaceVariant)
                 }
             }
         }
@@ -145,7 +142,7 @@ private fun Contenido(estado: EjercicioEstado, alVolver: () -> Unit, alVerEjerci
 private fun Historial(ejercicio: Ejercicio, registros: List<Registro>) {
     val esquema = MaterialTheme.colorScheme
     if (registros.isEmpty()) {
-        Text(stringResource(R.string.ejercicio_sin_historial), color = esquema.onSurfaceVariant)
+        Parrafo(stringResource(R.string.ejercicio_sin_historial), color = esquema.onSurfaceVariant)
         return
     }
     val unidad = LocalUnidad.current

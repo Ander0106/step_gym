@@ -1,7 +1,9 @@
 package com.step_gym.dominio.reglas
 
 object Descanso {
-    const val INICIAL = 90_000L
+    /** Segundos entre los que puede elegir la persona. Más de 150 no deja lugar para alargar: ver [MAXIMO]. */
+    val OPCIONES = listOf(60, 90, 120, 150)
+    const val INICIAL = 90
     const val EXTRA = 15_000L
 
     /** Android solo garantiza unos 3 minutos al aviso con la pantalla apagada. */

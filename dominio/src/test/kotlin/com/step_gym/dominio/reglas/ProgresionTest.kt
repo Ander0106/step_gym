@@ -69,9 +69,11 @@ class ProgresionTest {
     }
 
     @Test
-    fun `al limite y sin completar repite lo que logro`() {
+    fun `al limite y sin completar baja un paso para poder completar`() {
         val dura = registro(4000, 12, 10, 8).copy(esfuerzo = LIMITE)
-        assertEquals(sugerencia(4000, 8, Motivo.ALIVIAR), prensa(dura, completa))
+        assertEquals(sugerencia(3750, 12, Motivo.ALIVIAR), prensa(dura, completa))
+        val minima = registro(250, 12, 10, 8).copy(esfuerzo = LIMITE)
+        assertEquals("Nunca queda en cero", sugerencia(250, 12, Motivo.COMPLETAR), prensa(minima))
     }
 
     @Test

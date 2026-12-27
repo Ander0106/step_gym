@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import com.step_gym.app.R
 import com.step_gym.app.core.LocalUnidad
 import com.step_gym.app.core.diseno.CampoNumero
+import com.step_gym.app.core.diseno.Parrafo
 import com.step_gym.app.core.diseno.Tarjeta
 import com.step_gym.app.core.diseno.figura.FiguraEjercicio
 import com.step_gym.app.pantallas.entrenamiento.EntrenamientoEstado.Entrenando
@@ -47,7 +48,7 @@ internal fun Anillo(estado: Entrenando, modifier: Modifier = Modifier) {
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.size(lado), contentAlignment = Alignment.Center) {
             Canvas(Modifier.fillMaxSize()) {
-                val grosor = 12.dp.toPx()
+                val grosor = 7.dp.toPx()
                 val vuelta = 360f / estado.seriesObjetivo
                 repeat(estado.seriesObjetivo) { i ->
                     drawArc(
@@ -144,7 +145,7 @@ internal fun CamposSerie(
             }
         }
         estado.error?.let {
-            Text(
+            Parrafo(
                 stringResource(
                     when (it) {
                         ErrorSerie.PESO -> R.string.entreno_error_peso

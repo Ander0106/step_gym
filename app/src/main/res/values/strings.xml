@@ -83,7 +83,7 @@
     <string name="salud_si">Sí, algo de esto</string>
     <string name="salud_entendido">Entendido, continuar</string>
     <string name="salud_consulta">Consulta primero con un profesional de salud</string>
-    <string name="salud_consulta_texto">Pregúntale qué ejercicios puedes hacer antes de tu primer entrenamiento. Tu plan te espera aquí.</string>
+    <string name="salud_consulta_texto">Pregúntale qué ejercicios puedes hacer antes de tu primer entrenamiento. Cuando empieces, usa pesos ligeros y descansa más entre series: puedes cambiar el descanso en Ajustes.</string>
     <string name="salud_no_reemplaza">Step_Gym no reemplaza a un médico ni a un entrenador. Tu respuesta no se guarda.</string>
     <string name="plan_titulo">Tu plan de principiante</string>
     <string name="experiencia_titulo">¿Cuánto entrenaste en los últimos meses?</string>
@@ -167,7 +167,7 @@
     <string name="sugerencia_confirmar">Repite %1$s. Si completas las %2$d series de %3$d sin llegar al límite, la próxima vez subes.</string>
     <string name="sugerencia_consolidar">Repite %1$s. La última vez completaste todo, pero sin margen para más.</string>
     <string name="sugerencia_completar">Repite %1$s y busca %2$d repeticiones en las %3$d series.</string>
-    <string name="sugerencia_aliviar">La última vez llegaste al límite. Repite el peso, o bájalo un poco si te cuesta.</string>
+    <string name="sugerencia_aliviar">La última vez llegaste al límite sin completar. Baja a %1$s y haz todas las repeticiones.</string>
     <string name="sugerencia_volver">Vuelves después de una pausa. Empieza con %1$s y sube de a poco.</string>
     <string name="sugerencia_volver_sin_peso">Vuelves después de una pausa. Con %1$d está bien para retomar.</string>
     <string name="sugerencia_sumar">Ya llegas al objetivo. Intenta sumar un poco más.</string>
@@ -266,6 +266,11 @@
     <string name="unidad_kilos">Kilos</string>
     <string name="unidad_libras">Libras</string>
     <string name="color_de_la_app">Color de la app</string>
+    <string name="modo_titulo">Modo</string>
+    <string name="modo_claro">Claro</string>
+    <string name="modo_oscuro">Oscuro</string>
+    <string name="modo_sistema">Automático</string>
+    <string name="modo_texto">En automático, la app usa el modo claro u oscuro de tu teléfono.</string>
     <string name="color_titulo">Elige tu color</string>
     <string name="color_descripcion">Cambia los botones y lo que toca ahora.</string>
     <string name="color_terracota">Terracota</string>
@@ -360,6 +365,9 @@
     </plurals>
 
     <string name="ejercicio_fuente">Leer más, en inglés (abre el navegador)</string>
+    <string name="ajustes_descanso">Descanso entre series</string>
+    <string name="ajustes_descanso_segundos">%1$d s</string>
+    <string name="ajustes_descanso_texto">Si levantas mucho peso, descansa más. En el entrenamiento también puedes sumar 15 segundos.</string>
     <string name="recordatorio_titulo">Recordatorios</string>
     <string name="recordatorio_activar">Recordarme entrenar</string>
     <string name="recordatorio_texto">Un aviso los días que elijas. Si ya entrenaste, no te avisa. Puede llegar unos minutos tarde.</string>

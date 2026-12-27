@@ -20,6 +20,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -86,13 +87,14 @@ fun CampoNumero(
 private fun BotonPaso(signo: String, leido: String, modifier: Modifier, alTocar: () -> Unit) {
     Button(
         onClick = alTocar,
-        modifier = modifier.heightIn(min = 52.dp).semantics { contentDescription = leido },
-        shape = MaterialTheme.shapes.medium,
+        modifier = modifier.heightIn(min = 48.dp).cristalPieza(CAPSULA).semantics { contentDescription = leido },
+        shape = CAPSULA,
         contentPadding = ButtonDefaults.TextButtonContentPadding,
         colors = ButtonDefaults.buttonColors(
-            containerColor = MaterialTheme.colorScheme.background,
-            contentColor = MaterialTheme.colorScheme.onBackground,
+            containerColor = Color.Transparent,
+            contentColor = MaterialTheme.colorScheme.onSurface,
         ),
+        elevation = null,
     ) {
         Text(signo, Modifier.clearAndSetSemantics {}, style = MaterialTheme.typography.titleLarge)
     }

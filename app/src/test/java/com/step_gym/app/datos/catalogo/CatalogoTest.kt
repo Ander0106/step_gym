@@ -38,6 +38,18 @@ class CatalogoTest {
     }
 
     @Test
+    fun `cada dia tiene los ejercicios que pidio el instructor`() {
+        catalogo.planes.forEach { plan ->
+            val esperados = if (plan.nivel == 1) 6 else 7
+            plan.rutinas.forEach { id ->
+                val ids = catalogo.rutina(id)!!.ejercicios.map { it.ejercicioId }
+                assertEquals(id, esperados, ids.distinct().size)
+                assertEquals(id, ids.size, ids.distinct().size)
+            }
+        }
+    }
+
+    @Test
     fun `cada ejercicio tiene su dibujo`() {
         assertEquals(emptyList<String>(), catalogo.ejercicios.map { it.id }.filter { it !in DIBUJOS })
     }

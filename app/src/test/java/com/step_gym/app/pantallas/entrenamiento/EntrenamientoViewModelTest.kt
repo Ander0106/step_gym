@@ -16,6 +16,7 @@ import com.step_gym.app.pantallas.entrenamiento.EntrenamientoEstado.Entrenando
 import com.step_gym.dominio.modelo.Esfuerzo
 import com.step_gym.dominio.modelo.Peso
 import com.step_gym.dominio.modelo.UnidadPeso
+import com.step_gym.dominio.reglas.Descanso
 import com.step_gym.dominio.reglas.Motivo
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -107,6 +108,17 @@ class EntrenamientoViewModelTest {
         vm.guardarSerie()
         vm.hasta { it.error == ErrorSerie.VALOR }
         assertEquals(0, repo.enCurso.first()?.totalSeries)
+    }
+
+    @Test
+    fun `usa el descanso elegido y todavia se puede alargar`() = runBlocking {
+        preferencias.descanso.value = Descanso.OPCIONES.last()
+        val vm = crear()
+        vm.hasta { true }
+        vm.guardarSerie()
+        assertEquals(150, withTimeout(5_000) { vm.descanso.first { it > 0 } })
+        vm.alargarDescanso()
+        assertEquals(165, withTimeout(5_000) { vm.descanso.first { it > 150 } })
     }
 
     @Test

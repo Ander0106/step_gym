@@ -100,7 +100,15 @@ fun sugerir(
     val dosSeguidas = completa && anterior != null && anterior.completo(unidad) &&
         anterior.series.first().peso?.en(unidad) == peso
     return when {
-        !completa && alLimite -> Sugerencia(Valores(peso, ultima.series.last().valor), Motivo.ALIVIAR)
+        !completa && alLimite -> {
+            // Mejor completar con un poco menos que repetir un peso que no pudo.
+            val menos = peso.centesimas - ejercicio.pasoEn(unidad)
+            if (menos > 0) {
+                Sugerencia(Valores(Peso(menos, unidad), valorObjetivo), Motivo.ALIVIAR)
+            } else {
+                Sugerencia(Valores(peso, valorObjetivo), Motivo.COMPLETAR)
+            }
+        }
         !completa -> Sugerencia(Valores(peso, valorObjetivo), Motivo.COMPLETAR)
         alLimite -> Sugerencia(Valores(peso, valorObjetivo), Motivo.CONSOLIDAR)
         dosSeguidas -> {

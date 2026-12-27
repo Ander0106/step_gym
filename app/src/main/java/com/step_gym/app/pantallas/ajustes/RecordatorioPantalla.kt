@@ -7,7 +7,6 @@ import android.provider.Settings
 import android.text.format.DateFormat
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -54,12 +53,17 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.step_gym.app.R
 import com.step_gym.app.core.IDIOMA
+import com.step_gym.app.core.diseno.CAPSULA
 import com.step_gym.app.core.diseno.ColorAviso
 import com.step_gym.app.core.diseno.FilaEnlace
 import com.step_gym.app.core.diseno.FilaInterruptor
 import com.step_gym.app.core.diseno.Iconos
+import com.step_gym.app.core.diseno.LocalCristal
+import com.step_gym.app.core.diseno.Parrafo
 import com.step_gym.app.core.diseno.Tarjeta
 import com.step_gym.app.core.diseno.Titulo
+import com.step_gym.app.core.diseno.cristalBoton
+import com.step_gym.app.core.diseno.cristalPieza
 import java.time.DayOfWeek
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
@@ -109,12 +113,12 @@ fun RecordatorioPantalla(alVolver: () -> Unit, viewModel: RecordatorioViewModel 
                         }
                     },
                 )
-                Text(
+                Parrafo(
                     stringResource(R.string.recordatorio_texto),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 if (negado) {
-                    Text(
+                    Parrafo(
                         stringResource(R.string.recordatorio_sin_permiso),
                         Modifier.padding(top = 10.dp).semantics { liveRegion = LiveRegionMode.Polite },
                         color = ColorAviso,
@@ -135,7 +139,7 @@ fun RecordatorioPantalla(alVolver: () -> Unit, viewModel: RecordatorioViewModel 
                         viewModel.cambiar(actual.copy(dias = dias))
                     }
                     if (actual.dias.isEmpty()) {
-                        Text(
+                        Parrafo(
                             stringResource(R.string.recordatorio_sin_dias),
                             Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                             color = ColorAviso,
@@ -160,7 +164,6 @@ fun RecordatorioPantalla(alVolver: () -> Unit, viewModel: RecordatorioViewModel 
 
 @Composable
 private fun Dias(elegidos: Set<DayOfWeek>, alTocar: (DayOfWeek) -> Unit) {
-    val esquema = MaterialTheme.colorScheme
     FlowRow(
         Modifier.padding(vertical = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -171,8 +174,8 @@ private fun Dias(elegidos: Set<DayOfWeek>, alTocar: (DayOfWeek) -> Unit) {
             val leido = dia.getDisplayName(TextStyle.FULL, IDIOMA)
             Box(
                 Modifier
-                    .clip(MaterialTheme.shapes.medium)
-                    .background(if (activo) esquema.primary else esquema.background)
+                    .then(if (activo) Modifier.cristalBoton(CAPSULA) else Modifier.cristalPieza(CAPSULA))
+                    .clip(CAPSULA)
                     .toggleable(activo, role = Role.Checkbox) { alTocar(dia) }
                     .semantics { contentDescription = leido }
                     .sizeIn(minWidth = 60.dp, minHeight = 48.dp)
@@ -182,8 +185,8 @@ private fun Dias(elegidos: Set<DayOfWeek>, alTocar: (DayOfWeek) -> Unit) {
                 Text(
                     leido.take(3).replaceFirstChar { it.uppercase() },
                     Modifier.clearAndSetSemantics {},
-                    color = if (activo) esquema.onPrimary else esquema.onBackground,
-                    fontWeight = if (activo) FontWeight.Bold else null,
+                    color = if (activo) LocalCristal.current.sobreBoton else MaterialTheme.colorScheme.onSurface,
+                    fontWeight = if (activo) FontWeight.SemiBold else null,
                 )
             }
         }

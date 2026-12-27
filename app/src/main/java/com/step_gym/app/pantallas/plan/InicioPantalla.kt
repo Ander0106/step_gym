@@ -1,7 +1,6 @@
 package com.step_gym.app.pantallas.plan
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,19 +11,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -36,8 +32,8 @@ import com.step_gym.app.R
 import com.step_gym.app.core.diseno.BotonPrincipal
 import com.step_gym.app.core.diseno.ColorAviso
 import com.step_gym.app.core.diseno.FilaOpcion
-import com.step_gym.app.core.diseno.LocalRopa
 import com.step_gym.app.core.diseno.Opciones
+import com.step_gym.app.core.diseno.Parrafo
 import com.step_gym.app.core.diseno.Tarjeta
 import com.step_gym.app.core.diseno.figura.FiguraCelebrando
 import com.step_gym.dominio.modelo.Constancia
@@ -73,7 +69,6 @@ fun InicioPantalla(alTerminar: () -> Unit, viewModel: PlanViewModel = hiltViewMo
 
 @Composable
 private fun PasoObjetivo(elegido: Objetivo, alElegir: (Objetivo) -> Unit, alSeguir: () -> Unit) {
-    val esquema = MaterialTheme.colorScheme
     Scaffold(bottomBar = { BotonAbajo(stringResource(R.string.inicio_continuar), alSeguir) }) { margen ->
         Column(
             Modifier
@@ -81,18 +76,7 @@ private fun PasoObjetivo(elegido: Objetivo, alElegir: (Objetivo) -> Unit, alSegu
                 .padding(bottom = margen.calculateBottomPadding())
                 .verticalScroll(rememberScrollState()),
         ) {
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(bottomStart = 40.dp, bottomEnd = 40.dp))
-                    .background(esquema.primary)
-                    .statusBarsPadding()
-                    .padding(18.dp),
-            ) {
-                CompositionLocalProvider(LocalRopa provides LocalRopa.current.copy(camiseta = esquema.background)) {
-                    FiguraCelebrando(Modifier.fillMaxWidth().height(190.dp))
-                }
-            }
+            FiguraCelebrando(Modifier.fillMaxWidth().statusBarsPadding().padding(top = 18.dp).height(190.dp))
             Column(Modifier.padding(18.dp).selectableGroup(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 TituloPaso(stringResource(R.string.inicio_objetivo))
                 Objetivo.entries.forEach { objetivo ->
@@ -135,7 +119,7 @@ private fun PasoExperiencia(alSeguir: (nivel: Int) -> Unit) {
             }
             if (elegida == Constancia.SEGUIDO) {
                 Tarjeta {
-                    Text(stringResource(R.string.experiencia_domina), Modifier.padding(bottom = 10.dp))
+                    Parrafo(stringResource(R.string.experiencia_domina), Modifier.padding(bottom = 10.dp))
                     Opciones(
                         listOf(
                             false to stringResource(R.string.experiencia_todavia_no),
@@ -167,9 +151,9 @@ private fun PasoSalud(alSeguir: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             TituloPaso(stringResource(R.string.salud_titulo))
-            Text(stringResource(R.string.salud_pregunta))
+            Parrafo(stringResource(R.string.salud_pregunta))
             listOf(R.string.salud_1, R.string.salud_2, R.string.salud_3, R.string.salud_4).forEach {
-                Text("• " + stringResource(it))
+                Parrafo("• " + stringResource(it))
             }
             Tarjeta {
                 Opciones(
@@ -185,10 +169,10 @@ private fun PasoSalud(alSeguir: () -> Unit) {
                         color = ColorAviso,
                         style = MaterialTheme.typography.titleMedium,
                     )
-                    Text(stringResource(R.string.salud_consulta_texto), Modifier.padding(top = 6.dp))
+                    Parrafo(stringResource(R.string.salud_consulta_texto), Modifier.padding(top = 6.dp))
                 }
             }
-            Text(
+            Parrafo(
                 stringResource(R.string.salud_no_reemplaza),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

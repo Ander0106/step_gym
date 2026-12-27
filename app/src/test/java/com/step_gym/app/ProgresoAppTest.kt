@@ -36,10 +36,10 @@ class ProgresoAppTest {
 
         // Sin bloqueo en el teléfono no se puede activar, y dice qué hacer.
         regla.tocar("Ajustes")
-        regla.onNodeWithText("Bloquear mis fotos").performScrollTo().performClick()
+        regla.tocarSobreBarra("Bloquear mis fotos")
         regla.esperar("Primero activa un PIN")
 
-        regla.onNodeWithText("Mis datos").performScrollTo().performClick()
+        regla.tocarSobreBarra("Mis datos")
         regla.esperar("Por ahora la app no puede volver a cargarlo")
         regla.onNodeWithText("Borrar todos mis datos").performScrollTo().performClick()
         regla.esperar("¿Borrar todos tus datos?")

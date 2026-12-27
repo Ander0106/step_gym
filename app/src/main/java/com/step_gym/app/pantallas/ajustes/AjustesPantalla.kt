@@ -1,6 +1,5 @@
 package com.step_gym.app.pantallas.ajustes
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,19 +10,18 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.step_gym.app.R
@@ -32,10 +30,15 @@ import com.step_gym.app.core.diseno.ColorAviso
 import com.step_gym.app.core.diseno.FilaEnlace
 import com.step_gym.app.core.diseno.FilaInterruptor
 import com.step_gym.app.core.diseno.Opciones
+import com.step_gym.app.core.diseno.PantallaConBarra
+import com.step_gym.app.core.diseno.Parrafo
 import com.step_gym.app.core.diseno.Tarjeta
+import com.step_gym.app.core.diseno.cristalBoton
 import com.step_gym.app.core.privado.rememberIdentidad
 import com.step_gym.app.pantallas.ajustes.AjustesViewModel
+import com.step_gym.dominio.modelo.ModoApp
 import com.step_gym.dominio.modelo.UnidadPeso
+import com.step_gym.dominio.reglas.Descanso
 
 @Composable
 fun AjustesPantalla(
@@ -47,11 +50,19 @@ fun AjustesPantalla(
     viewModel: AjustesViewModel = hiltViewModel(),
 ) {
     val bloquear by viewModel.bloquearFotos.collectAsStateWithLifecycle()
+    val descanso by viewModel.descanso.collectAsStateWithLifecycle()
+    val modo by viewModel.modo.collectAsStateWithLifecycle()
     val identidad = rememberIdentidad()
     var sinBloqueo by rememberSaveable { mutableStateOf(false) }
-    Scaffold(bottomBar = barra) { margen ->
+    PantallaConBarra(barra) { margen ->
         Column(
-            Modifier.fillMaxSize().padding(margen).verticalScroll(rememberScrollState()).padding(18.dp),
+            Modifier
+                .fillMaxSize()
+                .padding(top = margen.calculateTopPadding())
+                .verticalScroll(rememberScrollState())
+                // El contenido pasa por detrás de la barra, pero lo último queda por encima.
+                .padding(bottom = margen.calculateBottomPadding())
+                .padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
@@ -62,8 +73,35 @@ fun AjustesPantalla(
             )
             FilaEnlace(stringResource(R.string.hoy_mi_plan), alAbrirPlan)
             FilaEnlace(stringResource(R.string.recordatorio_titulo), alAbrirRecordatorio)
+            Tarjeta {
+                Text(stringResource(R.string.modo_titulo))
+                Opciones(
+                    opciones = listOf(
+                        ModoApp.CLARO to stringResource(R.string.modo_claro),
+                        ModoApp.OSCURO to stringResource(R.string.modo_oscuro),
+                        ModoApp.SISTEMA to stringResource(R.string.modo_sistema),
+                    ),
+                    elegida = modo,
+                    alElegir = viewModel::elegir,
+                    modifier = Modifier.padding(vertical = 10.dp),
+                )
+                Parrafo(stringResource(R.string.modo_texto), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             FilaEnlace(stringResource(R.string.color_de_la_app), alAbrirColor) {
-                Box(Modifier.size(28.dp).background(MaterialTheme.colorScheme.primary, CircleShape))
+                Box(Modifier.size(26.dp).cristalBoton(CircleShape))
+            }
+            Tarjeta {
+                Text(stringResource(R.string.ajustes_descanso))
+                Opciones(
+                    opciones = Descanso.OPCIONES.map { it to stringResource(R.string.ajustes_descanso_segundos, it) },
+                    elegida = descanso,
+                    alElegir = viewModel::elegirDescanso,
+                    modifier = Modifier.padding(vertical = 10.dp),
+                )
+                Parrafo(
+                    stringResource(R.string.ajustes_descanso_texto),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
             Tarjeta {
                 Text(stringResource(R.string.unidad_de_peso))
@@ -87,7 +125,7 @@ fun AjustesPantalla(
                         if (!sinBloqueo) identidad.confirmar { viewModel.bloquearFotos(activar) }
                     },
                 )
-                Text(
+                Parrafo(
                     stringResource(if (sinBloqueo) R.string.ajustes_sin_bloqueo else R.string.ajustes_bloquear_texto),
                     color = if (sinBloqueo) ColorAviso else MaterialTheme.colorScheme.onSurfaceVariant,
                 )

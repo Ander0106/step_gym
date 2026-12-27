@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -22,11 +21,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -39,8 +38,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.step_gym.app.R
 import com.step_gym.app.core.diseno.BotonPrincipal
 import com.step_gym.app.core.diseno.Iconos
-import com.step_gym.app.core.diseno.LocalRopa
 import com.step_gym.app.core.diseno.Titulo
+import com.step_gym.app.core.diseno.cristalTarjeta
 import com.step_gym.app.core.diseno.figura.FiguraCelebrando
 import com.step_gym.app.core.diseno.figura.FiguraEjercicio
 import com.step_gym.app.core.textoPeso
@@ -73,25 +72,18 @@ fun ResumenPantalla(
 
 @Composable
 private fun Festejo(resumen: ResumenEstado) {
-    val esquema = MaterialTheme.colorScheme
-    val ropa = LocalRopa.current.copy(camiseta = esquema.background)
     Column(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(bottomStart = 40.dp, bottomEnd = 40.dp))
-            .background(esquema.primary)
             .statusBarsPadding()
             .padding(18.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        CompositionLocalProvider(LocalRopa provides ropa) {
-            FiguraCelebrando(Modifier.fillMaxWidth().height(170.dp))
-        }
+        FiguraCelebrando(Modifier.fillMaxWidth().height(170.dp))
         Text(
             stringResource(R.string.resumen_titulo),
             Modifier.semantics { heading() },
-            color = esquema.onPrimary,
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.SemiBold,
         )
@@ -110,10 +102,14 @@ private fun Festejo(resumen: ResumenEstado) {
 
 @Composable
 private fun Dato(numero: String, nombre: String, modifier: Modifier) {
-    val color = MaterialTheme.colorScheme.onPrimary
     Column(modifier.semantics(mergeDescendants = true) {}, horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(numero, color = color, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
-        Text(nombre, color = color, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
+        Text(numero, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
+        Text(
+            nombre,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodyMedium,
+            textAlign = TextAlign.Center,
+        )
     }
 }
 
@@ -125,7 +121,7 @@ private fun Linea(linea: LineaResumen) {
         is Comparacion.CambioValor -> c.subio
         else -> false
     }
-    Surface(color = esquema.surfaceContainer, shape = MaterialTheme.shapes.large) {
+    Surface(Modifier.cristalTarjeta(), color = Color.Transparent, contentColor = esquema.onSurface) {
         Row(
             Modifier.fillMaxWidth().padding(10.dp).semantics(mergeDescendants = true) {},
             verticalAlignment = Alignment.CenterVertically,

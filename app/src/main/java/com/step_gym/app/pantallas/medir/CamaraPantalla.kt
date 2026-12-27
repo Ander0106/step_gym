@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.graphics.Matrix
 import android.util.Size
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalActivity
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageCapture
 import androidx.camera.core.ImageCaptureException
@@ -42,7 +43,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -54,11 +54,14 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
+import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.step_gym.app.R
 import com.step_gym.app.core.diseno.Iconos
+import com.step_gym.app.core.diseno.LocalOscuro
 import com.step_gym.app.core.diseno.figura.Silueta
 import java.io.ByteArrayOutputStream
 import kotlinx.coroutines.Dispatchers
@@ -132,6 +135,14 @@ fun CamaraPantalla(alTomar: (ByteArray) -> Unit, alCerrar: () -> Unit) {
             camara.unbind()
             vista.keepScreenOn = false
         }
+    }
+    // Sobre la imagen de la cámara los íconos de arriba van siempre claros.
+    val ventana = LocalActivity.current?.window
+    val claro = !LocalOscuro.current
+    DisposableEffect(ventana, claro) {
+        val barras = ventana?.let { WindowCompat.getInsetsController(it, vista) }
+        barras?.isAppearanceLightStatusBars = false
+        onDispose { barras?.isAppearanceLightStatusBars = claro }
     }
     LaunchedEffect(faltan) {
         if (faltan > 0) {
@@ -215,9 +226,9 @@ private fun BotonCamara(
     val esquema = MaterialTheme.colorScheme
     IconButton(
         alTocar,
-        modifier.size(lado.dp).background(if (activo) esquema.primary else Color.Black.copy(alpha = 0.6f), CircleShape),
+        modifier.size(lado.dp).background(if (activo) esquema.primaryContainer else Color.Black.copy(alpha = 0.6f), CircleShape),
     ) {
-        Icon(icono, leido, tint = if (activo) esquema.onPrimary else Color.White)
+        Icon(icono, leido, tint = if (activo) esquema.onPrimaryContainer else Color.White)
     }
 }
 

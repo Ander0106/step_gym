@@ -19,7 +19,7 @@ Las etapas siguientes están en [plan.md](plan.md); sus requisitos se escriben a
 | R8 | Terminar o cancelar | Terminar guarda y muestra el resumen; cancelar pide confirmación |
 | R9 | Ver el resumen | Muestra ejercicios, series, duración y diferencia con la vez anterior |
 | R10 | Ver cómo se hace | Muestra dibujo, pasos, ajustes y errores sin perder el entrenamiento |
-| R11 | Elegir el color | Terracota, azul o arena; cambia al instante y se conserva |
+| R11 | Elegir el color | Azul (inicial), terracota o arena; cambia al instante, en modo claro y oscuro, y se conserva |
 
 ## Cómo debe comportarse
 
@@ -129,3 +129,20 @@ Volver a cargar un archivo exportado.
 ## Falta comprobar en un teléfono
 
 Recorrido con TalkBack, cámara con letra grande y llegada real del recordatorio.
+
+## Cambios pedidos en la prueba con usuarios
+
+| Id | Requisito | Se cumple cuando |
+|---|---|---|
+| R45 | Elegir el modo | En Ajustes: claro, oscuro o automático; cambia al instante y se conserva |
+| R46 | Diseño de cristal líquido | Todas las pantallas lo usan, y los textos contrastan en los dos modos y los tres colores |
+
+## Cambios pedidos por el instructor
+
+| Id | Requisito | Se cumple cuando |
+|---|---|---|
+| R42 | Elegir el descanso | En Ajustes: 60, 90, 120 o 150 segundos; vale desde la siguiente serie |
+| R43 | Días más completos | 6 ejercicios por día en el nivel 1 y 7 en el nivel 2, sin repetir de un día al otro |
+| R44 | Bajar cuando no se puede | Sin completar y al límite, propone un paso menos de peso |
+
+El descanso llega a 150 segundos porque Android solo garantiza el aviso con la pantalla apagada hasta unos 3 minutos.

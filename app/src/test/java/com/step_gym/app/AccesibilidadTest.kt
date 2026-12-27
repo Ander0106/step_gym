@@ -1,6 +1,7 @@
 package com.step_gym.app
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
@@ -18,7 +19,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.step_gym.app.core.diseno.ColorAviso
+import com.step_gym.app.core.diseno.cristalDe
 import com.step_gym.app.core.diseno.esquemaDe
 import com.step_gym.dominio.modelo.ColorApp
 import org.junit.Assert.assertEquals
@@ -72,12 +73,12 @@ class AccesibilidadTest {
         regla.tocar("Ajustes")
         regla.esperar("Color de la app")
         revisar("Ajustes")
-        regla.onNodeWithText("Recordatorios").performScrollTo().performClick()
+        regla.tocarSobreBarra("Recordatorios")
         regla.esperar("Recordarme entrenar")
         revisar("Recordatorios")
         regla.onNodeWithContentDescription("Volver").performClick()
         regla.esperar("Mis datos")
-        regla.onNodeWithText("Mis datos").performScrollTo().performClick()
+        regla.tocarSobreBarra("Mis datos")
         regla.esperar("Incluir mis fotos")
         revisar("Mis datos")
         regla.onNodeWithContentDescription("Volver").performClick()
@@ -96,17 +97,25 @@ class AccesibilidadTest {
     @Test
     fun `los textos contrastan con su fondo`() {
         ColorApp.entries.forEach { color ->
-            val e = esquemaDe(color)
-            val fondos = listOf(e.background, e.surfaceContainer)
-            val pares = fondos.flatMap { f ->
-                listOf(e.onSurface, e.onSurfaceVariant, e.primary, e.error, e.tertiary, ColorAviso).map { it to f }
-            } + listOf(
-                e.onPrimary to e.primary, e.onTertiary to e.tertiary, e.onSecondaryContainer to e.secondaryContainer,
-            )
-            pares.forEach { (texto, fondo) ->
-                assert(contraste(texto, fondo) >= 4.5f) { "$color: ${contraste(texto, fondo)} $texto $fondo" }
+            listOf(false, true).forEach { oscuro ->
+                val e = esquemaDe(color, oscuro)
+                val c = cristalDe(color, oscuro)
+                val elegida = e.primary.copy(alpha = 0.16f).compositeOver(e.background)
+                val pares = (c.tarjeta + e.background + e.surfaceContainer).flatMap { f ->
+                    listOf(e.onSurface, e.onSurfaceVariant, e.primary, e.error, e.tertiary, c.aviso).map { it to f }
+                } + (c.pieza + elegida).map { e.onSurface to it } + c.boton.map { c.sobreBoton to it } + listOf(
+                    e.onPrimary to e.primary,
+                    e.onTertiary to e.tertiary,
+                    e.onSecondaryContainer to e.secondaryContainer,
+                    e.onSurfaceVariant to c.barra,
+                )
+                pares.forEach { (texto, fondo) ->
+                    val medido = contraste(texto, fondo)
+                    if (medido < 4.5f) problemas += "$color oscuro=$oscuro: $medido $texto $fondo"
+                }
             }
         }
+        assertEquals("", problemas.joinToString("\n"))
     }
 
     private fun contraste(a: Color, b: Color): Float {

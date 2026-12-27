@@ -45,7 +45,7 @@ class EntrenamientoViewModel @Inject constructor(
     private val sesiones: SesionRepository,
     private val catalogo: CatalogoRepository,
     private val notas: NotaRepository,
-    preferencias: PreferenciasRepository,
+    private val preferencias: PreferenciasRepository,
     private val aviso: AvisoDescanso,
     private val reloj: Reloj,
     private val guardado: SavedStateHandle,
@@ -155,8 +155,8 @@ class EntrenamientoViewModel @Inject constructor(
             return
         }
         val ultima = base.sesion.totalSeries + 1 >= base.sesion.ejercicios.sumOf { it.seriesObjetivo }
-        val hasta = if (ultima) null else reloj.ahora() + Descanso.INICIAL
         guardar {
+            val hasta = if (ultima) null else reloj.ahora() + preferencias.descanso.first() * 1_000L
             sesiones.guardarSerie(enSesion.id, enSesion.series.size + 1, peso, valor, hasta)
             avisarA(hasta)
         }

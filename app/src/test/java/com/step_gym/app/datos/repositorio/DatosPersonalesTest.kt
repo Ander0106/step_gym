@@ -89,7 +89,7 @@ class DatosPersonalesTest {
         val json = Json.parseToJsonElement(zip.getValue("datos.json").decodeToString()).jsonObject
         val tablas = json.getValue("tablas").jsonObject
         // Si se agrega una tabla y no sale aquí, la exportación está incompleta.
-        val esperadas = mapOf("sesion" to 1, "sesion_ejercicio" to 5, "serie" to 1, "nota_ejercicio" to 1, "medicion" to 1)
+        val esperadas = mapOf("sesion" to 1, "sesion_ejercicio" to 6, "serie" to 1, "nota_ejercicio" to 1, "medicion" to 1)
         assertEquals(esperadas, tablas.mapValues { it.value.jsonArray.size })
         assertEquals("2250", tablas["serie"]!!.jsonArray[0].jsonObject["peso_centesimas"]!!.jsonPrimitive.content)
         assertEquals("AZUL", json["preferencias"]!!.jsonObject["color"]!!.jsonPrimitive.content)

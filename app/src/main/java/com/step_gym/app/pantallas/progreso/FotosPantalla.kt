@@ -29,7 +29,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
@@ -39,10 +38,12 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.step_gym.app.R
 import com.step_gym.app.core.diseno.Iconos
+import com.step_gym.app.core.diseno.Parrafo
 import com.step_gym.app.core.privado.FotoPrivada
 import com.step_gym.app.core.privado.FotosBloqueadas
 import com.step_gym.app.core.privado.rememberIdentidad
@@ -76,7 +77,7 @@ fun FotosPantalla(alVolver: () -> Unit, viewModel: ProgresoViewModel = hiltViewM
                 )
                 when {
                     actual.fotosBloqueadas -> FotosBloqueadas({ identidad.confirmar(viewModel::abrirFotos) })
-                    actual.fotos.isEmpty() -> Text(stringResource(R.string.progreso_sin_fotos))
+                    actual.fotos.isEmpty() -> Parrafo(stringResource(R.string.progreso_sin_fotos))
                     else -> Comparar(actual.fotos, viewModel::borrarFoto)
                 }
             }
@@ -94,13 +95,13 @@ private fun Comparar(fotos: List<MedicionCorporal>, alBorrar: (LocalDate) -> Uni
     val antes = fotos.find { it.fecha.toString() == izquierda } ?: fotos.first()
     val ahora = fotos.find { it.fecha.toString() == derecha } ?: fotos.last()
     val activa = if (enDerecha || fotos.size == 1) ahora else antes
-    val borde = Modifier.border(3.dp, MaterialTheme.colorScheme.primary, MaterialTheme.shapes.large)
+    val borde = Modifier.border(2.dp, MaterialTheme.colorScheme.primary, MaterialTheme.shapes.large)
 
     if (fotos.size == 1) {
         FotoConFecha(ahora)
-        Text(stringResource(R.string.fotos_una), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Parrafo(stringResource(R.string.fotos_una), color = MaterialTheme.colorScheme.onSurfaceVariant)
     } else {
-        Text(stringResource(R.string.fotos_ayuda), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Parrafo(stringResource(R.string.fotos_ayuda), color = MaterialTheme.colorScheme.onSurfaceVariant)
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             listOf(antes to false, ahora to true).forEach { (foto, lado) ->
                 FotoConFecha(
@@ -171,7 +172,7 @@ internal fun ConfirmarBorrado(titulo: String, texto: String, alCancelar: () -> U
     AlertDialog(
         onDismissRequest = alCancelar,
         title = { Text(titulo) },
-        text = { Text(texto) },
+        text = { Parrafo(texto) },
         confirmButton = {
             TextButton(alBorrar) {
                 Text(stringResource(R.string.borrar), color = MaterialTheme.colorScheme.error)

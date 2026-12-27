@@ -14,6 +14,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import java.time.Duration
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -21,7 +22,6 @@ import org.junit.runner.RunWith
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowSystemClock
-import java.time.Duration
 
 /** Recorrido principal en la app real: empezar, registrar, cerrar, continuar y terminar. */
 @RunWith(AndroidJUnit4::class)
@@ -65,7 +65,7 @@ class EntrenamientoCompletoTest {
         regla.esperar("Serie 3 de 3")
         guardarSerie("Serie 3: 42,5 kg × 12")
         regla.tocar("Siguiente: Extensión de piernas")
-        regla.esperar("Ejercicio 2 de 5")
+        regla.esperar("Ejercicio 2 de 6")
 
         regla.tocar("Terminar")
         regla.esperar("¿Terminar ahora?")
@@ -91,7 +91,7 @@ class EntrenamientoCompletoTest {
         regla.tocar("Entendido, continuar")
         regla.esperar("Para ganar músculo")
         regla.esperar("Cuerpo completo A")
-        regla.esperar("10 series")
+        regla.esperar("12 series")
         regla.tocar("Empezar mi plan")
         regla.esperar("0 de 5 días esta semana")
 
@@ -158,7 +158,11 @@ class EntrenamientoCompletoTest {
     }
 
     private fun abrirElegir() {
+        // Al volver del resumen la lista todavía se acomoda: se toca cuando ya está quieta.
+        regla.waitUntil(10_000) { regla.onAllNodesWithText("¡Lo lograste!").fetchSemanticsNodes().isEmpty() }
+        regla.waitForIdle()
         regla.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Entrenar otro músculo"))
+        regla.waitForIdle()
         regla.tocar("Entrenar otro músculo")
         regla.esperar("¿Qué quieres entrenar?")
     }

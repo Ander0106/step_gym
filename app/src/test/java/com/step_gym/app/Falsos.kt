@@ -5,9 +5,11 @@ import com.step_gym.dominio.contrato.AvisoRecordatorio
 import com.step_gym.dominio.contrato.PreferenciasRepository
 import com.step_gym.dominio.contrato.Reloj
 import com.step_gym.dominio.modelo.ColorApp
+import com.step_gym.dominio.modelo.ModoApp
 import com.step_gym.dominio.modelo.PlanElegido
 import com.step_gym.dominio.modelo.Recordatorio
 import com.step_gym.dominio.modelo.UnidadPeso
+import com.step_gym.dominio.reglas.Descanso
 import java.time.LocalDate
 import kotlinx.coroutines.flow.MutableStateFlow
 
@@ -43,13 +45,19 @@ class RecordatorioFalso : AvisoRecordatorio {
 
 class PreferenciasFalsas : PreferenciasRepository {
     override val color = MutableStateFlow(ColorApp.INICIAL)
+    override val modo = MutableStateFlow(ModoApp.INICIAL)
     override val unidad = MutableStateFlow(UnidadPeso.INICIAL)
     override val plan = MutableStateFlow<PlanElegido?>(null)
     override val proponerNivelDesde = MutableStateFlow(0)
     override val bloquearFotos = MutableStateFlow(false)
+    override val descanso = MutableStateFlow(Descanso.INICIAL)
     override val recordatorio = MutableStateFlow<Recordatorio?>(null)
     override suspend fun cambiarColor(color: ColorApp) {
         this.color.value = color
+    }
+
+    override suspend fun cambiarModo(modo: ModoApp) {
+        this.modo.value = modo
     }
 
     override suspend fun cambiarUnidad(unidad: UnidadPeso) {
@@ -66,6 +74,10 @@ class PreferenciasFalsas : PreferenciasRepository {
 
     override suspend fun cambiarBloqueo(activo: Boolean) {
         bloquearFotos.value = activo
+    }
+
+    override suspend fun cambiarDescanso(segundos: Int) {
+        descanso.value = segundos
     }
 
     override suspend fun cambiarRecordatorio(recordatorio: Recordatorio) {

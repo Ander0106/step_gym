@@ -155,7 +155,7 @@ class SesionRoomRepositoryTest {
     @Test
     fun `reemplazar guarda el original, ajusta el objetivo y permite volver`() = runTest {
         repo.empezar(rutina())
-        repo.irA(4)
+        repo.irA(5)
         val id = actual().id
         repo.reemplazar(id, "bicho_muerto")
         assertEquals(Triple("bicho_muerto", "plancha", 10), actual().run { Triple(ejercicioId, reemplazaA, valorObjetivo) })

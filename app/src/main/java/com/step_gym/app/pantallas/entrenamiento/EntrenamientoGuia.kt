@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import com.step_gym.app.R
 import com.step_gym.app.core.diseno.BotonSecundario
 import com.step_gym.app.core.diseno.Opciones
+import com.step_gym.app.core.diseno.Parrafo
 import com.step_gym.app.core.diseno.Tarjeta
 import com.step_gym.app.core.diseno.Titulo
 import com.step_gym.app.core.nombre
@@ -54,10 +55,10 @@ internal fun Guia(estado: Entrenando) {
                 style = MaterialTheme.typography.titleMedium,
             )
         }
-        Text(textoSugerencia(estado))
+        Parrafo(textoSugerencia(estado))
         // Estos dos textos ya dicen el objetivo.
         if (motivo != Motivo.CONFIRMAR && motivo != Motivo.COMPLETAR) {
-            Text(
+            Parrafo(
                 stringResource(
                     if (ejercicio.esTiempo) {
                         R.string.entreno_objetivo_segundos
@@ -71,7 +72,7 @@ internal fun Guia(estado: Entrenando) {
             )
         }
         estado.nota?.let {
-            Text(stringResource(R.string.nota_tuya, it), Modifier.padding(top = 6.dp))
+            Parrafo(stringResource(R.string.nota_tuya, it), Modifier.padding(top = 6.dp))
         }
     }
 }
@@ -90,7 +91,7 @@ private fun textoSugerencia(estado: Entrenando): String {
         Motivo.CONFIRMAR -> stringResource(R.string.sugerencia_confirmar, peso, series, meta)
         Motivo.CONSOLIDAR -> stringResource(R.string.sugerencia_consolidar, peso)
         Motivo.COMPLETAR -> stringResource(R.string.sugerencia_completar, peso, meta, series)
-        Motivo.ALIVIAR -> stringResource(R.string.sugerencia_aliviar)
+        Motivo.ALIVIAR -> stringResource(R.string.sugerencia_aliviar, peso)
         Motivo.VOLVER -> if (valores.peso == null) {
             stringResource(R.string.sugerencia_volver_sin_peso, valores.valor)
         } else {
@@ -164,7 +165,7 @@ internal fun DialogoOpciones(opciones: List<Ejercicio>, alElegir: (String) -> Un
         title = { Text(stringResource(R.string.opciones_titulo)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(stringResource(R.string.opciones_texto))
+                Parrafo(stringResource(R.string.opciones_texto))
                 opciones.forEach {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         BotonSecundario(it.nombre, { alElegir(it.id) }, Modifier.fillMaxWidth().heightIn(min = 52.dp))

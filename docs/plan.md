@@ -1,13 +1,13 @@
 # Plan de Step_Gym
 
-Estado: aprobado, solo Android. Etapas 1 y 2 construidas y probadas en emulador. Etapas 3 y 4 construidas, con pruebas automáticas y sin revisión visual. La cámara todavía no se probó en un teléfono. Etapa 5: listos los 40 ejercicios, las fuentes, los recordatorios, la revisión automática de accesibilidad y las guías; **faltan la revisión del entrenador y la prueba con usuarios**. Falta completar un entrenamiento real en un teléfono.
+Estado: aprobado, solo Android. Etapas 1 y 2 construidas y probadas en emulador. Etapas 3 y 4 construidas, con pruebas automáticas y sin revisión visual. La cámara todavía no se probó en un teléfono. Etapa 5: listos los 40 ejercicios, las fuentes, los recordatorios, la revisión automática de accesibilidad y las guías; el instructor Gabriel revisó todo el contenido el 2026-12-26; **falta la prueba con usuarios**. Falta completar un entrenamiento real en un teléfono.
 
 ## 1. Qué construimos
 
 Una app que le dice al principiante **qué hacer hoy, cómo hacerlo y con cuánto peso**, aunque no haya un instructor.
 
 - **Usuarios:** quien recién empieza y quien lleva unos meses pero sigue con dudas.
-- **Referencia visual:** `diseno/colores-fondo-oscuro.png`. Para las pantallas que ahí no aparecen, `diseno/alternativa-d3.png`.
+- **Referencia visual:** `diseno/cristal-solido-normal.png` y `diseno/cristal-solido-oscuro.png` (cristal líquido sobre fondo sólido, elegido el 2026-12-26).
 - **Referencia de comportamiento:** `prototipo/index.html`.
 
 ### Decisiones ya tomadas
@@ -17,7 +17,8 @@ Una app que le dice al principiante **qué hacer hoy, cómo hacerlo y con cuánt
 - Sin IA: reglas claras y explicables.
 - Sin cuenta ni servidor al inicio. Los datos viven en el teléfono.
 - Funciona sin internet.
-- Fondo oscuro fijo y color a elección: terracota (inicial), azul o arena.
+- Modo claro, oscuro o automático (inicial: sigue al teléfono). Color a elección: azul (inicial), terracota o arena. El fondo no cambia con el color.
+- Letra: Figtree, incluida en la app (licencia libre OFL).
 - Verde = avance, amarillo = aviso, rojo = error. No cambian con el color elegido.
 
 ### Fuera de la versión 1
@@ -34,12 +35,12 @@ Ver [requisitos.md](requisitos.md) y [modelo-datos.md](modelo-datos.md).
 
 ## 4. Reglas de entrenamiento
 
-Son una propuesta. **Un entrenador debe validarlas antes de que las usen otras personas.**
+Revisadas por el instructor el 2026-12-26. Lo que pidió cambiar ya está aplicado; lo que quedó por aclarar está en la sección 9.
 
 1. **Primera vez:** empezar liviano, terminando con unas 3 repeticiones de reserva.
 2. **Subir:** objetivo completo en todas las series, dos sesiones seguidas, con el mismo peso y sin llegar al límite.
 3. **Repetir:** si no completó el objetivo.
-4. **Repetir o bajar:** si llegó al límite sin completar.
+4. **Bajar:** si llegó al límite sin completar, un paso menos (2,5 kg en máquinas o 1 kg en mancuernas) con el objetivo completo.
 5. **Volver tras una pausa:** 10 % menos desde 14 días sin entrenar y 20 % menos desde 28.
 6. **Máquina ocupada:** ofrecer una alternativa del mismo músculo, con su propio historial.
 
@@ -73,25 +74,27 @@ La persona elige el modo y los días (de 2 a 5, empieza en 5). Puede cambiarlos 
 | Modo | Cómo se turna | Series por ejercicio |
 |---|---|---|
 | **Cuerpo completo** | Rutinas A y B, sin repetir ejercicios de un día al otro | 3 con 2 o 3 días; 2 con 4 o 5 días |
-| **Un músculo por día** | Piernas y abdomen, pecho, espalda y abdomen, hombros y abdomen, brazos | 3 |
+| **Un músculo por día** | Piernas y abdomen, pecho y tríceps, espalda y abdomen, hombros y abdomen, brazos | 3 |
 
+- Cada día tiene 6 ejercicios en el nivel 1 y 7 en el nivel 2, como pidió el instructor.
+- El descanso entre series se elige en Ajustes: 60, 90, 120 o 150 segundos. Empieza en 90.
 - El plan sigue el orden de las rutinas, no el calendario: si falta un día, continúa donde quedó.
-- **Para el entrenador:** cinco días seguidos es mucho para quien nunca entrenó. Por eso cuerpo completo baja a 2 series. Debe confirmar ese volumen, los pesos iniciales y la selección de ejercicios.
+- Con 4 o 5 días, cuerpo completo baja a 2 series. El instructor lo aprobó.
 
 ### Nivel 2 y Elegir músculo
 
 - **Nivel inicial:** 2 si entrena 2 o más veces por semana y hace lo básico con mancuernas sin ayuda. Si no, 1.
 - **Proponer subir:** 24 sesiones, y al menos 2 días de entrenamiento en 6 de las últimas 8 semanas. La persona confirma que controla la técnica. Si dice que no, se vuelve a proponer 12 sesiones después.
-- **Qué cambia en el nivel 2:** más mancuernas, hasta 6 ejercicios y 4 series en el principal. Todavía no cambia cuánto explica la app.
+- **Qué cambia en el nivel 2:** más mancuernas, 7 ejercicios por día y 4 series en el principal al trabajar por músculo. Todavía no cambia cuánto explica la app.
 - **Elegir músculo:** entrenamiento suelto. El plan solo avanza si era la zona que tocaba. Avisa si se trabajó hoy o ayer, pero no lo impide.
 
-Todos estos valores son propuestas para que el entrenador los confirme (`Niveles.kt`, `Planes.kt`, `catalogo.json`).
+El instructor revisó estos valores; falta aclarar los días para pasar de nivel (`Niveles.kt`, `Planes.kt`, `catalogo.json`).
 
 ## 5. Contenido
 
 Es la parte que no depende de programar y la que más puede frenar el lanzamiento.
 
-- 40 ejercicios, cada uno con dibujo, textos, otra opción y una fuente. Ninguno está revisado por un entrenador.
+- 40 ejercicios, cada uno con dibujo, textos, otra opción y una fuente. Los 40 fueron aprobados por el instructor.
 - 21 de ellos citan un artículo o una lista de ACE, no la ficha exacta de ese ejercicio. La guía del entrenador los señala.
 - Fuente general de las reglas: posición del ACSM de 2026, https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823. Solo se consultó el resumen.
 - Por ejercicio: textos, video o ilustración, alternativas, fuente y revisión de un entrenador.
@@ -152,5 +155,6 @@ Los requisitos de Google Play sobre apps de salud y pruebas previas cambian: hay
 
 1. **Registro del nombre Step_Gym.** Revisar Google Play y marcas antes de publicar.
 2. ~~¿Cuerpo completo o un músculo por día?~~ Decidido: los dos, a elección de la persona.
-3. **¿Quién es el entrenador que revisa?** Antes de la etapa 5; mejor durante la etapa 1.
+3. ~~¿Quién es el entrenador que revisa?~~ Gabriel. En la app figura como "Instructor": falta su formación y su permiso para mostrar el nombre.
+5. **Días para el nivel 2.** El instructor sugirió "mínimo 4 días, hasta 6 o 7". Falta saber si es el requisito para subir o los días del plan de nivel 2. Hoy se sube con 2 días en 6 de 8 semanas y el plan admite de 2 a 5.
 4. **Identificador definitivo.** Antes de publicar: después no se puede cambiar.
