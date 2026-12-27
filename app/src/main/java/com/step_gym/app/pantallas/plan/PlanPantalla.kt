@@ -35,6 +35,7 @@ import com.step_gym.app.R
 import com.step_gym.app.core.diseno.BotonPrincipal
 import com.step_gym.app.core.diseno.Iconos
 import com.step_gym.app.core.diseno.Opciones
+import com.step_gym.app.core.diseno.Parrafo
 import com.step_gym.app.core.diseno.Tarjeta
 import com.step_gym.app.core.diseno.Titulo
 import com.step_gym.app.core.diseno.figura.FiguraEjercicio
@@ -90,7 +91,7 @@ internal fun PlanContenido(
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.SemiBold,
             )
-            Text(stringResource(elegido.objetivo.consejo), color = suave)
+            Parrafo(stringResource(elegido.objetivo.consejo), color = suave)
             Tarjeta {
                 Titulo(stringResource(R.string.plan_nivel))
                 Opciones(
@@ -102,7 +103,7 @@ internal fun PlanContenido(
                     alElegir = viewModel::elegirNivel,
                     modifier = Modifier.padding(vertical = 10.dp),
                 )
-                Text(
+                Parrafo(
                     stringResource(if (principiante) R.string.nivel_principiante_texto else R.string.nivel_progreso_texto),
                     color = suave,
                 )
@@ -118,7 +119,7 @@ internal fun PlanContenido(
                     alElegir = viewModel::elegir,
                     modifier = Modifier.padding(vertical = 10.dp),
                 )
-                Text(stringResource(elegido.explicacion), color = suave)
+                Parrafo(stringResource(elegido.explicacion), color = suave)
             }
             Tarjeta {
                 Titulo(stringResource(R.string.plan_dias))
@@ -131,8 +132,8 @@ internal fun PlanContenido(
             }
             Titulo(stringResource(R.string.plan_lo_que_viene))
             estado.dias.forEachIndexed { i, dia -> Dia(i + 1, dia) }
-            Text(stringResource(R.string.plan_se_puede_cambiar), color = suave)
-            Text(stringResource(R.string.plan_sin_revisar), color = suave)
+            Parrafo(stringResource(R.string.plan_se_puede_cambiar), color = suave)
+            Parrafo(stringResource(R.string.plan_sin_revisar), color = suave)
         }
     }
 }

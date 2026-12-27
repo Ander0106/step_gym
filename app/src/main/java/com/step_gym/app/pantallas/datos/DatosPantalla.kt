@@ -23,7 +23,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -32,6 +31,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.step_gym.app.R
@@ -39,6 +39,7 @@ import com.step_gym.app.core.diseno.BotonPrincipal
 import com.step_gym.app.core.diseno.ColorAviso
 import com.step_gym.app.core.diseno.FilaInterruptor
 import com.step_gym.app.core.diseno.Iconos
+import com.step_gym.app.core.diseno.Parrafo
 import com.step_gym.app.core.diseno.Tarjeta
 import com.step_gym.app.core.diseno.Titulo
 import com.step_gym.app.core.privado.rememberIdentidad
@@ -77,13 +78,13 @@ fun DatosPantalla(alVolver: () -> Unit, alBorrarTodo: () -> Unit, viewModel: Dat
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.SemiBold,
             )
-            Text(stringResource(R.string.datos_donde), color = suave)
+            Parrafo(stringResource(R.string.datos_donde), color = suave)
             Tarjeta {
                 Titulo(stringResource(R.string.datos_exportar))
-                Text(stringResource(R.string.datos_exportar_texto), Modifier.padding(top = 6.dp), color = suave)
+                Parrafo(stringResource(R.string.datos_exportar_texto), Modifier.padding(top = 6.dp), color = suave)
                 FilaInterruptor(stringResource(R.string.datos_con_fotos), conFotos, { conFotos = it })
                 if (conFotos) {
-                    Text(stringResource(R.string.datos_aviso_fotos), Modifier.padding(bottom = 10.dp), color = ColorAviso)
+                    Parrafo(stringResource(R.string.datos_aviso_fotos), Modifier.padding(bottom = 10.dp), color = ColorAviso)
                 }
                 val elegirLugar = { guardarEn.launch(viewModel.nombreArchivo()) }
                 BotonPrincipal(
@@ -104,7 +105,7 @@ fun DatosPantalla(alVolver: () -> Unit, alBorrarTodo: () -> Unit, viewModel: Dat
                 else -> null
             }
             aviso?.let {
-                Text(
+                Parrafo(
                     stringResource(it),
                     Modifier.semantics { liveRegion = LiveRegionMode.Assertive },
                     color = if (estado == EstadoDatos.EXPORTADO) {
@@ -116,7 +117,7 @@ fun DatosPantalla(alVolver: () -> Unit, alBorrarTodo: () -> Unit, viewModel: Dat
             }
             Tarjeta {
                 Titulo(stringResource(R.string.datos_borrar))
-                Text(stringResource(R.string.datos_borrar_texto), Modifier.padding(vertical = 6.dp), color = suave)
+                Parrafo(stringResource(R.string.datos_borrar_texto), Modifier.padding(vertical = 6.dp), color = suave)
                 TextButton({ confirmar = true }, enabled = !trabajando) {
                     Text(stringResource(R.string.datos_borrar_boton), color = MaterialTheme.colorScheme.error)
                 }
@@ -127,7 +128,7 @@ fun DatosPantalla(alVolver: () -> Unit, alBorrarTodo: () -> Unit, viewModel: Dat
         AlertDialog(
             onDismissRequest = { confirmar = false },
             title = { Text(stringResource(R.string.datos_confirmar)) },
-            text = { Text(stringResource(R.string.datos_confirmar_texto)) },
+            text = { Parrafo(stringResource(R.string.datos_confirmar_texto)) },
             confirmButton = {
                 TextButton({
                     confirmar = false

@@ -40,6 +40,7 @@ import com.step_gym.app.core.diseno.BotonPrincipal
 import com.step_gym.app.core.diseno.ColorAviso
 import com.step_gym.app.core.diseno.FilaOpcion
 import com.step_gym.app.core.diseno.Iconos
+import com.step_gym.app.core.diseno.Parrafo
 import com.step_gym.app.core.diseno.Tarjeta
 import com.step_gym.app.core.diseno.Titulo
 import com.step_gym.app.core.diseno.figura.CuerpoZona
@@ -113,7 +114,7 @@ private fun Contenido(
                 }
             }
             if (estado.reciente) {
-                Tarjeta { Text(stringResource(R.string.elegir_reciente, nombre.lowercase()), color = ColorAviso) }
+                Tarjeta { Parrafo(stringResource(R.string.elegir_reciente, nombre.lowercase()), color = ColorAviso) }
             }
             Tarjeta {
                 Titulo(stringResource(R.string.elegir_ejercicios), Modifier.padding(bottom = 6.dp))
@@ -124,7 +125,7 @@ private fun Contenido(
                     }
                 }
             }
-            Text(
+            Parrafo(
                 stringResource(if (estado.cuentaParaElPlan) R.string.elegir_cuenta else R.string.elegir_no_cuenta),
                 color = suave,
             )

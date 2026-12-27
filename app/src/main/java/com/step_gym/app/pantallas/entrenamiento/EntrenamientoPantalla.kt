@@ -48,6 +48,7 @@ import com.step_gym.app.R
 import com.step_gym.app.core.diseno.BotonPrincipal
 import com.step_gym.app.core.diseno.BotonSecundario
 import com.step_gym.app.core.diseno.Iconos
+import com.step_gym.app.core.diseno.Parrafo
 import com.step_gym.app.core.textoSerie
 import com.step_gym.app.pantallas.entrenamiento.EntrenamientoEstado.Entrenando
 import com.step_gym.dominio.modelo.Equipo
@@ -364,7 +365,7 @@ private fun DialogoCierre(
     AlertDialog(
         onDismissRequest = alSeguir,
         title = { Text(stringResource(titulo)) },
-        text = { Text(stringResource(texto)) },
+        text = { Parrafo(stringResource(texto)) },
         confirmButton = {
             if (!descartar && !vacia) {
                 TextButton(alTerminar) { Text(stringResource(R.string.entreno_guardar_terminar)) }

@@ -29,7 +29,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
@@ -41,6 +40,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -51,6 +51,7 @@ import com.step_gym.app.core.diseno.BotonSecundario
 import com.step_gym.app.core.diseno.CampoNumero
 import com.step_gym.app.core.diseno.ColorAviso
 import com.step_gym.app.core.diseno.Iconos
+import com.step_gym.app.core.diseno.Parrafo
 import com.step_gym.app.core.diseno.Tarjeta
 import com.step_gym.app.core.diseno.Titulo
 import com.step_gym.app.core.privado.FotoPrivada
@@ -131,7 +132,7 @@ private fun Contenido(estado: MedirEstado, viewModel: MedirViewModel, alVolver: 
             }
             SeccionFoto(estado, alAbrirCamara) { viewModel.ponerFoto(null) }
             estado.error?.let {
-                Text(
+                Parrafo(
                     stringResource(
                         when (it) {
                             ErrorMedir.VACIO -> R.string.medir_error_vacio
@@ -157,7 +158,7 @@ private fun SeccionFoto(estado: MedirEstado, alAbrirCamara: () -> Unit, alQuitar
     }
     Tarjeta {
         Titulo(stringResource(R.string.medir_foto))
-        Text(
+        Parrafo(
             stringResource(R.string.medir_foto_privada),
             Modifier.padding(vertical = 6.dp),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -171,7 +172,7 @@ private fun SeccionFoto(estado: MedirEstado, alAbrirCamara: () -> Unit, alQuitar
             TextButton(alQuitar) { Text(stringResource(R.string.medir_quitar)) }
         }
         if (estado.hayFotoHoy) {
-            Text(stringResource(R.string.medir_reemplaza), Modifier.padding(bottom = 6.dp), color = ColorAviso)
+            Parrafo(stringResource(R.string.medir_reemplaza), Modifier.padding(bottom = 6.dp), color = ColorAviso)
         }
         BotonSecundario(
             stringResource(if (estado.fotoNueva == null) R.string.medir_tomar else R.string.medir_repetir),
@@ -182,7 +183,7 @@ private fun SeccionFoto(estado: MedirEstado, alAbrirCamara: () -> Unit, alQuitar
             Modifier.fillMaxWidth(),
         )
         if (negado) {
-            Text(stringResource(R.string.medir_sin_permiso), Modifier.padding(top = 10.dp))
+            Parrafo(stringResource(R.string.medir_sin_permiso), Modifier.padding(top = 10.dp))
             TextButton({
                 val ajustes = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
                 context.startActivity(ajustes.setData(Uri.fromParts("package", context.packageName, null)))
