@@ -18,7 +18,9 @@ class DibujosTest {
                 if (dibujo.poses.none { it.otraPierna is Puntos }) {
                     cuerpo.otraPierna?.takeIf { dibujo.vista == Vista.LADO }?.let { mide("$id $t", it, MUSLO, PANTORRILLA) }
                 }
-                cuerpo.otroBrazo?.takeIf { dibujo.vista == Vista.LADO }?.let { mide("$id $t", it, BRAZO, ANTEBRAZO) }
+                if (dibujo.poses.none { it.otroBrazo is Puntos }) {
+                    cuerpo.otroBrazo?.takeIf { dibujo.vista == Vista.LADO }?.let { mide("$id $t", it, BRAZO, ANTEBRAZO) }
+                }
             }
         }
     }
@@ -44,6 +46,13 @@ class DibujosTest {
                 val alto = cuerpo.hombros.y - Math.cos(giro) * 20 - 17
                 assertTrue("$id $t", alto >= -2)
             }
+        }
+    }
+
+    @Test
+    fun `la polea se toma con las dos manos`() {
+        DIBUJOS.filterValues { it.accesorio is Cable }.forEach { (id, dibujo) ->
+            assertTrue(id, dibujo.poses.all { it.otroBrazo != null })
         }
     }
 

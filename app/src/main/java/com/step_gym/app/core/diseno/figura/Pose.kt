@@ -47,10 +47,16 @@ internal enum class Vista { LADO, FRENTE, ESPALDA }
 internal sealed interface Accesorio
 internal object Mancuerna : Accesorio
 internal object Agarre : Accesorio
+
+/** Barra con discos, tomada con las dos manos. Se dibuja de frente: de lado una mano tapa a la otra. */
+internal object Barra : Accesorio
 internal object Plataforma : Accesorio
 
 /** Agarre unido a la polea, que está en ([x], [y]). */
-internal class Cable(val x: Int, val y: Int) : Accesorio
+internal class Cable(val x: Int, val y: Int, val agarre: AgarrePolea = AgarrePolea.BARRA) : Accesorio
+
+/** Todos se toman con las dos manos: el dibujo tiene que llevar el otro brazo. */
+internal enum class AgarrePolea { BARRA, TRIANGULO, SOGA }
 
 /** Rodillo de la máquina: [lado] 1 delante del tobillo, -1 detrás. */
 internal class Rodillo(val lado: Int) : Accesorio

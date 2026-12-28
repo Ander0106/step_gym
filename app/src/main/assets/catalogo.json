@@ -691,7 +691,9 @@
       ],
       "alternativas": [
         "curl_martillo",
-        "curl_biceps_polea"
+        "curl_biceps_polea",
+        "curl_biceps_barra",
+        "curl_banco_inclinado"
       ],
       "fuentes": [
         "https://www.acefitness.org/education-and-resources/lifestyle/exercise-library/body-part/arms/view-all"
@@ -732,6 +734,72 @@
       "revisadoPor": "Instructor, 2026-12"
     },
     {
+      "id": "curl_biceps_barra",
+      "nombre": "Curl de bíceps con barra",
+      "nivelMinimo": 1,
+      "musculos": [
+        "BICEPS"
+      ],
+      "equipo": "BARRA",
+      "medicion": "PESO_REPETICIONES",
+      "conteoPeso": "TOTAL",
+      "pesoInicial": 1000,
+      "pasoPeso": 250,
+      "valorInicial": 12,
+      "valorObjetivo": 12,
+      "ajustes": "Usa una barra liviana y cuenta también su peso. Párate derecho, con los pies al ancho de la cadera.",
+      "pasos": [
+        "Toma la barra con las dos manos al ancho de los hombros, con las palmas hacia adelante.",
+        "Dobla los codos y sube la barra con los dos brazos a la vez.",
+        "Baja despacio hasta casi estirar los brazos."
+      ],
+      "errores": [
+        "Balancear la espalda para subir la barra.",
+        "Adelantar los codos."
+      ],
+      "alternativas": [
+        "curl_biceps_mancuerna",
+        "curl_biceps_polea"
+      ],
+      "fuentes": [
+        "https://uk.repfitness.com/blogs/training/how-to-do-barbell-curls-with-perfect-form"
+      ],
+      "revisadoPor": null
+    },
+    {
+      "id": "curl_banco_inclinado",
+      "nombre": "Curl en banco inclinado",
+      "nivelMinimo": 1,
+      "musculos": [
+        "BICEPS"
+      ],
+      "equipo": "MANCUERNAS",
+      "medicion": "PESO_REPETICIONES",
+      "conteoPeso": "POR_MANO",
+      "pesoInicial": 200,
+      "pasoPeso": 100,
+      "valorInicial": 12,
+      "valorObjetivo": 12,
+      "ajustes": "Inclina el respaldo del banco entre 45° y 60°. Usa menos peso que en el curl de pie.",
+      "pasos": [
+        "Apoya la espalda y deja colgar los brazos, con una mancuerna en cada mano y las palmas hacia adelante.",
+        "Dobla los codos y sube las mancuernas sin mover los hombros.",
+        "Baja despacio hasta casi estirar los brazos."
+      ],
+      "errores": [
+        "Despegar la espalda del respaldo.",
+        "Llevar los codos hacia adelante al subir."
+      ],
+      "alternativas": [
+        "curl_biceps_mancuerna",
+        "curl_martillo"
+      ],
+      "fuentes": [
+        "https://www.healthline.com/health/incline-dumbbell-curl"
+      ],
+      "revisadoPor": null
+    },
+    {
       "id": "extension_triceps_polea",
       "nombre": "Extensión de tríceps en polea",
       "nivelMinimo": 1,
@@ -757,12 +825,82 @@
       ],
       "alternativas": [
         "extension_triceps_mancuerna",
-        "patada_triceps"
+        "patada_triceps",
+        "extension_triceps_triangulo",
+        "extension_triceps_soga"
       ],
       "fuentes": [
         "https://www.acefitness.org/resources/everyone/exercise-library/3/triceps-pressdown/"
       ],
       "revisadoPor": "Instructor, 2026-12"
+    },
+    {
+      "id": "extension_triceps_triangulo",
+      "nombre": "Tríceps en polea con triángulo",
+      "nivelMinimo": 1,
+      "musculos": [
+        "TRICEPS"
+      ],
+      "equipo": "MAQUINA",
+      "medicion": "PESO_REPETICIONES",
+      "conteoPeso": "TOTAL",
+      "pesoInicial": 750,
+      "pasoPeso": 250,
+      "valorInicial": 12,
+      "valorObjetivo": 12,
+      "ajustes": "Coloca la polea alta y engancha la barra en triángulo. Párate cerca, con los codos junto al cuerpo.",
+      "pasos": [
+        "Toma la barra con las dos manos, una a cada lado del triángulo.",
+        "Empuja con los dos brazos a la vez hasta casi estirarlos.",
+        "Deja subir la barra despacio, sin mover los codos."
+      ],
+      "errores": [
+        "Inclinar todo el cuerpo sobre la barra.",
+        "Separar los codos del cuerpo."
+      ],
+      "alternativas": [
+        "extension_triceps_soga",
+        "extension_triceps_mancuerna",
+        "patada_triceps"
+      ],
+      "fuentes": [
+        "https://bodybuilding.com/exercises/triceps-pushdown-v-bar-attachment"
+      ],
+      "revisadoPor": null
+    },
+    {
+      "id": "extension_triceps_soga",
+      "nombre": "Tríceps en polea con soga",
+      "nivelMinimo": 1,
+      "musculos": [
+        "TRICEPS"
+      ],
+      "equipo": "MAQUINA",
+      "medicion": "PESO_REPETICIONES",
+      "conteoPeso": "TOTAL",
+      "pesoInicial": 750,
+      "pasoPeso": 250,
+      "valorInicial": 12,
+      "valorObjetivo": 12,
+      "ajustes": "Coloca la polea alta y engancha la soga. Párate cerca, con los codos junto al cuerpo.",
+      "pasos": [
+        "Toma una punta de la soga con cada mano, con las palmas mirándose.",
+        "Empuja con los dos brazos a la vez y, al final, separa un poco las puntas.",
+        "Deja subir la soga despacio, sin mover los codos."
+      ],
+      "errores": [
+        "Llevar los codos hacia adelante al subir.",
+        "Usar tanto peso que no puedas separar las puntas."
+      ],
+      "alternativas": [
+        "extension_triceps_triangulo",
+        "extension_triceps_mancuerna",
+        "patada_triceps"
+      ],
+      "fuentes": [
+        "https://bodybuilding.com/exercises/triceps-pushdown-rope-attachment"
+      ],
+      "revisadoPor": null
     },
     {
       "id": "extension_triceps_mancuerna",

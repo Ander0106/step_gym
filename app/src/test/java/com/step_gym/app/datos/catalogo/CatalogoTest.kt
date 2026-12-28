@@ -10,9 +10,9 @@ class CatalogoTest {
     private val catalogo = leerCatalogo(File("src/main/assets/catalogo.json").readText())
 
     @Test
-    fun `el catalogo no tiene problemas y trae los 40 ejercicios`() {
+    fun `el catalogo no tiene problemas y trae los 44 ejercicios`() {
         assertEquals(emptyList<String>(), catalogo.problemas())
-        assertEquals(40, catalogo.ejercicios.size)
+        assertEquals(44, catalogo.ejercicios.size)
     }
 
     @Test

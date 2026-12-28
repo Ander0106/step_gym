@@ -28,7 +28,7 @@ val Musculo.grupo: Grupo
         Zona.ABDOMEN -> Grupo.ABDOMEN
     }
 
-enum class Equipo { MAQUINA, MANCUERNAS, NINGUNO }
+enum class Equipo { MAQUINA, MANCUERNAS, BARRA, NINGUNO }
 
 enum class Medicion { PESO_REPETICIONES, REPETICIONES, SEGUNDOS }
 

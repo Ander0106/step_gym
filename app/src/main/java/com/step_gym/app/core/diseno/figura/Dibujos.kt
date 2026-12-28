@@ -138,17 +138,17 @@ internal val DIBUJOS: Map<String, Dibujo> = mapOf(
     "jalon_polea" to Dibujo(
         equipo = "M92 146H128M110 146V178M86 178H214M206 178V6H130M206 117H140",
         poses = listOf(
-            Pose(110, 132, 0, SENTADO, Hasta(130, 42, -1)),
-            Pose(110, 132, -8, SENTADO, Hasta(128, 88, -1)),
+            Pose(110, 132, 0, SENTADO, Hasta(130, 42, -1), otroBrazo = Hasta(139, 46, -1)),
+            Pose(110, 132, -8, SENTADO, Hasta(126, 88, -1), otroBrazo = Hasta(139, 85, -1)),
         ),
-        accesorio = Cable(130, 6),
+        accesorio = Cable(134, 6),
         principal = 1,
     ),
     "remo_sentado_polea" to Dibujo(
         equipo = "M80 160H122M90 160V178M114 160V178M72 178H240M170 118V160M230 178V104",
         poses = listOf(
-            Pose(100, 146, 0, Hasta(158, 140, 1, pie = -90), Hasta(148, 106, -1)),
-            Pose(100, 146, 0, Hasta(158, 140, 1, pie = -90), Hasta(118, 116, -1)),
+            Pose(100, 146, 0, Hasta(158, 140, 1, pie = -90), Hasta(147, 108, -1), otroBrazo = Hasta(148, 97, -1)),
+            Pose(100, 146, 0, Hasta(158, 140, 1, pie = -90), Hasta(118, 117, -1), otroBrazo = Hasta(123, 106, -1)),
         ),
         accesorio = Cable(230, 106),
         principal = 1,
@@ -199,10 +199,10 @@ internal val DIBUJOS: Map<String, Dibujo> = mapOf(
     "remo_cara" to Dibujo(
         equipo = "M95 178H250M240 178V28",
         poses = listOf(
-            Pose(146, 99, 0, PARADO, Puntos(171, 51, 194, 46)),
-            Pose(146, 99, 0, PARADO, Puntos(134, 50, 157, 43)),
+            Pose(146, 99, 0, PARADO, Puntos(171, 51, 194, 46), otroBrazo = Puntos(173, 47, 196, 39)),
+            Pose(146, 99, 0, PARADO, Puntos(137, 51, 161, 48), otroBrazo = Puntos(150, 46, 170, 37)),
         ),
-        accesorio = Cable(240, 38),
+        accesorio = Cable(240, 38, AgarrePolea.SOGA),
         principal = 1,
     ),
     "curl_biceps_mancuerna" to Dibujo(
@@ -226,8 +226,8 @@ internal val DIBUJOS: Map<String, Dibujo> = mapOf(
     "extension_triceps_polea" to Dibujo(
         equipo = "M95 178H224M214 178V6H178",
         poses = listOf(
-            Pose(146, 99, 6, PARADO, Angulos(0, 115)),
-            Pose(146, 99, 6, PARADO, Angulos(0, 14)),
+            Pose(146, 99, 6, PARADO, Angulos(0, 115), otroBrazo = Angulos(24, 108)),
+            Pose(146, 99, 6, PARADO, Angulos(0, 14), otroBrazo = Angulos(14, 40)),
         ),
         accesorio = Cable(178, 6),
         principal = 1,
@@ -375,8 +375,8 @@ internal val DIBUJOS: Map<String, Dibujo> = mapOf(
     "curl_biceps_polea" to Dibujo(
         equipo = "M95 178H224M210 178V150",
         poses = listOf(
-            Pose(146, 99, 0, PARADO, Angulos(0, 24)),
-            Pose(146, 99, 0, PARADO, Angulos(0, 140)),
+            Pose(146, 99, 0, PARADO, Angulos(0, 20), otroBrazo = Angulos(14, 34)),
+            Pose(146, 99, 0, PARADO, Angulos(0, 140), otroBrazo = Angulos(14, 126)),
         ),
         accesorio = Cable(210, 154),
         principal = 1,
@@ -392,6 +392,43 @@ internal val DIBUJOS: Map<String, Dibujo> = mapOf(
                 128, 102, 78, Hasta(118, 166, 1), Angulos(-82, -84), giro = 90,
                 otraPierna = RODILLA_EN_BANCO, otroBrazo = MANO_EN_BANCO,
             ),
+        ),
+        accesorio = Mancuerna,
+        principal = 1,
+    ),
+    "extension_triceps_triangulo" to Dibujo(
+        equipo = "M95 178H224M214 178V6H178",
+        poses = listOf(
+            Pose(146, 99, 6, PARADO, Angulos(0, 115), otroBrazo = Angulos(24, 108)),
+            Pose(146, 99, 6, PARADO, Angulos(0, 14), otroBrazo = Angulos(14, 40)),
+        ),
+        accesorio = Cable(178, 6, AgarrePolea.TRIANGULO),
+        principal = 1,
+    ),
+    "extension_triceps_soga" to Dibujo(
+        equipo = "M95 178H224M214 178V6H178",
+        poses = listOf(
+            Pose(146, 99, 6, PARADO, Angulos(0, 115), otroBrazo = Angulos(14, 110)),
+            Pose(146, 99, 6, PARADO, Angulos(0, 4), otroBrazo = Angulos(14, 46)),
+        ),
+        accesorio = Cable(178, 6, AgarrePolea.SOGA),
+        principal = 1,
+    ),
+    "curl_biceps_barra" to Dibujo(
+        equipo = "M95 178H205",
+        poses = listOf(
+            Pose(150, 98, 0, Angulos(6, 3, pie = 0), Puntos(168, 77, 170, 101)),
+            Pose(150, 98, 0, Angulos(6, 3, pie = 0), Puntos(168, 77, 169, 59)),
+        ),
+        accesorio = Barra,
+        principal = 1,
+        vista = Vista.FRENTE,
+    ),
+    "curl_banco_inclinado" to Dibujo(
+        equipo = "M64 102L104 146H134M112 146V178M90 178H172",
+        poses = listOf(
+            Pose(112, 134, -42, Hasta(146, 166, 1), Angulos(0, 8)),
+            Pose(112, 134, -42, Hasta(146, 166, 1), Angulos(0, 138)),
         ),
         accesorio = Mancuerna,
         principal = 1,

@@ -113,7 +113,7 @@ Volver a cargar un archivo exportado.
 
 | Id | Requisito | Se cumple cuando |
 |---|---|---|
-| R37 | Más ejercicios | Hay 40, cada uno con dibujo, fuente y otra opción de su zona y nivel |
+| R37 | Más ejercicios | Hay 44, cada uno con dibujo, fuente y otra opción de su zona y nivel |
 | R38 | Leer la fuente | Desde Cómo se hace se abre la página en el navegador |
 | R39 | Recordar los días de entrenar | Se eligen días y hora; propone los del plan y viene apagado |
 | R40 | No molestar | No avisa si ya entrenó hoy o tiene un entrenamiento en curso |

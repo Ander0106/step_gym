@@ -5,6 +5,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -63,6 +64,7 @@ internal fun DrawScope.atleta(dibujo: Dibujo, t: Float, c: Colores, musculo: Mus
     val musculoFondo = if (lado) null else musculo
 
     fun brazos() {
+        if (dibujo.accesorio == Barra) cuerpo.otroBrazo?.let { barra(it.fin, cuerpo.brazo.fin, c.claro) }
         cuerpo.otroBrazo?.let {
             if (!lado) enLaMano(dibujo.accesorio, it.fin, -cuerpo.giro, c)
             brazo(it, fondo, musculoFondo, detalle)
@@ -80,7 +82,7 @@ internal fun DrawScope.atleta(dibujo: Dibujo, t: Float, c: Colores, musculo: Mus
     cabeza(cuerpo, c, dibujo.vista, detalle)
     when (dibujo.vista) {
         Vista.LADO -> {
-            enLaMano(dibujo.accesorio, cuerpo.brazo.fin, cuerpo.giro, c)
+            enLaMano(dibujo.accesorio, cuerpo.brazo.fin, cuerpo.giro, c, cuerpo.otroBrazo?.fin)
             brazo(cuerpo.brazo, c, musculo, detalle)
         }
         Vista.FRENTE -> brazos()
@@ -163,7 +165,7 @@ private fun DrawScope.cabeza(cuerpo: Cuerpo, c: Colores, vista: Vista, detalle: 
     }
 }
 
-private fun DrawScope.enLaMano(accesorio: Accesorio?, mano: Offset, giro: Float, c: Colores) {
+private fun DrawScope.enLaMano(accesorio: Accesorio?, mano: Offset, giro: Float, c: Colores, otraMano: Offset? = null) {
     when (accesorio) {
         Mancuerna -> en(mano, giro) {
             caja(-13f, -2.5f, 26f, 5f, 1f, c.claro)
@@ -171,12 +173,45 @@ private fun DrawScope.enLaMano(accesorio: Accesorio?, mano: Offset, giro: Float,
             caja(11f, -9f, 8f, 18f, 2f, c.claro)
         }
         Agarre -> drawCircle(c.claro, 8f, mano)
-        is Cable -> {
-            drawLine(c.claro, Offset(accesorio.x.toFloat(), accesorio.y.toFloat()), mano, 2.5f)
-            drawCircle(c.claro, 7f, mano)
-        }
-        Plataforma, is Rodillo, null -> Unit
+        is Cable -> if (otraMano != null) cable(accesorio, mano, otraMano, c)
+        Barra, Plataforma, is Rodillo, null -> Unit
     }
+}
+
+private fun DrawScope.barra(izquierda: Offset, derecha: Offset, color: Color) {
+    val centro = (izquierda + derecha) / 2f
+    en(centro, 0f) {
+        caja(-58f, -2f, 116f, 4f, 2f, color)
+        listOf(-1f, 1f).forEach { lado ->
+            caja(lado * 44f - 3f, -16f, 6f, 32f, 2f, color)
+            caja(lado * 52f - 2.5f, -11f, 5f, 22f, 2f, color)
+        }
+    }
+}
+
+private fun DrawScope.cable(cable: Cable, mano: Offset, otra: Offset, c: Colores) {
+    val polea = Offset(cable.x.toFloat(), cable.y.toFloat())
+    val medio = (mano + otra) / 2f
+    if (cable.agarre == AgarrePolea.BARRA) {
+        val sobra = (mano - otra) / (mano - otra).getDistance() * 9f
+        drawLine(c.claro, polea, medio, 2.5f)
+        drawLine(c.claro, otra - sobra, mano + sobra, 5f, StrokeCap.Round)
+        drawCircle(c.alFondo().piel, 5f, otra)
+        return
+    }
+    // El triángulo y la soga cuelgan del cable y se abren hacia las dos manos.
+    val gancho = medio + (polea - medio) / (polea - medio).getDistance() * 20f
+    val sobra = if (cable.agarre == AgarrePolea.SOGA) 10f else 5f
+    val puntas = listOf(otra, mano).map { it + (it - gancho) / (it - gancho).getDistance() * sobra }
+    drawLine(c.claro, polea, gancho, 2.5f)
+    drawCircle(c.claro, 3.5f, gancho)
+    puntas.forEach {
+        drawLine(c.claro, gancho, it, 4f, StrokeCap.Round)
+        if (cable.agarre == AgarrePolea.SOGA) drawCircle(c.claro, 4.5f, it)
+    }
+    if (cable.agarre == AgarrePolea.TRIANGULO) drawLine(c.claro, puntas[0], puntas[1], 4f, StrokeCap.Round)
+    // La otra mano se cierra sobre el agarre.
+    drawCircle(c.alFondo().piel, 5f, otra)
 }
 
 private fun DrawScope.enLaPierna(accesorio: Accesorio?, p: Tramo, c: Colores) {

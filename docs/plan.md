@@ -94,7 +94,7 @@ El instructor revisó estos valores; falta aclarar los días para pasar de nivel
 
 Es la parte que no depende de programar y la que más puede frenar el lanzamiento.
 
-- 40 ejercicios, cada uno con dibujo, textos, otra opción y una fuente. Los 40 fueron aprobados por el instructor.
+- 44 ejercicios, cada uno con dibujo, textos, otra opción y una fuente. El instructor aprobó 40; faltan tríceps en polea con triángulo y con soga, curl de bíceps con barra y curl en banco inclinado.
 - 21 de ellos citan un artículo o una lista de ACE, no la ficha exacta de ese ejercicio. La guía del entrenador los señala.
 - Fuente general de las reglas: posición del ACSM de 2026, https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823. Solo se consultó el resumen.
 - Por ejercicio: textos, video o ilustración, alternativas, fuente y revisión de un entrenador.
