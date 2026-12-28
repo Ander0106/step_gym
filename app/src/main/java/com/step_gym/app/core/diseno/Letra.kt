@@ -7,6 +7,7 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import com.step_gym.app.R
 
 /** Figtree va dentro de la app (un solo archivo con todos los grosores). Licencia en assets/licencias. */
@@ -17,7 +18,8 @@ private val Figtree = FontFamily(
     },
 )
 
-private fun TextStyle.figtree() = copy(fontFamily = Figtree)
+/** Sin la separación extra de Material: Figtree no la necesita y descuadra el texto justificado. */
+private fun TextStyle.figtree() = copy(fontFamily = Figtree, letterSpacing = 0.sp)
 
 internal val Letra = Typography().run {
     copy(

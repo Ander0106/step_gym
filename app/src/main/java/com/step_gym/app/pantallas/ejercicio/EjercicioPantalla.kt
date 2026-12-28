@@ -84,6 +84,7 @@ private fun Contenido(estado: EjercicioEstado, alVolver: () -> Unit, alVerEjerci
                 ejercicio.id,
                 Modifier.fillMaxWidth().height(200.dp).semantics { contentDescription = dibujo },
                 animada = true,
+                musculo = ejercicio.musculos.first(),
             )
         }
         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {

@@ -89,7 +89,7 @@ Objetivo, nivel, modo y días son preferencias y van en DataStore, sin tabla. La
 
 ## Cambios de la etapa 4 (versión 3 de la base)
 
-- **`medicion`**: una por día, con peso corporal, nombre del archivo de la foto, o ambos. Se agrega con una migración automática.
+- **`medicion`**: una por cada vez que se guarda (puede haber varias por día), con peso corporal, nombre del archivo de la foto, o ambos. Se agregó con una migración automática; la versión 4 le dio id propio (`MIGRACION_3_4`).
 - **Las fotos son archivos**, no van en la base. Están en `files/fotos`, la carpeta privada de la app. Al cambiar o borrar una medición se eliminan los archivos que ya nadie usa.
 - **Exportar** lee las tablas de la propia base: una tabla nueva entra sin cambiar código. El ZIP lleva `datos.json` (todo), `entrenamientos.csv`, `mediciones.csv` y, si se elige, `fotos/`.
 

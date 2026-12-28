@@ -8,6 +8,7 @@ import com.step_gym.dominio.contrato.Reloj
 import com.step_gym.dominio.modelo.MedicionCorporal
 import com.step_gym.dominio.modelo.Peso
 import java.time.LocalDate
+import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.Dispatchers
@@ -30,7 +31,9 @@ class MedicionRoomRepository @Inject constructor(
         .map { filas ->
             filas.map {
                 MedicionCorporal(
+                    id = it.id,
                     fecha = LocalDate.parse(it.fechaLocal),
+                    registradaEn = it.registradaEn,
                     peso = leerPeso(it.pesoCentesimas, it.unidad),
                     foto = it.foto?.let(fotos::archivo)?.path,
                 )
@@ -40,33 +43,37 @@ class MedicionRoomRepository @Inject constructor(
 
     override suspend fun guardar(peso: Peso?, foto: ByteArray?) {
         if (peso == null && foto == null) return
-        val hoy = reloj.hoy().toString()
-        cambiar(hoy) { actual ->
-            val base = actual ?: MedicionEntity(hoy, actualizadaEn = 0)
-            base.copy(
-                pesoCentesimas = peso?.centesimas ?: base.pesoCentesimas,
-                unidad = peso?.unidad ?: base.unidad,
-                foto = foto?.let { fotos.guardar(hoy, it) } ?: base.foto,
+        enOrden {
+            val hoy = reloj.hoy().toString()
+            // El archivo se escribe antes que la base: si algo falla, no queda un registro sin su foto.
+            dao.guardar(
+                MedicionEntity(
+                    id = UUID.randomUUID().toString(),
+                    fechaLocal = hoy,
+                    pesoCentesimas = peso?.centesimas,
+                    unidad = peso?.unidad,
+                    foto = foto?.let { fotos.guardar(hoy, it) },
+                    registradaEn = reloj.ahora(),
+                ),
             )
         }
     }
 
-    override suspend fun borrarPeso(fecha: LocalDate) =
-        cambiar(fecha.toString()) { it?.copy(pesoCentesimas = null, unidad = null) }
+    override suspend fun borrarPeso(id: String) = cambiar(id) { it.copy(pesoCentesimas = null, unidad = null) }
 
-    override suspend fun borrarFoto(fecha: LocalDate) = cambiar(fecha.toString()) { it?.copy(foto = null) }
+    override suspend fun borrarFoto(id: String) = cambiar(id) { it.copy(foto = null) }
 
-    /** El archivo se escribe antes que la base y el viejo se borra después: si algo falla, no se pierde nada. */
-    private suspend fun cambiar(fecha: String, cambio: (MedicionEntity?) -> MedicionEntity?) =
-        withContext(Dispatchers.IO) {
-            turno.withLock {
-                val nueva = cambio(dao.delDia(fecha))
-                if (nueva == null || (nueva.pesoCentesimas == null && nueva.foto == null)) {
-                    dao.borrar(fecha)
-                } else {
-                    dao.guardar(nueva.copy(actualizadaEn = reloj.ahora()))
-                }
-                fotos.dejarSolo(dao.fotos())
-            }
+    /** Si queda sin peso ni foto, se borra el registro. */
+    private suspend fun cambiar(id: String, cambio: (MedicionEntity) -> MedicionEntity) = enOrden {
+        val nueva = dao.medicion(id)?.let(cambio) ?: return@enOrden
+        if (nueva.pesoCentesimas == null && nueva.foto == null) dao.borrar(id) else dao.guardar(nueva)
+    }
+
+    /** De a un cambio por vez. Al final borra los archivos que ya no usa ningún registro. */
+    private suspend fun enOrden(cambio: suspend () -> Unit) = withContext(Dispatchers.IO) {
+        turno.withLock {
+            cambio()
+            fotos.dejarSolo(dao.fotos())
         }
+    }
 }

@@ -17,11 +17,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -31,7 +31,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -39,27 +38,18 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.step_gym.app.R
-import com.step_gym.app.core.LocalUnidad
 import com.step_gym.app.core.diseno.BotonPrincipal
-import com.step_gym.app.core.diseno.BotonSecundario
 import com.step_gym.app.core.diseno.GraficoBarras
-import com.step_gym.app.core.diseno.GraficoLinea
 import com.step_gym.app.core.diseno.Iconos
 import com.step_gym.app.core.diseno.PantallaConBarra
 import com.step_gym.app.core.diseno.Parrafo
 import com.step_gym.app.core.diseno.Tarjeta
 import com.step_gym.app.core.diseno.Titulo
-import com.step_gym.app.core.privado.FotosBloqueadas
 import com.step_gym.app.core.privado.rememberIdentidad
-import com.step_gym.app.core.textoFecha
 import com.step_gym.app.core.textoPeso
 import com.step_gym.dominio.modelo.Ejercicio
-import com.step_gym.dominio.modelo.MedicionCorporal
-import com.step_gym.dominio.modelo.Peso
 import com.step_gym.dominio.reglas.Punto
 import com.step_gym.dominio.reglas.avances
-import java.time.LocalDate
-import kotlin.math.abs
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
@@ -67,11 +57,15 @@ import kotlinx.coroutines.flow.map
 fun ProgresoPantalla(
     barra: @Composable () -> Unit,
     alMedir: () -> Unit,
-    alVerFotos: () -> Unit,
     viewModel: ProgresoViewModel = hiltViewModel(),
 ) {
     val estado by viewModel.estado.collectAsStateWithLifecycle()
     val identidad = rememberIdentidad()
+    // Sin PIN ni huella en el teléfono no hay nada que pedir: se muestran, y la tarjeta lo avisa.
+    val sinBloqueo = estado?.fotosBloqueadas == true && !identidad.disponible()
+    LaunchedEffect(sinBloqueo) {
+        if (sinBloqueo) viewModel.abrirFotos()
+    }
     PantallaConBarra(barra) { margen ->
         estado?.let { actual ->
             Column(
@@ -91,9 +85,15 @@ fun ProgresoPantalla(
                     fontWeight = FontWeight.SemiBold,
                 )
                 BotonPrincipal(stringResource(R.string.progreso_medir), alMedir)
-                SeccionFotos(actual, { identidad.confirmar(viewModel::abrirFotos) }, alVerFotos)
+                SeccionCuerpo(
+                    actual,
+                    { identidad.confirmar(viewModel::abrirFotos) },
+                    viewModel::ocultarFotos.takeIf { identidad.disponible() },
+                    alMedir,
+                    viewModel::borrarPeso,
+                    viewModel::borrarFoto,
+                )
                 SeccionFuerza(actual.avances)
-                SeccionPeso(actual.pesos, viewModel::borrarPeso)
                 SeccionConstancia(actual)
             }
         }
@@ -101,28 +101,8 @@ fun ProgresoPantalla(
 }
 
 @Composable
-private fun Suave(texto: String, modifier: Modifier = Modifier) =
+internal fun Suave(texto: String, modifier: Modifier = Modifier) =
     Parrafo(texto, modifier, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
-
-@Composable
-private fun SeccionFotos(estado: ProgresoEstado, alDesbloquear: () -> Unit, alVerFotos: () -> Unit) {
-    Tarjeta {
-        Titulo(stringResource(R.string.progreso_fotos))
-        Suave(stringResource(R.string.progreso_fotos_privadas))
-        when {
-            estado.fotosBloqueadas -> FotosBloqueadas(alDesbloquear)
-            estado.fotos.isEmpty() -> Parrafo(stringResource(R.string.progreso_sin_fotos), Modifier.padding(top = 8.dp))
-            else -> {
-                Row(Modifier.padding(vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    listOf(estado.fotos.first(), estado.fotos.last()).distinct().forEach {
-                        FotoConFecha(it, Modifier.weight(1f))
-                    }
-                }
-                BotonSecundario(stringResource(R.string.progreso_ver_fotos), alVerFotos, Modifier.fillMaxWidth())
-            }
-        }
-    }
-}
 
 @Composable
 private fun SeccionFuerza(avances: List<AvanceEjercicio>) {
@@ -180,66 +160,6 @@ private fun textoAvance(avance: AvanceEjercicio): String {
 @Composable
 private fun textoPunto(punto: Punto, ejercicio: Ejercicio): String = punto.peso?.let { textoPeso(it) }
     ?: stringResource(if (ejercicio.esTiempo) R.string.serie_segundos else R.string.serie_repeticiones, punto.valor)
-
-@Composable
-private fun SeccionPeso(pesos: List<MedicionCorporal>, alBorrar: (LocalDate) -> Unit) {
-    var lista by rememberSaveable { mutableStateOf(false) }
-    var porBorrar by rememberSaveable { mutableStateOf<String?>(null) }
-    val unidad = LocalUnidad.current
-    val valores = pesos.mapNotNull { m -> m.peso?.let { m.fecha to it.en(unidad) } }
-    Tarjeta {
-        Titulo(stringResource(R.string.progreso_peso))
-        if (valores.isEmpty()) {
-            Parrafo(stringResource(R.string.progreso_sin_peso), Modifier.padding(top = 8.dp))
-            return@Tarjeta
-        }
-        val (inicio, primero) = valores.first()
-        val (dia, ultimo) = valores.last()
-        Text(textoPeso(ultimo), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
-        if (valores.size == 1) {
-            Suave(textoFecha(dia))
-        } else {
-            // Se dice cuánto cambió, sin decir si es bueno o malo: eso depende de cada persona.
-            val cambio = ultimo.centesimas - primero.centesimas
-            val resumen = if (cambio == 0) {
-                stringResource(R.string.progreso_peso_igual, textoFecha(inicio))
-            } else {
-                val signo = if (cambio > 0) "+" else "−"
-                stringResource(R.string.progreso_peso_cambio, signo + textoPeso(Peso(abs(cambio), unidad)), textoFecha(inicio))
-            }
-            Suave(resumen)
-            GraficoLinea(
-                valores.map { (fecha, peso) -> fecha.toEpochDay() to peso.centesimas },
-                resumen,
-                Modifier.fillMaxWidth().padding(top = 10.dp).height(90.dp),
-            )
-        }
-        TextButton({ lista = !lista }) {
-            Text(stringResource(if (lista) R.string.progreso_ocultar else R.string.progreso_ver_registros))
-        }
-        if (lista) {
-            valores.reversed().forEach { (fecha, peso) ->
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(textoFecha(fecha), Modifier.weight(1f))
-                    Text(textoPeso(peso), fontWeight = FontWeight.Bold)
-                    val leido = stringResource(R.string.progreso_borrar_peso, textoFecha(fecha))
-                    IconButton({ porBorrar = fecha.toString() }) { Icon(Iconos.Cerrar, contentDescription = leido) }
-                }
-            }
-        }
-    }
-    porBorrar?.let { fecha ->
-        ConfirmarBorrado(
-            titulo = stringResource(R.string.progreso_borrar_peso_titulo),
-            texto = textoFecha(LocalDate.parse(fecha)),
-            alCancelar = { porBorrar = null },
-            alBorrar = {
-                alBorrar(LocalDate.parse(fecha))
-                porBorrar = null
-            },
-        )
-    }
-}
 
 @Composable
 private fun SeccionConstancia(estado: ProgresoEstado) {

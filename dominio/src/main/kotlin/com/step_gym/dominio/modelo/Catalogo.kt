@@ -15,6 +15,19 @@ val Musculo.zona: Zona
         Musculo.BICEPS, Musculo.TRICEPS -> Zona.BRAZOS
     }
 
+/** Como se muestran los ejercicios de una rutina. Los brazos van separados. */
+enum class Grupo { PECHO, ESPALDA, HOMBROS, BICEPS, TRICEPS, PIERNAS, ABDOMEN }
+
+val Musculo.grupo: Grupo
+    get() = when (zona) {
+        Zona.PECHO -> Grupo.PECHO
+        Zona.ESPALDA -> Grupo.ESPALDA
+        Zona.HOMBROS -> Grupo.HOMBROS
+        Zona.BRAZOS -> if (this == Musculo.BICEPS) Grupo.BICEPS else Grupo.TRICEPS
+        Zona.PIERNAS -> Grupo.PIERNAS
+        Zona.ABDOMEN -> Grupo.ABDOMEN
+    }
+
 enum class Equipo { MAQUINA, MANCUERNAS, NINGUNO }
 
 enum class Medicion { PESO_REPETICIONES, REPETICIONES, SEGUNDOS }
@@ -45,6 +58,7 @@ data class Ejercicio(
 ) {
     /** La del músculo principal, que va primero. */
     val zona get() = musculos.first().zona
+    val grupo get() = musculos.first().grupo
     val usaPeso get() = medicion == Medicion.PESO_REPETICIONES
     val esTiempo get() = medicion == Medicion.SEGUNDOS
 
@@ -61,6 +75,11 @@ data class Rutina(
     val ejercicios: List<EjercicioRutina>,
     val zona: Zona? = null,
 )
+
+val Rutina.ids get() = ejercicios.map { it.ejercicioId }
+
+/** Cambios a la rutina [rutinaId] del plan. Valen mientras haya [hechas] entrenamientos terminados. */
+data class EdicionRutina(val rutinaId: String, val hechas: Int, val ejercicios: List<String>)
 
 class Catalogo(val ejercicios: List<Ejercicio>, val rutinas: List<Rutina>, val planes: List<Plan>) {
     private val porId = ejercicios.associateBy { it.id }

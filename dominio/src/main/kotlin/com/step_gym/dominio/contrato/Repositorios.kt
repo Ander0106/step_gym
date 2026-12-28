@@ -46,6 +46,9 @@ interface SesionRepository {
     /** Cambia el ejercicio por otra opción. Solo si todavía no tiene series. */
     suspend fun reemplazar(ejercicioSesionId: String, nuevoId: String)
 
+    /** Deja el entrenamiento en curso con los ejercicios de [rutina]. Los que tienen series siempre quedan. */
+    suspend fun ajustar(rutina: Rutina)
+
     suspend fun irA(orden: Int)
 
     suspend fun cambiarDescanso(hasta: Long?)
@@ -76,12 +79,12 @@ interface MedicionRepository {
     /** De la más reciente a la más antigua. */
     val mediciones: Flow<List<MedicionCorporal>>
 
-    /** Guarda en la medición de hoy. Lo que llega nulo no se toca. [foto] es un JPEG. */
+    /** Agrega un registro nuevo: nunca cambia los anteriores. [foto] es un JPEG. */
     suspend fun guardar(peso: Peso?, foto: ByteArray?)
 
-    suspend fun borrarPeso(fecha: LocalDate)
+    suspend fun borrarPeso(id: String)
 
-    suspend fun borrarFoto(fecha: LocalDate)
+    suspend fun borrarFoto(id: String)
 }
 
 /** Todo lo que la persona guardó en la app. */

@@ -5,6 +5,7 @@ import com.step_gym.dominio.contrato.AvisoRecordatorio
 import com.step_gym.dominio.contrato.PreferenciasRepository
 import com.step_gym.dominio.contrato.Reloj
 import com.step_gym.dominio.modelo.ColorApp
+import com.step_gym.dominio.modelo.EdicionRutina
 import com.step_gym.dominio.modelo.ModoApp
 import com.step_gym.dominio.modelo.PlanElegido
 import com.step_gym.dominio.modelo.Recordatorio
@@ -52,6 +53,16 @@ class PreferenciasFalsas : PreferenciasRepository {
     override val bloquearFotos = MutableStateFlow(false)
     override val descanso = MutableStateFlow(Descanso.INICIAL)
     override val recordatorio = MutableStateFlow<Recordatorio?>(null)
+    override val edicion = MutableStateFlow<EdicionRutina?>(null)
+    override val propias = MutableStateFlow(emptyMap<String, List<String>>())
+    override suspend fun editarRutina(edicion: EdicionRutina?) {
+        this.edicion.value = edicion
+    }
+
+    override suspend fun guardarRutina(rutinaId: String, ejercicios: List<String>?) {
+        propias.value = if (ejercicios == null) propias.value - rutinaId else propias.value + (rutinaId to ejercicios)
+    }
+
     override suspend fun cambiarColor(color: ColorApp) {
         this.color.value = color
     }

@@ -29,7 +29,7 @@ fun proximasRutinas(catalogo: Catalogo, elegido: PlanElegido, hechas: List<Strin
         }
     }
     return List(elegido.dias) { i ->
-        checkNotNull(catalogo.rutina(ids[(inicio + i) % ids.size])).ajustada(elegido)
+        checkNotNull(catalogo.rutina(ids[(inicio + i) % ids.size])).ajustada(elegido).agrupada(catalogo)
     }
 }
 

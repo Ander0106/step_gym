@@ -11,6 +11,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.step_gym.dominio.contrato.PreferenciasRepository
 import com.step_gym.dominio.modelo.ColorApp
+import com.step_gym.dominio.modelo.EdicionRutina
 import com.step_gym.dominio.modelo.ModoApp
 import com.step_gym.dominio.modelo.ModoPlan
 import com.step_gym.dominio.modelo.Objetivo
@@ -49,7 +50,7 @@ class PreferenciasDataStoreRepository @Inject constructor(
 
     override val proponerNivelDesde: Flow<Int> = datos.map { it[PROPONER_DESDE] ?: 0 }.distinctUntilChanged()
 
-    override val bloquearFotos: Flow<Boolean> = datos.map { it[BLOQUEAR_FOTOS] ?: false }.distinctUntilChanged()
+    override val bloquearFotos: Flow<Boolean> = datos.map { it[BLOQUEAR_FOTOS] ?: true }.distinctUntilChanged()
 
     override val descanso: Flow<Int> =
         datos.map { p -> p[DESCANSO]?.takeIf { it in Descanso.OPCIONES } ?: Descanso.INICIAL }.distinctUntilChanged()
@@ -62,6 +63,36 @@ class PreferenciasDataStoreRepository @Inject constructor(
             hora = LocalTime.of(minutos / 60, minutos % 60),
         )
     }.distinctUntilChanged()
+
+    override val edicion: Flow<EdicionRutina?> = datos.map { p ->
+        val rutina = p[EDICION_RUTINA] ?: return@map null
+        EdicionRutina(rutina, p[EDICION_HECHAS] ?: 0, p[EDICION_EJERCICIOS].orEmpty().split(','))
+    }.distinctUntilChanged()
+
+    override val propias: Flow<Map<String, List<String>>> = datos.map { p ->
+        p[PROPIAS].orEmpty().associate { it.substringBefore(':') to it.substringAfter(':').split(',') }
+    }.distinctUntilChanged()
+
+    override suspend fun editarRutina(edicion: EdicionRutina?) {
+        almacen.edit {
+            if (edicion == null) {
+                it.remove(EDICION_RUTINA)
+                it.remove(EDICION_HECHAS)
+                it.remove(EDICION_EJERCICIOS)
+            } else {
+                it[EDICION_RUTINA] = edicion.rutinaId
+                it[EDICION_HECHAS] = edicion.hechas
+                it[EDICION_EJERCICIOS] = edicion.ejercicios.joinToString(",")
+            }
+        }
+    }
+
+    override suspend fun guardarRutina(rutinaId: String, ejercicios: List<String>?) {
+        almacen.edit { p ->
+            val otras = p[PROPIAS].orEmpty().filterNot { it.startsWith("$rutinaId:") }.toSet()
+            p[PROPIAS] = otras + listOfNotNull(ejercicios?.joinToString(",", prefix = "$rutinaId:"))
+        }
+    }
 
     override suspend fun cambiarColor(color: ColorApp) {
         almacen.edit { it[COLOR] = color.name }
@@ -116,6 +147,12 @@ class PreferenciasDataStoreRepository @Inject constructor(
         val NIVEL = intPreferencesKey("plan_nivel")
         val PROPONER_DESDE = intPreferencesKey("proponer_nivel_desde")
         val MODO_APP = stringPreferencesKey("modo_claro_oscuro")
+        val EDICION_RUTINA = stringPreferencesKey("edicion_rutina")
+        val EDICION_HECHAS = intPreferencesKey("edicion_hechas")
+        val EDICION_EJERCICIOS = stringPreferencesKey("edicion_ejercicios")
+
+        /** Cada una es "rutina:ejercicio,ejercicio". */
+        val PROPIAS = stringSetPreferencesKey("rutinas_propias")
         val COLOR = stringPreferencesKey("color")
         val UNIDAD = stringPreferencesKey("unidad")
     }

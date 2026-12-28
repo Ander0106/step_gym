@@ -89,21 +89,21 @@ Vuelta tras una pausa, niveles, planes, peso corporal y fotos. Tampoco se puede 
 
 | Id | Requisito | Se cumple cuando |
 |---|---|---|
-| R30 | Ver el avance | Progreso muestra fuerza por ejercicio, peso corporal, fotos y constancia de 4 semanas |
-| R31 | Registrar el peso | Se escribe o se mueve de a 0,1 kg; uno por día; es opcional y no se juzga el cambio |
+| R30 | Ver el avance | Progreso muestra foto, peso, fecha, comparación e historial en una sola tarjeta, fuerza por ejercicio y constancia de 4 semanas |
+| R31 | Registrar el peso | Se escribe o se mueve de a 0,1 kg; puede haber varios por día; es opcional y no se juzga el cambio |
 | R32 | Tomar una foto privada | Cámara propia con silueta y temporizador; no aparece en la galería |
-| R33 | Comparar fotos | Dos fotos lado a lado, a elección |
-| R34 | Bloquear las fotos | Pide el bloqueo del teléfono; activarlo y quitarlo también lo pide |
+| R33 | Comparar fotos | Dos fotos lado a lado, a elección, cada una con su fecha y peso, y la diferencia entre las dos |
+| R34 | Bloquear las fotos | Vienen protegidas: piden huella o rostro, con el PIN del teléfono como respaldo. Pesos, avance e historial quedan a la vista. Se pueden volver a ocultar, y se ocultan solas al salir de la app. Activarlo y quitarlo también lo pide |
 | R35 | Exportar | ZIP con todos los registros y, si se elige, las fotos |
 | R36 | Borrar todo | Con confirmación; no deja registros, fotos ni preferencias |
 
 ## Casos límite
 
-- Peso y foto del mismo día se guardan juntos. Otra foto ese día reemplaza la anterior.
+- Cada vez que se guarda se crea un registro nuevo, aunque sea el mismo día. Nunca reemplaza uno anterior.
 - Sin permiso de cámara se puede guardar el peso igual.
 - Si falta el archivo de una foto, el peso de ese día se sigue viendo.
 - Si la exportación falla, se borra el archivo a medias.
-- Si el teléfono ya no tiene bloqueo de pantalla, las fotos se abren sin pedirlo.
+- Si el teléfono ya no tiene bloqueo de pantalla, las fotos se abren sin pedirlo y la tarjeta lo avisa.
 
 ## Fuera de esta etapa
 
@@ -135,6 +135,10 @@ Recorrido con TalkBack, cámara con letra grande y llegada real del recordatorio
 | Id | Requisito | Se cumple cuando |
 |---|---|---|
 | R45 | Elegir el modo | En Ajustes: claro, oscuro o automático; cambia al instante y se conserva |
+| R47 | Editar la rutina de hoy | "Agregar" y "Editar rutina" siempre se ven arriba en Hoy, uno al lado del otro, antes de empezar o con el entrenamiento abierto. No se quita uno con series ni el último |
+| R48 | Sumar ejercicios de cualquier músculo | Se eligen con + y se juntan abajo por músculo; "Agregar a la rutina de hoy" vuelve a Hoy sin empezar. En verde, los músculos de hoy. Brazos y piernas se dividen por músculo. Avisa lo hecho hoy o ayer. Los de un nivel más alto solo se consultan |
+| R49 | Guardar la rutina editada | Los cambios valen hasta terminar ese entrenamiento, o para siempre si se guardan. Se puede volver a la original. Si queda menos de la mitad del músculo del día, no se guarda ni avanza el plan |
+| R50 | Ver la rutina agrupada | En Hoy cada músculo es un bloque con su nombre, una figura que marca la zona y sus ejercicios adentro |
 | R46 | Diseño de cristal líquido | Todas las pantallas lo usan, y los textos contrastan en los dos modos y los tres colores |
 
 ## Cambios pedidos por el instructor

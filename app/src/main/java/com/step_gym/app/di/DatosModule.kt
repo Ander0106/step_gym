@@ -8,6 +8,7 @@ import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.room.Room
 import com.step_gym.app.datos.RelojAndroid
 import com.step_gym.app.datos.catalogo.CatalogoAssetsRepository
+import com.step_gym.app.datos.db.MIGRACION_3_4
 import com.step_gym.app.datos.db.MedicionDao
 import com.step_gym.app.datos.db.NotaDao
 import com.step_gym.app.datos.db.SesionDao
@@ -71,7 +72,9 @@ abstract class DatosModule {
         @Provides
         @Singleton
         fun baseDeDatos(@ApplicationContext context: Context): StepGymDatabase =
-            Room.databaseBuilder(context, StepGymDatabase::class.java, "step_gym.db").build()
+            Room.databaseBuilder(context, StepGymDatabase::class.java, "step_gym.db")
+                .addMigrations(MIGRACION_3_4)
+                .build()
 
         @Provides
         fun sesionDao(base: StepGymDatabase): SesionDao = base.sesionDao()

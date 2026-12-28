@@ -62,25 +62,26 @@ class SesionRoomRepository @Inject constructor(
         }
 
     override suspend fun empezar(rutina: Rutina) {
-        val sesionId = nuevoId()
-        dao.empezar(
-            SesionEntity(
-                id = sesionId,
-                rutinaId = rutina.id,
-                estado = EstadoSesion.EN_CURSO,
-                fechaLocal = reloj.hoy().toString(),
-                iniciadaEn = reloj.ahora(),
-            ),
-            rutina.ejercicios.mapIndexed { orden, e ->
-                SesionEjercicioEntity(
-                    id = nuevoId(),
-                    sesionId = sesionId,
-                    ejercicioId = e.ejercicioId,
-                    orden = orden,
-                    seriesObjetivo = e.series,
-                    valorObjetivo = e.valorObjetivo,
-                )
-            },
+        val sesion = nueva(rutina)
+        dao.empezar(sesion, ejerciciosDe(rutina, sesion.id))
+    }
+
+    private fun nueva(rutina: Rutina) = SesionEntity(
+        id = nuevoId(),
+        rutinaId = rutina.id,
+        estado = EstadoSesion.EN_CURSO,
+        fechaLocal = reloj.hoy().toString(),
+        iniciadaEn = reloj.ahora(),
+    )
+
+    private fun ejerciciosDe(rutina: Rutina, sesionId: String) = rutina.ejercicios.mapIndexed { orden, e ->
+        SesionEjercicioEntity(
+            id = nuevoId(),
+            sesionId = sesionId,
+            ejercicioId = e.ejercicioId,
+            orden = orden,
+            seriesObjetivo = e.series,
+            valorObjetivo = e.valorObjetivo,
         )
     }
 
@@ -133,6 +134,8 @@ class SesionRoomRepository @Inject constructor(
         val objetivo = objetivoAlReemplazar(actual, nuevo, enSesion.valorObjetivo)
         check(dao.reemplazar(ejercicioSesionId, nuevoId, objetivo) == 1) { "El ejercicio ya tiene series" }
     }
+
+    override suspend fun ajustar(rutina: Rutina) = dao.ajustar(rutina.id, ejerciciosDe(rutina, sesionId = ""))
 
     override suspend fun reabrir(sesionId: String): Boolean = dao.reabrir(sesionId)
 

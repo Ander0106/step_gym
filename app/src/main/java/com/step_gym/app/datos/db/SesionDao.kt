@@ -146,6 +146,53 @@ interface SesionDao {
         cambiarDescanso(descansoHasta)
     }
 
+    @Query("SELECT * FROM sesion_ejercicio WHERE sesion_id = :sesionId ORDER BY orden")
+    suspend fun ejercicios(sesionId: String): List<SesionEjercicioEntity>
+
+    @Query("SELECT orden_actual FROM sesion WHERE id = :id")
+    suspend fun ordenActual(id: String): Int
+
+    @Query("DELETE FROM sesion_ejercicio WHERE id = :id")
+    suspend fun borrarEjercicio(id: String)
+
+    /** El orden no se puede repetir ni un momento: primero todos pasan a negativo. */
+    @Query("UPDATE sesion_ejercicio SET orden = -orden - 1 WHERE sesion_id = :sesionId")
+    suspend fun apartar(sesionId: String)
+
+    @Query("UPDATE sesion_ejercicio SET orden = :orden WHERE id = :id")
+    suspend fun ordenar(id: String, orden: Int)
+
+    @Query("UPDATE sesion SET rutina_id = :rutinaId WHERE id = :id")
+    suspend fun cambiarRutina(id: String, rutinaId: String)
+
+    /** Deja la sesión en curso con [nuevos]. Los que ya estaban conservan sus datos y los que tienen series no se quitan. */
+    @Transaction
+    suspend fun ajustar(rutinaId: String, nuevos: List<SesionEjercicioEntity>) {
+        val sesionId = idEnCurso() ?: return
+        val antes = ejercicios(sesionId)
+        val hechas = antes.associate { it.id to series(it.id).size }
+        val pedidos = nuevos.map { it.ejercicioId }
+        val (quedan, sobran) = antes.partition { hechas[it.id] != 0 || it.ejercicioId in pedidos }
+        val porEjercicio = quedan.associateBy { it.ejercicioId }
+        val lista = quedan.filter { it.ejercicioId !in pedidos } + nuevos.map { porEjercicio[it.ejercicioId] ?: it }
+        if (lista.isEmpty()) return
+        sobran.forEach { borrarEjercicio(it.id) }
+        apartar(sesionId)
+        lista.forEachIndexed { orden, ejercicio ->
+            if (ejercicio.id in hechas) {
+                ordenar(ejercicio.id, orden)
+            } else {
+                insertarEjercicios(listOf(ejercicio.copy(sesionId = sesionId, orden = orden)))
+            }
+        }
+        // Sigue en el mismo ejercicio; si se quitó o ya estaba completo, pasa al primero que falte.
+        val actualId = antes.find { it.orden == ordenActual(sesionId) }?.id
+        val falta = lista.map { (hechas[it.id] ?: 0) < it.seriesObjetivo }
+        val mismo = lista.indexOfFirst { it.id == actualId }.takeIf { it >= 0 && falta[it] }
+        cambiarOrden(mismo ?: falta.indexOf(true).takeIf { it >= 0 } ?: lista.lastIndex)
+        cambiarRutina(sesionId, rutinaId)
+    }
+
     @Transaction
     suspend fun terminar(hora: Long): String? {
         val id = idEnCurso() ?: return null

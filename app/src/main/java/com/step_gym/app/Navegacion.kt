@@ -25,6 +25,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
+import androidx.navigation.compose.DefaultNavTransitions
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -47,7 +48,6 @@ import com.step_gym.app.pantallas.medir.MedirPantalla
 import com.step_gym.app.pantallas.plan.InicioPantalla
 import com.step_gym.app.pantallas.plan.PlanPantalla
 import com.step_gym.app.pantallas.plan.PlanViewModel
-import com.step_gym.app.pantallas.progreso.FotosPantalla
 import com.step_gym.app.pantallas.progreso.ProgresoPantalla
 import com.step_gym.app.pantallas.resumen.ResumenPantalla
 import com.step_gym.app.pantallas.resumen.ResumenViewModel
@@ -64,13 +64,12 @@ private object Rutas {
     const val ELEGIR = "elegir"
     const val PROGRESO = "progreso"
     const val MEDIR = "medir"
-    const val FOTOS = "fotos"
     const val AJUSTES = "ajustes"
     const val DATOS = "datos"
     const val RECORDATORIO = "recordatorio"
 
     /** Muestran fotos: no se ven en la lista de apps recientes. */
-    val PRIVADAS = setOf(PROGRESO, MEDIR, FOTOS)
+    val PRIVADAS = setOf(PROGRESO, MEDIR)
 
     fun plan(nivel: Int) = "plan?${PlanViewModel.NIVEL}=$nivel"
     fun resumen(sesionId: String) = "resumen/$sesionId"
@@ -82,7 +81,13 @@ fun Navegacion() {
     val control = rememberNavController()
     val actual by control.currentBackStackEntryAsState()
     OcultarEnRecientes(actual?.destination?.route in Rutas.PRIVADAS)
-    NavHost(control, startDestination = Rutas.HOY) {
+    NavHost(
+        control,
+        startDestination = Rutas.HOY,
+        // Deslizar para volver se ve igual que tocar la flecha. Por defecto la pantalla se encogería.
+        predictivePopEnterTransition = { DefaultNavTransitions.enterTransition(this) },
+        predictivePopExitTransition = { DefaultNavTransitions.exitTransition(this) },
+    ) {
         composable(Rutas.HOY) {
             HoyPantalla(
                 barra = { Barra(Rutas.HOY, control) },
@@ -123,11 +128,9 @@ fun Navegacion() {
             ProgresoPantalla(
                 barra = { Barra(Rutas.PROGRESO, control) },
                 alMedir = { control.abrir(Rutas.MEDIR) },
-                alVerFotos = { control.abrir(Rutas.FOTOS) },
             )
         }
         composable(Rutas.MEDIR) { entrada -> MedirPantalla(alVolver = { control.cerrar(entrada) }) }
-        composable(Rutas.FOTOS) { entrada -> FotosPantalla(alVolver = { control.cerrar(entrada) }) }
         composable(Rutas.AJUSTES) {
             AjustesPantalla(
                 barra = { Barra(Rutas.AJUSTES, control) },
@@ -150,7 +153,8 @@ fun Navegacion() {
         composable(Rutas.ELEGIR) {
             ElegirPantalla(
                 alVolver = control::volverAHoy,
-                alEntrenar = { control.navigate(Rutas.ENTRENAMIENTO) { popUpTo(Rutas.HOY) } },
+                alAgregar = control::volverAHoy,
+                alVerEjercicio = { control.abrir(Rutas.ejercicio(it)) },
             )
         }
         composable(Rutas.COLOR) { entrada -> ColorPantalla(alVolver = { control.cerrar(entrada) }) }

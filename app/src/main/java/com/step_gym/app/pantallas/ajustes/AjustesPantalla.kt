@@ -53,7 +53,9 @@ fun AjustesPantalla(
     val descanso by viewModel.descanso.collectAsStateWithLifecycle()
     val modo by viewModel.modo.collectAsStateWithLifecycle()
     val identidad = rememberIdentidad()
-    var sinBloqueo by rememberSaveable { mutableStateOf(false) }
+    var intento by rememberSaveable { mutableStateOf(false) }
+    // Activado pero sin PIN ni huella en el teléfono no protege nada: se avisa.
+    val sinBloqueo = (bloquear || intento) && !identidad.disponible()
     PantallaConBarra(barra) { margen ->
         Column(
             Modifier
@@ -120,9 +122,9 @@ fun AjustesPantalla(
                     stringResource(R.string.ajustes_bloquear),
                     bloquear,
                     { activar ->
-                        sinBloqueo = activar && !identidad.disponible()
+                        intento = activar
                         // Quitar el bloqueo también pide confirmar: si no, no protegería nada.
-                        if (!sinBloqueo) identidad.confirmar { viewModel.bloquearFotos(activar) }
+                        if (!activar || identidad.disponible()) identidad.confirmar { viewModel.bloquearFotos(activar) }
                     },
                 )
                 Parrafo(

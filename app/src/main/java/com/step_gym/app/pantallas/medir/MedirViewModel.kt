@@ -29,8 +29,6 @@ data class MedirEstado(
     /** Último peso de otro día, como referencia. */
     val anterior: MedicionCorporal?,
     val fotoNueva: ByteArray?,
-    /** Ya hay una foto de hoy: si se toma otra, la reemplaza. */
-    val hayFotoHoy: Boolean,
     val error: ErrorMedir?,
 )
 
@@ -50,12 +48,12 @@ class MedirViewModel @Inject constructor(
     /** Null mientras carga. */
     val estado: StateFlow<MedirEstado?> =
         combine(mediciones.mediciones, preferencias.unidad, escrito, foto, error) { medidas, unidad, escrito, foto, error ->
-            val hoy = medidas.find { it.fecha == reloj.hoy() }
+            // Si ya se pesó hoy, parte de ese peso: así una foto nueva también lo lleva.
+            val hoy = medidas.find { it.fecha == reloj.hoy() && it.peso != null }
             MedirEstado(
                 peso = escrito ?: hoy?.peso?.en(unidad)?.texto().orEmpty(),
                 anterior = medidas.firstOrNull { it.fecha != reloj.hoy() && it.peso != null },
                 fotoNueva = foto,
-                hayFotoHoy = hoy?.foto != null,
                 error = error,
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
@@ -86,11 +84,12 @@ class MedirViewModel @Inject constructor(
         guardando = true
         viewModelScope.launch {
             try {
-                val texto = escrito.value.orEmpty().trim()
+                val texto = estado.value?.peso.orEmpty().trim()
                 val peso = Peso.leer(texto, preferencias.unidad.first())
                 when {
                     texto.isNotEmpty() && (peso == null || !pesoCorporalPosible(peso)) -> error.value = ErrorMedir.PESO
-                    peso == null && foto.value == null && estado.value?.peso.isNullOrEmpty() ->
+                    // El peso que ya estaba, sin nada nuevo, no se guarda otra vez.
+                    foto.value == null && (peso == null || escrito.value == null) ->
                         error.value = ErrorMedir.VACIO
                     else -> {
                         mediciones.guardar(peso, foto.value)

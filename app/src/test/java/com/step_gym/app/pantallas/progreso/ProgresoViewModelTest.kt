@@ -79,10 +79,16 @@ class ProgresoViewModelTest {
         val cerrado = vm.estado.hasta { it.fotosBloqueadas }
         assertTrue(cerrado.fotos.isEmpty())
         assertEquals("El peso no se bloquea", 1, cerrado.pesos.size)
+        assertEquals("El peso no lleva la ruta de la foto", null, cerrado.pesos.single().foto)
         assertEquals(28, cerrado.dias.size)
 
         vm.abrirFotos()
         assertEquals(1, vm.estado.hasta { !it.fotosBloqueadas }.fotos.size)
+        assertTrue(vm.estado.hasta { it.sePuedenOcultar }.fotos.isNotEmpty())
+        vm.ocultarFotos()
+        assertTrue(vm.estado.hasta { it.fotosBloqueadas }.fotos.isEmpty())
+        vm.abrirFotos()
+        vm.estado.hasta { !it.fotosBloqueadas }
         // Es lo que hace MainActivity al salir de la app.
         bloqueo.cerrar()
         assertTrue(vm.estado.hasta { it.fotosBloqueadas }.fotos.isEmpty())

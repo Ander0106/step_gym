@@ -9,6 +9,7 @@ import com.step_gym.app.RelojFalso
 import com.step_gym.app.datos.catalogo.CatalogoAssetsRepository
 import com.step_gym.app.datos.db.StepGymDatabase
 import com.step_gym.dominio.contrato.ultimaVez
+import com.step_gym.dominio.modelo.EjercicioRutina
 import com.step_gym.dominio.modelo.Esfuerzo
 import com.step_gym.dominio.modelo.Peso
 import com.step_gym.dominio.modelo.Rutina
@@ -44,6 +45,32 @@ class SesionRoomRepositoryTest {
 
     @After
     fun cerrar() = base.close()
+
+    @Test
+    fun `ajustar suma, quita y ordena sin perder series ni el lugar`() = runTest {
+        entrenar(4000)
+        val ids = repo.enCurso.first()!!.ejercicios.map { it.ejercicioId }
+        val (n1, n2) = catalogo.catalogo().ejercicios.map { it.id }.filter { it !in ids }
+        repo.irA(2)
+
+        // Suma uno en el medio y quita otro: sigue en el mismo ejercicio.
+        val pedidos = listOf(PRENSA, n1) + ids.drop(2)
+        repo.ajustar(con(pedidos))
+        val sesion = repo.enCurso.first()!!
+        assertEquals(pedidos, sesion.ejercicios.map { it.ejercicioId })
+        assertEquals(pedidos.indices.toList(), sesion.ejercicios.map { it.orden })
+        assertEquals(ids[2], sesion.actual.ejercicioId)
+
+        // El que tiene series queda aunque no se pida, y si se quita el actual pasa al que falta.
+        repo.ajustar(con(listOf(n1, n2)).copy(id = "solo_pecho"))
+        val despues = repo.enCurso.first()!!
+        assertEquals(listOf(PRENSA, n1, n2), despues.ejercicios.map { it.ejercicioId })
+        assertEquals(PRENSA, despues.actual.ejercicioId)
+        assertEquals(1, despues.totalSeries)
+        assertEquals("solo_pecho", despues.rutinaId)
+    }
+
+    private suspend fun con(ids: List<String>) = rutina().copy(ejercicios = ids.map { EjercicioRutina(it, 3, 12) })
 
     @Test
     fun `la ultima vez ignora sesiones canceladas y en curso`() = runTest {

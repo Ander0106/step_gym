@@ -1,502 +1,405 @@
 package com.step_gym.app.core.diseno.figura
 
-/** Dibujo de cada ejercicio del catálogo, por id. Las dos poses son el inicio y el final. */
+private const val SUELO = "M84 178H214"
+private const val ASIENTO = "M92 146H128M110 146V178M86 178H168"
+private const val ASIENTO_RESPALDO = "M92 82V146H128M110 146V178M86 178H168"
+private const val BANCO = "M110 146H214M124 146V178M202 146V178M84 178H228"
+
+private val PARADO = Hasta(146, 166, 1)
+private val SENTADO = Hasta(144, 166, 1)
+private val PIES_CERCA = Hasta(198, 166, 1)
+private val PIERNA_DE_FRENTE = Puntos(168, 136, 168, 166)
+private val RODILLA_EN_BANCO = Angulos(5, -88, pie = 170)
+private val RODILLA_EN_SUELO = Angulos(0, -90, pie = 170)
+private val MANO_EN_BANCO = Hasta(178, 139, -1)
+
+/**
+ * Dibujo de cada ejercicio del catálogo, por id, sobre un lienzo de unos 300 × 190. Las dos poses son el
+ * inicio y el final. El suelo está en y = 174, así que un pie apoyado tiene el tobillo en y = 166.
+ */
 internal val DIBUJOS: Map<String, Dibujo> = mapOf(
     "prensa_piernas" to Dibujo(
-        equipo = "M58 62L94 150H142M118 150V180M150 180H285",
+        equipo = "M62 106L93 151L122 154M104 154V178M76 178H206",
         poses = listOf(
-            Pose(
-                "74 56", "115 135 84 80", "115 135 165 70 208 100", "86 86 104 120 128 143", accesorio = Plataforma(218f),
-            ),
-            Pose(
-                "74 56", "115 135 84 80", "115 135 190 108 252 100", "86 86 104 120 128 143", accesorio = Plataforma(262f),
-            ),
+            Pose(104, 140, -35, Hasta(149, 123, 1, pie = -110), Hasta(106, 138, -1)),
+            Pose(104, 140, -35, Hasta(166, 117, 1, pie = -110), Hasta(106, 138, -1)),
         ),
+        accesorio = Plataforma,
     ),
     "extension_piernas" to Dibujo(
-        equipo = "M88 46V132H162M122 132V180M92 180H158",
+        equipo = ASIENTO_RESPALDO,
         poses = listOf(
-            Pose(
-                "104 40", "104 116 104 66", "104 116 168 116 168 170", "104 72 112 100 130 122", accesorio = Rodillo(182f, 158f),
-            ),
-            Pose(
-                "104 40", "104 116 104 66", "104 116 168 116 222 110", "104 72 112 100 130 122", accesorio = Rodillo(214f, 94f),
-            ),
+            Pose(110, 132, 0, Angulos(90, 5), Hasta(120, 131, -1)),
+            Pose(110, 132, 0, Angulos(90, 84), Hasta(120, 131, -1)),
         ),
+        accesorio = Rodillo(1),
+        principal = 1,
     ),
     "curl_femoral_sentado" to Dibujo(
-        equipo = "M88 46V132H150M118 132V180M88 180H150",
+        equipo = "M92 82V146H128M110 146V178M86 178H168M126 117H140",
         poses = listOf(
-            Pose(
-                "104 40", "104 116 104 66", "104 116 168 116 224 112", "104 72 112 100 130 122", accesorio = Rodillo(218f, 128f),
-            ),
-            Pose(
-                "104 40", "104 116 104 66", "104 116 168 116 164 168", "104 72 112 100 130 122", accesorio = Rodillo(149f, 160f),
-            ),
+            Pose(110, 132, 0, Angulos(90, 80), Hasta(133, 111, -1)),
+            Pose(110, 132, 0, Angulos(90, -5), Hasta(133, 111, -1)),
         ),
+        accesorio = Rodillo(-1),
+        principal = 1,
     ),
     "elevacion_talones" to Dibujo(
-        equipo = "M160 172H214M160 180H214",
+        equipo = "M160 170H204M160 178H204",
         poses = listOf(
-            Pose(
-                "150 34", "150 102 150 58", "150 102 150 162 172 162", "150 62 146 84 148 106", accesorio = Mancuerna(148f, 110f),
-            ),
-            Pose(
-                "150 20", "150 88 150 44", "150 88 150 146 172 162", "150 48 146 70 148 92", accesorio = Mancuerna(148f, 96f),
-            ),
+            Pose(145, 95, 0, Hasta(145, 162, 1, pie = -12), Angulos(0, 6)),
+            Pose(153, 84, 0, Hasta(153, 151, 1, pie = 32), Angulos(0, 6)),
         ),
+        accesorio = Mancuerna,
+        principal = 1,
     ),
     "plancha" to Dibujo(
-        equipo = "M50 180H275",
-        poses = listOf(
-            Pose(
-                "74 108", "160 132 95 118", "160 132 206 148 248 166", "95 120 95 168 126 168",
-            ),
-            Pose(
-                "74 108", "160 132 95 118", "160 132 206 148 248 166", "95 120 95 168 126 168",
-            ),
-        ),
+        equipo = "M70 178H236",
+        poses = listOf(Pose(154, 148, 83, Angulos(-83, -83), Angulos(0, 90), cabeza = 70)),
     ),
     "sentadilla_mancuerna" to Dibujo(
-        equipo = "M95 181H235",
+        equipo = SUELO,
         poses = listOf(
-            Pose(
-                "150 30", "150 98 150 54", "150 98 152 135 150 172", "150 60 160 86 172 70", accesorio = Mancuerna(176f, 64f),
-            ),
-            Pose(
-                "162 66", "128 134 152 90", "128 134 182 138 150 172", "152 94 166 118 178 102", accesorio = Mancuerna(184f, 96f),
-            ),
+            Pose(146, 99, 0, PARADO, Hasta(170, 65, -1), giro = 90),
+            Pose(118, 132, 32, PARADO, Hasta(166, 105, -1), giro = 90),
         ),
+        accesorio = Mancuerna,
         principal = 1,
+        bajaPrimero = true,
     ),
     "subida_cajon" to Dibujo(
-        equipo = "M165 160H235V181M165 160V181M95 181H165",
+        equipo = "M162 162H226V178M162 162V178M90 178H226",
         poses = listOf(
-            Pose(
-                "148 32", "140 100 146 56", "140 100 180 108 184 150", "146 60 142 84 144 104", accesorio = Mancuerna(144f, 108f),
-                otraPierna = "140 100 138 136 134 172",
-            ),
-            Pose(
-                "190 16", "190 82 190 40", "190 82 192 116 190 150", "190 44 186 66 188 88", accesorio = Mancuerna(188f, 92f),
-            ),
+            Pose(140, 100, 8, Hasta(178, 150, 1), Angulos(0, 6), otraPierna = Hasta(134, 166, 1)),
+            Pose(178, 83, 0, Hasta(178, 150, 1), Angulos(0, 6), otraPierna = Hasta(146, 142, 1, pie = 20)),
         ),
+        accesorio = Mancuerna,
     ),
     "peso_muerto_rumano" to Dibujo(
-        equipo = "M95 181H235",
+        equipo = SUELO,
+        poses = listOf(
+            Pose(146, 99, 0, PARADO, Angulos(4, 8)),
+            Pose(124, 104, 68, PARADO, Angulos(-6, -4)),
+        ),
+        accesorio = Mancuerna,
+        principal = 1,
+        bajaPrimero = true,
+    ),
+    "bicho_muerto" to Dibujo(
+        equipo = "M56 178H230",
         poses = listOf(
             Pose(
-                "150 30", "150 98 150 54", "150 98 152 135 150 172", "150 60 154 82 154 100", accesorio = Mancuerna(154f, 104f),
+                150, 160, -90, Angulos(175, 90), Angulos(180, 180),
+                otraPierna = Angulos(175, 90), otroBrazo = Angulos(180, 180),
             ),
             Pose(
-                "202 62", "130 102 178 76", "130 102 154 137 150 172", "176 80 174 104 174 126", accesorio = Mancuerna(174f, 130f),
+                150, 160, -90, Angulos(102, 92), Angulos(180, 180),
+                otraPierna = Angulos(175, 90), otroBrazo = Angulos(255, 255),
             ),
         ),
         principal = 1,
-    ),
-    "bicho_muerto" to Dibujo(
-        equipo = "M50 180H275",
-        poses = listOf(
-            Pose(
-                "78 160", "160 164 102 164", "160 164 166 122 208 122", "102 160 102 136 102 110",
-            ),
-            Pose(
-                "78 160", "160 164 102 164", "160 164 200 150 246 152", "102 160 84 138 62 122",
-                otraPierna = "160 164 166 122 208 122",
-            ),
-        ),
+        bajaPrimero = true,
     ),
     "press_pecho_maquina" to Dibujo(
-        equipo = "M88 46V132H162M122 132V180M92 180H158",
+        equipo = ASIENTO_RESPALDO,
         poses = listOf(
-            Pose(
-                "104 40", "104 116 104 66", "104 116 168 116 168 170", "104 72 106 102 132 86", accesorio = Rodillo(134f, 84f),
-            ),
-            Pose(
-                "104 40", "104 116 104 66", "104 116 168 116 168 170", "104 72 134 78 164 80", accesorio = Rodillo(168f, 80f),
-            ),
+            Pose(110, 132, 0, SENTADO, Hasta(134, 98, -1)),
+            Pose(110, 132, 0, SENTADO, Hasta(158, 92, -1)),
         ),
+        accesorio = Agarre,
         principal = 1,
     ),
     "press_mancuernas_suelo" to Dibujo(
-        equipo = "M50 180H275",
+        equipo = "M56 178H230",
         poses = listOf(
-            Pose(
-                "78 160", "160 164 102 164", "160 164 194 124 210 168", "102 160 122 166 122 134", accesorio = Mancuerna(122f, 130f),
-            ),
-            Pose(
-                "78 160", "160 164 102 164", "160 164 194 124 210 168", "102 160 104 132 104 104", accesorio = Mancuerna(104f, 100f),
-            ),
+            Pose(150, 160, -90, PIES_CERCA, Angulos(80, 180)),
+            Pose(150, 160, -90, PIES_CERCA, Angulos(180, 180)),
         ),
+        accesorio = Mancuerna,
+        principal = 1,
     ),
     "aperturas_maquina" to Dibujo(
-        equipo = "M150 50V134M118 136H182M150 136V180M122 180H178",
+        equipo = "M150 56V136M124 142H176M150 142V178M124 178H176",
         poses = listOf(
-            Pose(
-                "150 40", "150 112 150 66", "150 112 172 124 172 168 184 172", "150 70 182 82 212 68", accesorio = Varios(Rodillo(214f, 62f), Rodillo(86f, 62f)),
-                otraPierna = "150 112 128 124 128 168 116 172",
-                otroBrazo = "150 70 118 82 88 68",
-            ),
-            Pose(
-                "150 40", "150 112 150 66", "150 112 172 124 172 168 184 172", "150 70 184 84 164 66", accesorio = Varios(Rodillo(166f, 60f), Rodillo(134f, 60f)),
-                otraPierna = "150 112 128 124 128 168 116 172",
-                otroBrazo = "150 70 116 84 136 66",
-            ),
+            Pose(150, 126, 0, PIERNA_DE_FRENTE, Puntos(188, 86, 212, 80)),
+            Pose(150, 126, 0, PIERNA_DE_FRENTE, Puntos(176, 94, 157, 86)),
         ),
+        accesorio = Agarre,
+        vista = Vista.FRENTE,
     ),
     "flexiones_inclinadas" to Dibujo(
-        equipo = "M168 134H240M182 134V180M226 134V180M45 181H265",
+        equipo = "M162 138H236M174 138V178M224 138V178M56 178H244",
         poses = listOf(
-            Pose(
-                "198 52", "130 110 184 68", "130 110 96 136 62 160 70 176", "182 72 190 98 196 124",
-            ),
-            Pose(
-                "208 86", "130 126 188 96", "130 126 96 144 62 160 70 176", "186 98 164 112 196 124",
-            ),
+            Pose(125, 113, 50, Angulos(-50, -50), Hasta(176, 128, -1)),
+            Pose(134, 128, 65, Angulos(-65, -65), Hasta(176, 128, -1)),
         ),
+        bajaPrimero = true,
     ),
     "jalon_polea" to Dibujo(
-        equipo = "M84 132H146M115 132V180M85 180H230M222 180V4H132M222 98H156",
+        equipo = "M92 146H128M110 146V178M86 178H214M206 178V6H130M206 117H140",
         poses = listOf(
-            Pose(
-                "104 40", "104 116 104 66", "104 116 168 116 168 170", "104 72 122 46 130 20", accesorio = Cable(130f, 20f, 132f, 4f),
-            ),
-            Pose(
-                "104 40", "104 116 104 66", "104 116 168 116 168 170", "104 72 118 98 132 72", accesorio = Cable(132f, 72f, 132f, 4f),
-            ),
+            Pose(110, 132, 0, SENTADO, Hasta(130, 42, -1)),
+            Pose(110, 132, -8, SENTADO, Hasta(128, 88, -1)),
         ),
+        accesorio = Cable(130, 6),
+        principal = 1,
     ),
     "remo_sentado_polea" to Dibujo(
-        equipo = "M80 146H146M96 146V180M130 146V180M80 180H265M214 104V150M252 180V96",
+        equipo = "M80 160H122M90 160V178M114 160V178M72 178H240M170 118V160M230 178V104",
         poses = listOf(
-            Pose(
-                "104 54", "104 130 104 80", "104 130 152 116 196 130", "104 86 130 96 158 100", accesorio = Cable(158f, 100f, 252f, 100f),
-            ),
-            Pose(
-                "104 54", "104 130 104 80", "104 130 152 116 196 130", "104 86 92 112 122 104", accesorio = Cable(122f, 104f, 252f, 100f),
-            ),
+            Pose(100, 146, 0, Hasta(158, 140, 1, pie = -90), Hasta(148, 106, -1)),
+            Pose(100, 146, 0, Hasta(158, 140, 1, pie = -90), Hasta(118, 116, -1)),
         ),
+        accesorio = Cable(230, 106),
         principal = 1,
     ),
     "remo_mancuerna" to Dibujo(
-        equipo = "M112 146H232M136 146V181M216 146V181M80 181H245",
+        equipo = BANCO,
         poses = listOf(
             Pose(
-                "208 64", "126 92 184 76", "126 92 116 132 106 172", "180 80 176 106 174 130", accesorio = Mancuerna(174f, 134f),
-                otraPierna = "126 92 148 134 108 138",
-                otroBrazo = "184 80 194 108 198 138",
+                128, 102, 78, Hasta(118, 166, 1), Angulos(0, 0),
+                otraPierna = RODILLA_EN_BANCO, otroBrazo = MANO_EN_BANCO,
             ),
             Pose(
-                "208 64", "126 92 184 76", "126 92 116 132 106 172", "180 80 152 74 162 100", accesorio = Mancuerna(162f, 104f),
-                otraPierna = "126 92 148 134 108 138",
-                otroBrazo = "184 80 194 108 198 138",
+                128, 102, 78, Hasta(118, 166, 1), Angulos(-85, 0),
+                otraPierna = RODILLA_EN_BANCO, otroBrazo = MANO_EN_BANCO,
             ),
         ),
+        accesorio = Mancuerna,
         principal = 1,
     ),
     "press_hombros_maquina" to Dibujo(
-        equipo = "M88 46V132H162M122 132V180M92 180H158",
+        equipo = ASIENTO_RESPALDO,
         poses = listOf(
-            Pose(
-                "104 40", "104 116 104 66", "104 116 168 116 168 170", "104 72 122 94 130 64", accesorio = Rodillo(130f, 60f),
-            ),
-            Pose(
-                "104 40", "104 116 104 66", "104 116 168 116 168 170", "104 72 122 46 128 16", accesorio = Rodillo(128f, 12f),
-            ),
+            Pose(110, 132, 0, SENTADO, Hasta(134, 78, -1)),
+            Pose(110, 132, 0, SENTADO, Hasta(122, 38, -1)),
         ),
+        accesorio = Agarre,
         principal = 1,
     ),
     "press_hombros_mancuernas" to Dibujo(
-        equipo = "M88 46V132H162M122 132V180M92 180H158",
+        equipo = ASIENTO_RESPALDO,
         poses = listOf(
-            Pose(
-                "104 40", "104 116 104 66", "104 116 168 116 168 170", "104 72 122 94 130 64", accesorio = Mancuerna(130f, 60f),
-            ),
-            Pose(
-                "104 40", "104 116 104 66", "104 116 168 116 168 170", "104 72 122 46 128 16", accesorio = Mancuerna(128f, 12f),
-            ),
+            Pose(110, 132, 0, SENTADO, Hasta(134, 78, -1)),
+            Pose(110, 132, 0, SENTADO, Hasta(122, 38, -1)),
         ),
+        accesorio = Mancuerna,
         principal = 1,
     ),
     "elevaciones_laterales" to Dibujo(
-        equipo = "M95 183H205",
+        equipo = "M95 178H205",
         poses = listOf(
-            Pose(
-                "150 30", "150 98 150 54", "150 98 161 135 164 172 176 176", "150 60 170 82 174 108", accesorio = Varios(Mancuerna(174f, 112f), Mancuerna(126f, 112f)),
-                otraPierna = "150 98 139 135 136 172 124 176",
-                otroBrazo = "150 60 130 82 126 108",
-            ),
-            Pose(
-                "150 30", "150 98 150 54", "150 98 161 135 164 172 176 176", "150 60 184 66 216 60", accesorio = Varios(Mancuerna(218f, 60f), Mancuerna(82f, 60f)),
-                otraPierna = "150 98 139 135 136 172 124 176",
-                otroBrazo = "150 60 116 66 84 60",
-            ),
+            Pose(150, 98, 0, Angulos(6, 3, pie = 0), Angulos(10, 6)),
+            Pose(150, 98, 0, Angulos(6, 3, pie = 0), Angulos(88, 82)),
         ),
+        accesorio = Mancuerna,
         principal = 1,
+        vista = Vista.FRENTE,
     ),
     "remo_cara" to Dibujo(
-        equipo = "M95 181H265M250 181V30",
+        equipo = "M95 178H250M240 178V28",
         poses = listOf(
-            Pose(
-                "150 30", "150 98 150 54", "150 98 152 135 150 172", "150 62 178 58 206 52", accesorio = Cable(206f, 52f, 250f, 40f),
-            ),
-            Pose(
-                "150 30", "150 98 150 54", "150 98 152 135 150 172", "150 62 134 48 170 42", accesorio = Cable(170f, 42f, 250f, 40f),
-            ),
+            Pose(146, 99, 0, PARADO, Puntos(171, 51, 194, 46)),
+            Pose(146, 99, 0, PARADO, Puntos(134, 50, 157, 43)),
         ),
+        accesorio = Cable(240, 38),
+        principal = 1,
     ),
     "curl_biceps_mancuerna" to Dibujo(
-        equipo = "M95 181H205",
+        equipo = SUELO,
         poses = listOf(
-            Pose(
-                "150 30", "150 98 150 54", "150 98 152 135 150 172", "150 60 148 86 158 108", accesorio = Mancuerna(159f, 112f),
-            ),
-            Pose(
-                "150 30", "150 98 150 54", "150 98 152 135 150 172", "150 60 148 86 172 68", accesorio = Mancuerna(175f, 64f),
-            ),
+            Pose(146, 99, 0, PARADO, Angulos(0, 12)),
+            Pose(146, 99, 0, PARADO, Angulos(0, 140)),
         ),
+        accesorio = Mancuerna,
         principal = 1,
     ),
     "curl_martillo" to Dibujo(
-        equipo = "M95 181H205",
+        equipo = SUELO,
         poses = listOf(
-            Pose(
-                "150 30", "150 98 150 54", "150 98 152 135 150 172", "150 60 148 86 158 108", accesorio = Mancuerna(159f, 112f),
-            ),
-            Pose(
-                "150 30", "150 98 150 54", "150 98 152 135 150 172", "150 60 148 86 172 68", accesorio = Mancuerna(175f, 64f, vertical = true),
-            ),
+            Pose(146, 99, 0, PARADO, Angulos(0, 12), giro = -12),
+            Pose(146, 99, 0, PARADO, Angulos(0, 135), giro = -100),
         ),
+        accesorio = Mancuerna,
         principal = 1,
     ),
     "extension_triceps_polea" to Dibujo(
-        equipo = "M95 181H240M226 181V4H178",
+        equipo = "M95 178H224M214 178V6H178",
         poses = listOf(
-            Pose(
-                "150 30", "150 98 150 54", "150 98 152 135 150 172", "150 60 148 86 174 74", accesorio = Cable(174f, 74f, 178f, 4f),
-            ),
-            Pose(
-                "150 30", "150 98 150 54", "150 98 152 135 150 172", "150 60 148 86 164 112", accesorio = Cable(164f, 112f, 178f, 4f),
-            ),
+            Pose(146, 99, 6, PARADO, Angulos(0, 115)),
+            Pose(146, 99, 6, PARADO, Angulos(0, 14)),
         ),
+        accesorio = Cable(178, 6),
+        principal = 1,
     ),
     "extension_triceps_mancuerna" to Dibujo(
-        equipo = "M80 132H162M122 132V180M92 180H158",
+        equipo = ASIENTO,
         poses = listOf(
-            Pose(
-                "104 40", "104 116 104 66", "104 116 168 116 168 170", "104 72 118 46 92 50", accesorio = Mancuerna(88f, 54f),
-            ),
-            Pose(
-                "104 40", "104 116 104 66", "104 116 168 116 168 170", "104 72 118 46 116 18", accesorio = Mancuerna(116f, 14f),
-            ),
+            Pose(110, 132, 0, SENTADO, Angulos(187, 290)),
+            Pose(110, 132, 0, SENTADO, Angulos(187, 180)),
         ),
+        accesorio = Mancuerna,
         principal = 1,
     ),
     "puente_gluteos" to Dibujo(
-        equipo = "M50 180H275",
+        equipo = "M56 178H230",
         poses = listOf(
-            Pose(
-                "78 160", "160 164 102 164", "160 164 194 124 210 168", "102 160 126 168 152 170",
-            ),
-            Pose(
-                "78 160", "164 134 102 160", "164 134 210 122 210 168", "102 160 126 168 152 170",
-            ),
+            Pose(150, 160, -90, Hasta(192, 166, 1), Angulos(82, 90), cabeza = -90),
+            Pose(147, 143, -112, Hasta(192, 166, 1), Angulos(82, 90), cabeza = -90),
         ),
         principal = 1,
     ),
     "elevacion_cadera_banco" to Dibujo(
-        equipo = "M70 130H118M80 130V180M108 130V180M50 181H260",
+        equipo = "M70 138H104M78 138V178M98 138V178M62 178H214",
         poses = listOf(
-            Pose(
-                "80 88", "146 158 100 108", "146 158 184 124 200 172", "100 108 124 122 144 136", accesorio = Mancuerna(152f, 140f),
-            ),
-            Pose(
-                "74 106", "164 118 100 114", "164 118 206 122 206 172", "100 112 126 100 156 100", accesorio = Mancuerna(164f, 100f),
-            ),
+            Pose(140, 150, -52, Hasta(182, 166, 1), Hasta(146, 134, 1)),
+            Pose(150, 122, -90, Hasta(182, 166, 1), Hasta(148, 105, 1)),
         ),
+        accesorio = Mancuerna,
         principal = 1,
     ),
     "sentadilla_banco" to Dibujo(
-        equipo = "M70 136H124M80 136V180M114 136V180M60 181H220",
+        equipo = "M70 146H118M80 146V178M108 146V178M60 178H214",
         poses = listOf(
-            Pose(
-                "150 30", "150 98 150 54", "150 98 154 135 156 172", "150 60 178 66 204 62",
-            ),
-            Pose(
-                "146 52", "112 118 134 76", "112 118 160 126 156 172", "134 80 162 84 190 78",
-            ),
+            Pose(146, 99, 0, PARADO, Angulos(82, 86)),
+            Pose(112, 132, 30, PARADO, Angulos(82, 86)),
         ),
         principal = 1,
+        bajaPrimero = true,
     ),
     "zancada_atras" to Dibujo(
-        equipo = "M75 181H235",
+        equipo = "M75 178H214",
         poses = listOf(
-            Pose(
-                "150 30", "150 98 150 54", "150 98 152 135 150 172", "150 60 152 84 152 106", accesorio = Mancuerna(152f, 110f),
-            ),
-            Pose(
-                "152 50", "150 118 152 74", "150 118 192 130 188 172", "152 80 154 104 154 126", accesorio = Mancuerna(154f, 130f),
-                otraPierna = "150 118 138 162 96 168 90 178",
-            ),
+            Pose(160, 99, 0, Hasta(160, 166, 1), Angulos(0, 6), otraPierna = Hasta(158, 166, 1)),
+            Pose(146, 122, 0, Hasta(168, 166, 1), Angulos(0, 6), otraPierna = Hasta(98, 157, 1, pie = 45)),
         ),
+        accesorio = Mancuerna,
         principal = 1,
+        bajaPrimero = true,
     ),
     "curl_femoral_acostado" to Dibujo(
-        equipo = "M66 138H182M84 138V180M164 138V180M66 180H190",
+        equipo = "M118 138H206M130 138V178M194 138V178M100 178H222",
         poses = listOf(
-            Pose(
-                "64 112", "150 120 88 120", "150 120 198 122 244 124", "88 122 78 146 92 160", accesorio = Rodillo(238f, 110f),
-            ),
-            Pose(
-                "64 112", "150 120 88 120", "150 120 198 122 206 76", "88 122 78 146 92 160", accesorio = Rodillo(192f, 82f),
-            ),
+            Pose(142, 124, 90, Angulos(-90, -90), Hasta(204, 156, -1), cabeza = 75),
+            Pose(142, 124, 90, Angulos(-90, -170), Hasta(204, 156, -1), cabeza = 75),
         ),
+        accesorio = Rodillo(-1),
         principal = 1,
     ),
     "elevacion_talones_sentado" to Dibujo(
-        equipo = "M88 132H150M118 132V180M88 180H150M172 180H206",
+        equipo = "M84 140H122M103 140V178M84 178H190M154 170H186",
         poses = listOf(
-            Pose(
-                "104 40", "104 116 104 66", "104 116 162 118 170 164 188 170", "104 72 118 98 144 104", accesorio = Mancuerna(152f, 104f),
-            ),
-            Pose(
-                "104 40", "104 116 104 66", "104 116 162 106 172 150 188 170", "104 72 118 94 144 94", accesorio = Mancuerna(152f, 92f),
-            ),
+            Pose(104, 126, 0, Hasta(137, 161, 1, pie = -10), Hasta(128, 112, -1)),
+            Pose(104, 126, 0, Hasta(144, 151, 1, pie = 28), Hasta(130, 104, -1)),
         ),
+        accesorio = Mancuerna,
+        principal = 1,
     ),
     "perro_pajaro" to Dibujo(
-        equipo = "M50 180H275",
+        equipo = "M56 178H230",
         poses = listOf(
             Pose(
-                "80 104", "168 116 106 114", "168 116 168 168 208 172 222 174", "106 114 108 142 106 170",
+                120, 134, 73, RODILLA_EN_SUELO, Angulos(0, 0), cabeza = 75,
+                otraPierna = RODILLA_EN_SUELO, otroBrazo = Angulos(0, 0),
             ),
             Pose(
-                "80 104", "168 116 106 114", "168 116 216 112 262 108", "106 112 76 90 44 82",
-                otraPierna = "168 116 168 168 208 172 222 174",
-                otroBrazo = "106 114 108 142 106 170",
+                120, 134, 73, Angulos(-95, -95, pie = 95), Angulos(0, 0), cabeza = 75,
+                otraPierna = RODILLA_EN_SUELO, otroBrazo = Angulos(105, 100),
             ),
         ),
         principal = 1,
     ),
     "plancha_lateral" to Dibujo(
-        equipo = "M50 180H275",
+        equipo = "M56 178H230",
         poses = listOf(
             Pose(
-                "76 104", "164 140 100 116", "164 140 206 164 240 172 254 176", "100 120 100 168 128 170",
-                otroBrazo = "100 114 128 104 152 128",
-            ),
-            Pose(
-                "76 104", "164 140 100 116", "164 140 206 164 240 172 254 176", "100 120 100 168 128 170",
-                otroBrazo = "100 114 128 104 152 128",
+                130, 150, 65, Puntos(103, 168, 90, 161), Angulos(0, 90),
+                otraPierna = Puntos(97, 157, 84, 149), otroBrazo = Hasta(130, 136, -1),
             ),
         ),
+        vista = Vista.FRENTE,
     ),
     "encogimiento_abdominal" to Dibujo(
-        equipo = "M50 180H275",
+        equipo = "M56 178H230",
         poses = listOf(
-            Pose(
-                "78 160", "160 164 102 164", "160 164 194 124 210 168", "102 158 126 150 112 140",
-            ),
-            Pose(
-                "92 126", "160 164 110 144", "160 164 194 124 210 168", "110 140 136 138 126 126",
-            ),
+            Pose(150, 160, -90, PIES_CERCA, Puntos(127, 151, 110, 148)),
+            Pose(150, 160, -62, PIES_CERCA, Puntos(134, 141, 120, 131), cabeza = -50),
         ),
         principal = 1,
     ),
     "press_inclinado_mancuernas" to Dibujo(
-        equipo = "M88 56L134 138H172M134 138V180M100 180H168",
+        equipo = "M64 102L104 146H134M112 146V178M90 178H172",
         poses = listOf(
-            Pose(
-                "94 44", "138 118 108 68", "138 118 188 122 190 172", "110 72 126 100 142 78", accesorio = Mancuerna(143f, 74f),
-            ),
-            Pose(
-                "94 44", "138 118 108 68", "138 118 188 122 190 172", "110 72 124 46 128 18", accesorio = Mancuerna(128f, 14f),
-            ),
+            Pose(112, 134, -42, Hasta(146, 166, 1), Hasta(104, 92, -1)),
+            Pose(112, 134, -42, Hasta(146, 166, 1), Hasta(90, 51, -1)),
         ),
+        accesorio = Mancuerna,
         principal = 1,
     ),
     "flexiones_rodillas" to Dibujo(
-        equipo = "M50 180H275",
+        equipo = "M50 178H220",
         poses = listOf(
-            Pose(
-                "84 92", "156 138 108 104", "156 138 196 170 232 152", "108 108 112 138 110 172",
-            ),
-            Pose(
-                "80 138", "154 158 104 146", "154 158 196 170 232 152", "104 146 136 130 112 172",
-            ),
+            Pose(120, 148, 55, Angulos(-55, -125), Hasta(168, 169, -1)),
+            Pose(125, 161, 78, Angulos(-78, -125), Hasta(168, 169, -1)),
         ),
+        bajaPrimero = true,
     ),
     "remo_maquina" to Dibujo(
-        equipo = "M84 132H146M115 132V180M85 180H230M222 180V104H124M124 80V112",
+        equipo = "M92 146H128M110 146V178M86 178H214M200 178V110H130M130 82V112",
         poses = listOf(
-            Pose(
-                "104 40", "104 116 104 66", "104 116 168 116 168 170", "104 72 134 84 166 82", accesorio = Rodillo(170f, 81f),
-            ),
-            Pose(
-                "104 40", "104 116 104 66", "104 116 168 116 168 170", "104 72 84 98 136 90", accesorio = Rodillo(140f, 88f),
-            ),
+            Pose(110, 132, 0, SENTADO, Hasta(158, 92, -1)),
+            Pose(110, 132, 0, SENTADO, Hasta(124, 104, -1)),
         ),
+        accesorio = Agarre,
         principal = 1,
     ),
     "elevaciones_frontales" to Dibujo(
-        equipo = "M95 181H205",
+        equipo = SUELO,
         poses = listOf(
-            Pose(
-                "150 30", "150 98 150 54", "150 98 152 135 150 172", "150 60 154 84 158 106", accesorio = Mancuerna(159f, 110f),
-            ),
-            Pose(
-                "150 30", "150 98 150 54", "150 98 152 135 150 172", "150 60 178 62 206 58", accesorio = Mancuerna(211f, 58f, vertical = true),
-            ),
+            Pose(146, 99, 0, PARADO, Angulos(6, 12)),
+            Pose(146, 99, 0, PARADO, Angulos(84, 92), giro = -90),
         ),
+        accesorio = Mancuerna,
         principal = 1,
     ),
     "aperturas_inversas" to Dibujo(
-        equipo = "M150 50V134M118 136H182M150 136V180M122 180H178",
+        equipo = "M150 56V136M124 142H176M150 142V178M124 178H176",
         poses = listOf(
-            Pose(
-                "150 40", "150 112 150 66", "150 112 172 124 172 168 184 172", "150 70 184 84 164 66", accesorio = Varios(Rodillo(166f, 60f), Rodillo(134f, 60f)),
-                otraPierna = "150 112 128 124 128 168 116 172",
-                otroBrazo = "150 70 116 84 136 66",
-            ),
-            Pose(
-                "150 40", "150 112 150 66", "150 112 172 124 172 168 184 172", "150 70 184 72 216 70", accesorio = Varios(Rodillo(220f, 68f), Rodillo(80f, 68f)),
-                otraPierna = "150 112 128 124 128 168 116 172",
-                otroBrazo = "150 70 116 72 84 70",
-            ),
+            Pose(150, 126, 0, PIERNA_DE_FRENTE, Puntos(176, 90, 158, 84)),
+            Pose(150, 126, 0, PIERNA_DE_FRENTE, Puntos(189, 82, 213, 80)),
         ),
+        accesorio = Agarre,
         principal = 1,
+        vista = Vista.ESPALDA,
     ),
     "curl_biceps_polea" to Dibujo(
-        equipo = "M95 181H240M226 181V146",
+        equipo = "M95 178H224M210 178V150",
         poses = listOf(
-            Pose(
-                "150 30", "150 98 150 54", "150 98 152 135 150 172", "150 60 148 86 162 108", accesorio = Cable(163f, 110f, 226f, 150f),
-            ),
-            Pose(
-                "150 30", "150 98 150 54", "150 98 152 135 150 172", "150 60 148 86 172 68", accesorio = Cable(174f, 66f, 226f, 150f),
-            ),
+            Pose(146, 99, 0, PARADO, Angulos(0, 24)),
+            Pose(146, 99, 0, PARADO, Angulos(0, 140)),
         ),
+        accesorio = Cable(210, 154),
         principal = 1,
     ),
     "patada_triceps" to Dibujo(
-        equipo = "M112 146H232M136 146V181M216 146V181M80 181H245",
+        equipo = BANCO,
         poses = listOf(
             Pose(
-                "208 64", "126 92 184 76", "126 92 116 132 106 172", "180 80 150 74 156 102", accesorio = Mancuerna(156f, 106f),
-                otraPierna = "126 92 148 134 108 138",
-                otroBrazo = "184 80 194 108 198 138",
+                128, 102, 78, Hasta(118, 166, 1), Angulos(-82, 0),
+                otraPierna = RODILLA_EN_BANCO, otroBrazo = MANO_EN_BANCO,
             ),
             Pose(
-                "208 64", "126 92 184 76", "126 92 116 132 106 172", "180 80 150 74 122 68", accesorio = Mancuerna(118f, 67f, vertical = true),
-                otraPierna = "126 92 148 134 108 138",
-                otroBrazo = "184 80 194 108 198 138",
+                128, 102, 78, Hasta(118, 166, 1), Angulos(-82, -84), giro = 90,
+                otraPierna = RODILLA_EN_BANCO, otroBrazo = MANO_EN_BANCO,
             ),
         ),
+        accesorio = Mancuerna,
         principal = 1,
     ),
 )
 
-internal val CELEBRACION = Pose(
-    "150 36", "150 104 150 62", "150 104 164 140 170 176", "150 62 178 44 188 14",
-    otraPierna = "150 104 136 140 130 176",
-    otroBrazo = "150 62 122 44 112 14",
+internal val CELEBRACION = Dibujo(
+    equipo = "",
+    poses = listOf(Pose(150, 104, 0, Angulos(12, 6, pie = 0), Angulos(140, 165))),
+    vista = Vista.FRENTE,
 )

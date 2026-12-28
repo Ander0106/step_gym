@@ -9,18 +9,18 @@ import com.step_gym.dominio.contrato.SesionRepository
 import com.step_gym.dominio.contrato.ultimaVez
 import com.step_gym.dominio.modelo.Catalogo
 import com.step_gym.dominio.modelo.Ejercicio
+import com.step_gym.dominio.modelo.Grupo
 import com.step_gym.dominio.modelo.PlanElegido
 import com.step_gym.dominio.modelo.Registro
 import com.step_gym.dominio.modelo.Rutina
-import com.step_gym.dominio.modelo.Sesion
-import com.step_gym.dominio.modelo.SesionTerminada
+import com.step_gym.dominio.modelo.ids
 import com.step_gym.dominio.reglas.DIAS_DE_PAUSA
 import com.step_gym.dominio.reglas.SESIONES_DE_ESPERA
 import com.step_gym.dominio.reglas.diasDePausa
 import com.step_gym.dominio.reglas.listoParaSubir
 import com.step_gym.dominio.reglas.lunesDe
-import com.step_gym.dominio.reglas.proximasRutinas
 import com.step_gym.dominio.reglas.semanasSeguidas
+import com.step_gym.dominio.reglas.sigueSiendo
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.LocalDate
 import javax.inject.Inject
@@ -35,12 +35,24 @@ import kotlinx.coroutines.launch
 
 data class DiaSemana(val fecha: LocalDate, val entrenado: Boolean, val esHoy: Boolean)
 
-data class Parada(val ejercicio: Ejercicio, val ultimaVez: Registro?, val completo: Boolean)
+data class Parada(
+    val ejercicio: Ejercicio,
+    val ultimaVez: Registro?,
+    val completo: Boolean,
+    /** Tiene series anotadas: no se quita. */
+    val fija: Boolean,
+)
 
 data class HoyEstado(
     /** Todavía no eligió un plan: primero va la bienvenida. */
     val sinPlan: Boolean,
     val rutina: String,
+    /** Lo que trabaja de verdad, si al editarla cambiaron los músculos. */
+    val grupos: List<Grupo>?,
+    /** Nombre de la rutina del plan que se puede reemplazar por esta. */
+    val paraGuardar: String?,
+    val paraRestaurar: Boolean,
+    val guardada: Boolean,
     val diasHechos: Int,
     /** Null mientras no haya plan. */
     val diasPlan: Int?,
@@ -64,20 +76,15 @@ class HoyViewModel @Inject constructor(
     private val catalogo: CatalogoRepository,
     private val preferencias: PreferenciasRepository,
     private val reloj: Reloj,
+    private val editor: EditorRutina,
 ) : ViewModel() {
     private var empezando = false
     private var siguiente: Rutina? = null
 
     /** Null mientras carga. */
     val estado: StateFlow<HoyEstado?> =
-        combine(
-            sesiones.enCurso,
-            sesiones.terminadas,
-            preferencias.plan,
-            preferencias.proponerNivelDesde,
-            ::Datos,
-        )
-            .mapLatest { armar(catalogo.catalogo(), it) }
+        combine(editor.dia, preferencias.proponerNivelDesde, ::Pair)
+            .mapLatest { (dia, proponerDesde) -> armar(catalogo.catalogo(), dia, proponerDesde) }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     fun empezar(alEmpezar: () -> Unit) {
@@ -94,31 +101,53 @@ class HoyViewModel @Inject constructor(
         }
     }
 
+    fun quitar(ids: List<String>) {
+        viewModelScope.launch { editor.cambiar { it - ids.toSet() } }
+    }
+
+    fun guardar() {
+        viewModelScope.launch { editor.guardar() }
+    }
+
+    fun restaurar() {
+        viewModelScope.launch { editor.restaurar() }
+    }
+
     fun posponerNivel() {
         viewModelScope.launch {
             preferencias.posponerNivel(sesiones.terminadas.first().size + SESIONES_DE_ESPERA)
         }
     }
 
-    private suspend fun armar(catalogo: Catalogo, datos: Datos): HoyEstado {
-        val (sesion, terminadas, plan, proponerDesde) = datos
+    private suspend fun armar(catalogo: Catalogo, dia: Dia, proponerDesde: Int): HoyEstado {
+        val (deHoy, sesion, terminadas, plan) = dia
         val hoy = reloj.hoy()
-        val proxima = plan?.let { proximasRutinas(catalogo, it, terminadas.map(SesionTerminada::rutinaId)).first() }
-        val rutina = sesion?.let { catalogo.rutina(it.rutinaId) } ?: proxima ?: catalogo.rutinas.first()
+        val rutina = deHoy.rutina
         siguiente = rutina
-        val ids = sesion?.ejercicios?.map { it.ejercicioId } ?: rutina.ejercicios.map { it.ejercicioId }
+        fun gruposDe(ids: List<String>) = ids.mapNotNull { catalogo.ejercicio(it)?.grupo }.distinct()
+        val grupos = gruposDe(deHoy.ids)
+        val original = catalogo.rutina(rutina.id) ?: rutina
+        val mismoNombre = if (original.zona == null) {
+            original.sigueSiendo(deHoy.ids, catalogo)
+        } else {
+            grupos.toSet() == gruposDe(original.ids).toSet()
+        }
         val fechas = terminadas.map { it.fecha }.toSet()
         val terminadaHoy = terminadas.firstOrNull { it.fecha == hoy }?.id?.takeIf { sesion == null }
         return HoyEstado(
             sinPlan = plan == null && sesion == null,
             rutina = rutina.nombre,
+            grupos = grupos.takeUnless { mismoNombre },
+            paraGuardar = deHoy.delPlan.nombre.takeIf { deHoy.sePuedeGuardar },
+            paraRestaurar = sesion == null && deHoy.editada,
+            guardada = sesion == null && deHoy.editada && rutina.id == deHoy.delPlan.id && !deHoy.sePuedeGuardar,
             diasHechos = fechas.count { lunesDe(it) == lunesDe(hoy) },
             diasPlan = plan?.dias,
             semana = (0L..6L).map { lunesDe(hoy).plusDays(it) }.map { DiaSemana(it, it in fechas, it == hoy) },
             semanasSeguidas = semanasSeguidas(fechas, hoy),
-            paradas = ids.mapIndexedNotNull { i, id ->
+            paradas = deHoy.ids.mapIndexedNotNull { i, id ->
                 catalogo.ejercicio(id)?.let {
-                    Parada(it, sesiones.ultimaVez(id), sesion?.ejercicios?.get(i)?.completo ?: false)
+                    Parada(it, sesiones.ultimaVez(id), sesion?.ejercicios?.get(i)?.completo ?: false, id in deHoy.fijos)
                 }
             },
             actual = if (terminadaHoy != null) null else sesion?.ordenActual ?: 0,
@@ -130,11 +159,4 @@ class HoyViewModel @Inject constructor(
                 listoParaSubir(terminadas.map { it.fecha }, hoy, proponerDesde),
         )
     }
-
-    private data class Datos(
-        val sesion: Sesion?,
-        val terminadas: List<SesionTerminada>,
-        val plan: PlanElegido?,
-        val proponerDesde: Int,
-    )
 }

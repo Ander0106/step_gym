@@ -68,7 +68,12 @@ internal fun Anillo(estado: Entrenando, modifier: Modifier = Modifier) {
                 }
             }
             Column(Modifier.padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                FiguraEjercicio(estado.ejercicio.id, Modifier.fillMaxWidth().height(lado * 0.52f), animada = true)
+                FiguraEjercicio(
+                    estado.ejercicio.id,
+                    Modifier.fillMaxWidth().height(lado * 0.52f),
+                    animada = true,
+                    musculo = estado.ejercicio.musculos.first(),
+                )
                 if (!letraGrande) TextoSerie(estado)
             }
         }

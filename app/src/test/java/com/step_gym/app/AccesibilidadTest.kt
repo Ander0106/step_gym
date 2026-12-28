@@ -21,6 +21,7 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.step_gym.app.core.diseno.cristalDe
 import com.step_gym.app.core.diseno.esquemaDe
+import com.step_gym.app.core.diseno.fondoGrupo
 import com.step_gym.dominio.modelo.ColorApp
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -63,6 +64,17 @@ class AccesibilidadTest {
         regla.tocar("Empezar mi plan")
         regla.esperar("Hola, hoy te toca")
         revisar("Hoy")
+        regla.tocarEnHoy("Editar rutina")
+        revisar("Editar rutina")
+        regla.tocarEnHoy("Agregar")
+        regla.esperar("¿Qué quieres entrenar?")
+        regla.onNodeWithText("Piernas").performScrollTo().performClick()
+        regla.esperar("Pantorrillas")
+        revisar("Agregar ejercicios")
+        regla.onNodeWithContentDescription("Volver").performClick()
+        regla.esperar("Listo")
+        regla.tocarEnHoy("Listo")
+        regla.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Hola, hoy te toca"))
         regla.tocar("Progreso")
         regla.esperar("Agregar peso o foto")
         revisar("Progreso")
@@ -83,9 +95,7 @@ class AccesibilidadTest {
         revisar("Mis datos")
         regla.onNodeWithContentDescription("Volver").performClick()
         regla.tocar("Hoy")
-        regla.esperar("Hola, hoy te toca")
-        regla.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Empezar"))
-        regla.tocar("Empezar")
+        regla.tocarEnHoy("Empezar")
         regla.esperar("Serie 1")
         revisar("Entrenamiento")
         regla.onNodeWithText("Cómo se hace").performScrollTo().performClick()
@@ -101,9 +111,10 @@ class AccesibilidadTest {
                 val e = esquemaDe(color, oscuro)
                 val c = cristalDe(color, oscuro)
                 val elegida = e.primary.copy(alpha = 0.16f).compositeOver(e.background)
-                val pares = (c.tarjeta + e.background + e.surfaceContainer).flatMap { f ->
+                val marcada = e.tertiary.copy(alpha = 0.24f).compositeOver(e.background)
+                val pares = (c.tarjeta + e.background + e.surfaceContainer + fondoGrupo(e)).flatMap { f ->
                     listOf(e.onSurface, e.onSurfaceVariant, e.primary, e.error, e.tertiary, c.aviso).map { it to f }
-                } + (c.pieza + elegida).map { e.onSurface to it } + c.boton.map { c.sobreBoton to it } + listOf(
+                } + (c.pieza + elegida + marcada).map { e.onSurface to it } + c.boton.map { c.sobreBoton to it } + listOf(
                     e.onPrimary to e.primary,
                     e.onTertiary to e.tertiary,
                     e.onSecondaryContainer to e.secondaryContainer,

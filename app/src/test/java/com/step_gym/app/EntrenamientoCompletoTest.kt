@@ -2,6 +2,8 @@ package com.step_gym.app
 
 import android.Manifest
 import android.app.Application
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelected
@@ -135,12 +137,83 @@ class EntrenamientoCompletoTest {
     }
 
     @Test
-    fun `elige un musculo suelto sin mover el plan`() {
+    fun `suma ejercicios de otro musculo y quedan agrupados`() {
+        regla.elegirPlan()
+        abrirElegir()
+        // Lo de hoy va marcado y no se vuelve a sumar.
+        regla.onNodeWithText("Piernas").performScrollTo().performClick()
+        regla.esperar("Ya está en tu rutina")
+        // Piernas se divide por músculo; pecho, que es uno solo, no.
+        listOf("Cuádriceps", "Glúteos", "Femorales", "Pantorrillas").forEach { regla.onNodeWithText(it).assertExists() }
+        regla.onNodeWithText("Curl femoral acostado").performScrollTo().performClick()
+        regla.esperar("Leer más")
+        regla.onNodeWithContentDescription("Volver").performClick()
+        regla.esperar("Toca + en los ejercicios")
+
+        // Elige de dos músculos y se arrepiente de uno.
+        regla.onNodeWithText("Pecho").performScrollTo().performClick()
+        regla.waitUntil(5_000) { regla.onAllNodesWithText("Femorales").fetchSemanticsNodes().isEmpty() }
+        regla.onAllNodesWithText("Pecho").assertCountEquals(1)
+        tocarBoton("Agregar Press de pecho en máquina")
+        tocarBoton("Agregar Aperturas en máquina")
+        regla.onNodeWithText("Brazos").performScrollTo().performClick()
+        regla.esperar("Tríceps")
+        tocarBoton("Agregar Curl martillo")
+        tocarBoton("Quitar Aperturas en máquina")
+        regla.tocar("Agregar a la rutina de hoy")
+
+        // Todavía no empezó: vuelve a Hoy con la lista más larga.
+        regla.irEnHoy(hasText("Piernas, abdomen, pecho y bíceps"))
+        regla.esperar("Empezar")
+        regla.irEnHoy(hasText("Curl martillo"))
+        regla.onNodeWithText("Bíceps").assertExists()
+
+        // Al reabrir sigue igual, y al empezar entran todos.
+        regla.activityRule.scenario.recreate()
+        regla.irEnHoy(hasText("Piernas, abdomen, pecho y bíceps"))
+        regla.tocarEnHoy("Empezar")
+        regla.esperar("Ejercicio 1 de 8")
+    }
+
+    @Test
+    fun `edita la rutina, la guarda y con series no se quita`() {
+        regla.elegirPlan()
+        regla.esperar("Prensa de piernas")
+        regla.tocarEnHoy("Editar rutina")
+        regla.tocarEnHoy(hasContentDescription("Quitar Prensa de piernas"))
+        regla.tocarEnHoy("Guardar para siempre")
+        regla.esperar("Esta es tu versión guardada")
+        regla.tocarEnHoy("Volver a la rutina original")
+        regla.waitUntil(5_000) {
+            regla.onAllNodesWithText("Volver a la rutina original").fetchSemanticsNodes().isEmpty()
+        }
+        regla.tocarEnHoy("Listo")
+
+        regla.tocarEnHoy("Empezar")
+        regla.esperar("Prensa de piernas")
+        guardarSerie("Serie 1: 20 kg × 12")
+        regla.tocar("Salir")
+        regla.esperar("Continuar")
+        regla.tocarEnHoy("Editar rutina")
+        regla.esperar("Ya tiene series: no se quita")
+        regla.onNodeWithContentDescription("Quitar Prensa de piernas").assertDoesNotExist()
+        regla.tocarEnHoy(hasContentDescription("Quitar Extensión de piernas"))
+        regla.tocarEnHoy("Listo")
+        regla.esperar("Ejercicio 1 de 5")
+    }
+
+    @Test
+    fun `cambiar todo el musculo no mueve el plan y avisa al repetirlo`() {
         regla.elegirPlan()
         abrirElegir()
         regla.onNodeWithText("Brazos").performScrollTo().performClick()
-        regla.esperar("Tu plan no cambia")
-        regla.tocar("Entrenar brazos")
+        tocarBoton("Agregar Curl de bíceps con mancuernas")
+        regla.tocar("Agregar a la rutina de hoy")
+        regla.tocarEnHoy("Editar rutina")
+        regla.tocarEnHoy("Quitar todos")
+        regla.tocarEnHoy(hasContentDescription("Quitar Plancha"))
+        regla.tocarEnHoy("Listo")
+        regla.tocarEnHoy("Empezar")
         regla.esperar("Curl de bíceps con mancuernas")
         guardarSerie("Serie 1: 3 kg × 12")
         regla.tocar("Terminar")
@@ -149,21 +222,26 @@ class EntrenamientoCompletoTest {
         regla.onNodeWithText("Listo").performScrollTo().performClick()
         regla.esperar("Piernas y abdomen")
 
-        // Recién entrenada: avisa, pero no lo impide.
         abrirElegir()
         regla.onNodeWithText("Brazos").performScrollTo().performClick()
         regla.esperar("Trabajaste brazos hoy o ayer")
-        regla.onNodeWithText("Piernas").performScrollTo().performClick()
-        regla.esperar("Es lo que te toca en tu plan")
+        regla.esperar("Ya lo hiciste hoy")
+        tocarBoton("Agregar Curl martillo")
+        regla.esperar("Agregar a la próxima rutina")
+    }
+
+    private fun tocarBoton(boton: String) {
+        val busca = hasContentDescription(boton)
+        regla.waitUntil(10_000) { regla.onAllNodes(busca).fetchSemanticsNodes().isNotEmpty() }
+        regla.onNode(busca).performScrollTo().performClick()
+        regla.waitForIdle()
     }
 
     private fun abrirElegir() {
         // Al volver del resumen la lista todavía se acomoda: se toca cuando ya está quieta.
         regla.waitUntil(10_000) { regla.onAllNodesWithText("¡Lo lograste!").fetchSemanticsNodes().isEmpty() }
         regla.waitForIdle()
-        regla.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Entrenar otro músculo"))
-        regla.waitForIdle()
-        regla.tocar("Entrenar otro músculo")
+        regla.tocarEnHoy("Agregar")
         regla.esperar("¿Qué quieres entrenar?")
     }
 

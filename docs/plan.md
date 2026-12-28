@@ -103,7 +103,7 @@ Es la parte que no depende de programar y la que más puede frenar el lanzamient
 
 ## 6. Privacidad y salud
 
-- Fotos en almacenamiento interno, con bloqueo opcional y ocultas en la vista de apps recientes.
+- Fotos en almacenamiento interno, protegidas desde el principio (se puede quitar) y ocultas en la vista de apps recientes.
 - Fotos excluidas de la copia automática de Android en la nube. Sí pasan al transferir los datos de un teléfono a otro.
 - El bloqueo usa el PIN, la huella o el rostro del propio teléfono y se vuelve a cerrar al salir de la app.
 - El archivo exportado no lleva contraseña, y la app lo avisa si incluye fotos.

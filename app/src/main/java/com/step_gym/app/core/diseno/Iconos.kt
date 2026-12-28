@@ -24,6 +24,8 @@ object Iconos {
     val Girar = icono("girar", "M20 11a8 8 0 0 0-14.500-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14.500 4L20 15M20 20v-5h-5")
     val Reloj = icono("reloj", "M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 9v4l2.500 2M9 2h6")
     val Candado = icono("candado", "M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3")
+    val Mas = icono("mas", "M12 5v14M5 12h14")
+    val Menos = icono("menos", "M5 12h14")
     val Cerrar = icono("cerrar", "M6 6l12 12M18 6L6 18")
 
     private fun icono(nombre: String, camino: String, espejo: Boolean = false): ImageVector =

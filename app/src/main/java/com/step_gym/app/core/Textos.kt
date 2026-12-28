@@ -11,7 +11,9 @@ import com.step_gym.dominio.modelo.Musculo
 import com.step_gym.dominio.modelo.Peso
 import com.step_gym.dominio.modelo.Serie
 import com.step_gym.dominio.modelo.UnidadPeso
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
@@ -20,6 +22,10 @@ val IDIOMA: Locale = Locale.forLanguageTag("es")
 
 private val FECHA = DateTimeFormatter.ofPattern("EEEE d 'de' MMMM", IDIOMA)
 private val FECHA_CORTA = DateTimeFormatter.ofPattern("d MMM", IDIOMA)
+
+private val HORA = DateTimeFormatter.ofPattern("H:mm", IDIOMA)
+
+fun textoHora(ahora: Long): String = Instant.ofEpochMilli(ahora).atZone(ZoneId.systemDefault()).format(HORA)
 
 fun textoFecha(fecha: LocalDate): String = fecha.format(FECHA)
 

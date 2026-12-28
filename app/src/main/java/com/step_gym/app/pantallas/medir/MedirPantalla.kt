@@ -49,7 +49,6 @@ import com.step_gym.app.core.LocalUnidad
 import com.step_gym.app.core.diseno.BotonPrincipal
 import com.step_gym.app.core.diseno.BotonSecundario
 import com.step_gym.app.core.diseno.CampoNumero
-import com.step_gym.app.core.diseno.ColorAviso
 import com.step_gym.app.core.diseno.Iconos
 import com.step_gym.app.core.diseno.Parrafo
 import com.step_gym.app.core.diseno.Tarjeta
@@ -170,9 +169,6 @@ private fun SeccionFoto(estado: MedirEstado, alAbrirCamara: () -> Unit, alQuitar
                 Modifier.fillMaxWidth().aspectRatio(3f / 4f).clip(MaterialTheme.shapes.large),
             )
             TextButton(alQuitar) { Text(stringResource(R.string.medir_quitar)) }
-        }
-        if (estado.hayFotoHoy) {
-            Parrafo(stringResource(R.string.medir_reemplaza), Modifier.padding(bottom = 6.dp), color = ColorAviso)
         }
         BotonSecundario(
             stringResource(if (estado.fotoNueva == null) R.string.medir_tomar else R.string.medir_repetir),

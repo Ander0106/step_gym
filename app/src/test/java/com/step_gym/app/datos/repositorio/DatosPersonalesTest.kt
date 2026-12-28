@@ -63,23 +63,23 @@ class DatosPersonalesTest {
     fun cerrar() = base.close()
 
     @Test
-    fun `peso y foto comparten el dia y no dejan archivos sueltos`() = runBlocking {
-        mediciones.guardar(Peso(6240, UnidadPeso.KG), null)
-        mediciones.guardar(null, byteArrayOf(1))
-        mediciones.guardar(Peso(6200, UnidadPeso.KG), null)
-        val primera = mediciones.mediciones.first().single()
-        assertEquals(Peso(6200, UnidadPeso.KG), primera.peso)
-        assertArrayEquals(byteArrayOf(1), File(checkNotNull(primera.foto)).readBytes())
+    fun `cada registro del mismo dia se guarda aparte y no deja archivos sueltos`() = runBlocking {
+        repeat(4) { i ->
+            mediciones.guardar(Peso(6200 + i * 10, UnidadPeso.KG), byteArrayOf(i.toByte()))
+            reloj.avanzar(60_000)
+        }
+        // De la más reciente a la más antigua, cada una con su peso y su foto.
+        val todas = mediciones.mediciones.first()
+        assertEquals(listOf(6230, 6220, 6210, 6200), todas.map { it.peso?.centesimas })
+        assertEquals(listOf(3, 2, 1, 0), todas.map { File(checkNotNull(it.foto)).readBytes().single().toInt() })
 
-        // Otra foto el mismo día reemplaza a la anterior.
-        mediciones.guardar(null, byteArrayOf(2))
-        assertArrayEquals(byteArrayOf(2), carpeta.listFiles()!!.single().readBytes())
-
-        mediciones.borrarFoto(reloj.hoy)
-        assertEquals(0, carpeta.listFiles()!!.size)
-        assertNull(mediciones.mediciones.first().single().foto)
-        mediciones.borrarPeso(reloj.hoy)
-        assertTrue(mediciones.mediciones.first().isEmpty())
+        // Borrar en una no toca las demás.
+        val elegida = todas[1].id
+        mediciones.borrarFoto(elegida)
+        assertEquals(3, carpeta.listFiles()!!.size)
+        assertNull(mediciones.mediciones.first()[1].foto)
+        mediciones.borrarPeso(elegida)
+        assertEquals(todas - todas[1], mediciones.mediciones.first())
     }
 
     @Test
@@ -115,6 +115,7 @@ class DatosPersonalesTest {
         assertTrue(json.getValue("preferencias").jsonObject.isEmpty())
         assertTrue(carpeta.listFiles().isNullOrEmpty())
         assertNull(aviso.hasta)
+        assertTrue("Las fotos vienen protegidas", preferencias.bloquearFotos.first())
         // Y se puede volver a usar.
         mediciones.guardar(null, byteArrayOf(1))
         assertEquals(1, carpeta.listFiles()!!.size)

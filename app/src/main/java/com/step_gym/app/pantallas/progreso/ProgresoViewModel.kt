@@ -16,7 +16,6 @@ import com.step_gym.dominio.reglas.avances
 import com.step_gym.dominio.reglas.lunesDe
 import com.step_gym.dominio.reglas.semanasSeguidas
 import dagger.hilt.android.lifecycle.HiltViewModel
-import java.time.LocalDate
 import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
@@ -37,12 +36,13 @@ data class ProgresoEstado(
     /** Vacías si están bloqueadas: la pantalla no recibe ninguna ruta. */
     val fotos: List<MedicionCorporal>,
     val fotosBloqueadas: Boolean,
+    /** Están a la vista porque se confirmó la identidad: se pueden volver a ocultar. */
+    val sePuedenOcultar: Boolean,
     /** Últimas cuatro semanas, de lunes a domingo. */
     val dias: List<DiaSemana>,
     val semanasSeguidas: Int,
 )
 
-/** Lo comparten Progreso y Tus fotos. */
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class ProgresoViewModel @Inject constructor(
@@ -53,7 +53,7 @@ class ProgresoViewModel @Inject constructor(
     private val bloqueo: BloqueoFotos,
     private val reloj: Reloj,
 ) : ViewModel() {
-    private val bloqueadas = combine(preferencias.bloquearFotos, bloqueo.abierto) { activo, abierto -> activo && !abierto }
+    private val proteccion = combine(preferencias.bloquearFotos, bloqueo.abierto, ::Pair)
 
     private val avances = combine(sesiones.marcas, preferencias.unidad, ::avances).mapLatest { avances ->
         val catalogo = catalogo.catalogo()
@@ -62,16 +62,19 @@ class ProgresoViewModel @Inject constructor(
 
     /** Null mientras carga. */
     val estado: StateFlow<ProgresoEstado?> =
-        combine(avances, mediciones.mediciones, sesiones.terminadas, bloqueadas) { avances, medidas, terminadas, bloqueadas ->
+        combine(avances, mediciones.mediciones, sesiones.terminadas, proteccion) { avances, medidas, terminadas, proteccion ->
+            val (activa, abierta) = proteccion
+            val bloqueadas = activa && !abierta
             val hoy = reloj.hoy()
             val fechas = terminadas.map { it.fecha }.toSet()
             val inicio = lunesDe(hoy).minusWeeks(SEMANAS - 1)
             val conFoto = medidas.filter { it.foto != null }.reversed()
             ProgresoEstado(
                 avances = avances,
-                pesos = medidas.filter { it.peso != null }.reversed(),
+                pesos = medidas.filter { it.peso != null }.map { if (bloqueadas) it.copy(foto = null) else it }.reversed(),
                 fotos = if (bloqueadas) emptyList() else conFoto,
                 fotosBloqueadas = bloqueadas && conFoto.isNotEmpty(),
+                sePuedenOcultar = activa && abierta && conFoto.isNotEmpty(),
                 dias = (0 until SEMANAS * 7).map(inicio::plusDays).map { DiaSemana(it, it in fechas, it == hoy) },
                 semanasSeguidas = semanasSeguidas(fechas, hoy),
             )
@@ -79,12 +82,14 @@ class ProgresoViewModel @Inject constructor(
 
     fun abrirFotos() = bloqueo.abrir()
 
-    fun borrarPeso(fecha: LocalDate) {
-        viewModelScope.launch { mediciones.borrarPeso(fecha) }
+    fun ocultarFotos() = bloqueo.cerrar()
+
+    fun borrarPeso(id: String) {
+        viewModelScope.launch { mediciones.borrarPeso(id) }
     }
 
-    fun borrarFoto(fecha: LocalDate) {
-        viewModelScope.launch { mediciones.borrarFoto(fecha) }
+    fun borrarFoto(id: String) {
+        viewModelScope.launch { mediciones.borrarFoto(id) }
     }
 
     private companion object {

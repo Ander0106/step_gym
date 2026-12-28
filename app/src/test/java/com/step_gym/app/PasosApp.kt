@@ -1,14 +1,18 @@
 package com.step_gym.app
 
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.unit.dp
@@ -33,6 +37,26 @@ fun ReglaApp.tocarSobreBarra(texto: String) {
     waitForIdle()
     onNodeWithText(texto).performClick()
 }
+
+/** En Hoy: baja o sube hasta el renglón. Un cambio recién hecho tarda un instante en guardarse y verse. */
+fun ReglaApp.irEnHoy(busca: SemanticsMatcher) {
+    waitUntil(10_000) { runCatching { onNode(hasScrollToNodeAction()).performScrollToNode(busca) }.isSuccess }
+    waitForIdle()
+}
+
+/** En Hoy: busca el renglón en la lista y lo toca donde la barra no lo tapa. */
+fun ReglaApp.tocarEnHoy(busca: SemanticsMatcher) {
+    irEnHoy(busca)
+    val extra = with(density) { 120.dp.toPx() }
+    if (onNode(busca).fetchSemanticsNode().boundsInRoot.bottom > onRoot().fetchSemanticsNode().size.height - extra) {
+        onNode(hasScrollToNodeAction()).performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, extra) }
+        waitForIdle()
+    }
+    onNode(busca).performClick()
+    waitForIdle()
+}
+
+fun ReglaApp.tocarEnHoy(texto: String) = tocarEnHoy(hasText(texto))
 
 fun ReglaApp.escribir(campo: String, texto: String) {
     onNode(hasSetTextAction() and hasContentDescription(campo)).performScrollTo().performTextReplacement(texto)

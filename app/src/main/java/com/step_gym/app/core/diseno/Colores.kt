@@ -6,6 +6,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import com.step_gym.dominio.modelo.ColorApp
 
 /** Lo que cambia con el color elegido: el acento, el cristal de los botones y la ropa de los dibujos. */
@@ -173,6 +174,10 @@ internal fun cristalDe(color: ColorApp, oscuro: Boolean): Cristal {
         )
     }
 }
+
+/** Fondo suave que junta los ejercicios de un mismo músculo. */
+internal fun fondoGrupo(esquema: ColorScheme): Color =
+    esquema.primary.copy(alpha = 0.08f).compositeOver(esquema.background)
 
 val LocalRopa = staticCompositionLocalOf { ropaDe(ColorApp.INICIAL, oscuro = true) }
 internal val LocalCristal = staticCompositionLocalOf { cristalDe(ColorApp.INICIAL, oscuro = true) }

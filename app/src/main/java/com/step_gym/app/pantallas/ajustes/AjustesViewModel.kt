@@ -31,7 +31,7 @@ class AjustesViewModel @Inject constructor(
         preferencias.unidad.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     val bloquearFotos: StateFlow<Boolean> =
-        preferencias.bloquearFotos.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+        preferencias.bloquearFotos.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
 
     val descanso: StateFlow<Int?> =
         preferencias.descanso.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)

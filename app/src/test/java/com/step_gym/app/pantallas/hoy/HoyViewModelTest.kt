@@ -87,7 +87,7 @@ class HoyViewModelTest {
         repo.terminar()
     }
 
-    private fun crear() = HoyViewModel(repo, catalogo, preferencias, reloj)
+    private fun crear() = HoyViewModel(repo, catalogo, preferencias, reloj, EditorRutina(repo, catalogo, preferencias))
 
     private suspend fun HoyViewModel.hasta(condicion: (HoyEstado) -> Boolean) =
         withTimeout(10_000) { estado.filterNotNull().first(condicion) }

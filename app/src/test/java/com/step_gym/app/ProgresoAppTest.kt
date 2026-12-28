@@ -34,9 +34,12 @@ class ProgresoAppTest {
         regla.tocar("Guardar")
         regla.esperar("62,4 kg")
 
-        // Sin bloqueo en el teléfono no se puede activar, y dice qué hacer.
+        // Viene activado. Sin PIN ni huella en el teléfono avisa, y no se puede volver a activar.
         regla.tocar("Ajustes")
-        regla.tocarSobreBarra("Bloquear mis fotos")
+        regla.esperar("Primero activa un PIN")
+        regla.tocarSobreBarra("Proteger mis fotos")
+        regla.esperar("Para verlas pedirá tu huella")
+        regla.tocarSobreBarra("Proteger mis fotos")
         regla.esperar("Primero activa un PIN")
 
         regla.tocarSobreBarra("Mis datos")

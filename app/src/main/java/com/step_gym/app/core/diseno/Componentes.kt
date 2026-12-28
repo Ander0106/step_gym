@@ -21,12 +21,15 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -39,6 +42,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 internal val CAPSULA = RoundedCornerShape(26.dp)
@@ -49,22 +53,32 @@ fun BotonPrincipal(
     alTocar: () -> Unit,
     modifier: Modifier = Modifier,
     icono: ImageVector? = null,
+    compacto: Boolean = false,
 ) {
-    Button(
-        onClick = alTocar,
-        modifier = modifier.fillMaxWidth().heightIn(min = 50.dp).cristalBoton(CAPSULA),
-        shape = CAPSULA,
-        colors = ButtonDefaults.buttonColors(
-            containerColor = Color.Transparent,
-            contentColor = LocalCristal.current.sobreBoton,
-        ),
-        elevation = null,
-    ) {
-        if (icono != null) {
-            Icon(icono, contentDescription = null, Modifier.size(20.dp))
-            Spacer(Modifier.width(8.dp))
+    // Sin esto Material lo estira a 48 dp. La zona que responde al toque sigue siendo de 48.
+    val minimo = if (compacto) 0.dp else LocalMinimumInteractiveComponentSize.current
+    CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides minimo) {
+        Button(
+            onClick = alTocar,
+            modifier = modifier
+                .fillMaxWidth()
+                .heightIn(min = if (compacto) 40.dp else 50.dp)
+                .cristalBoton(CAPSULA),
+            shape = CAPSULA,
+            contentPadding = if (compacto) PaddingValues(16.dp, 6.dp) else ButtonDefaults.ContentPadding,
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Color.Transparent,
+                contentColor = LocalCristal.current.sobreBoton,
+            ),
+            elevation = null,
+        ) {
+            if (icono != null) {
+                Icon(icono, contentDescription = null, Modifier.size(if (compacto) 16.dp else 20.dp))
+                Spacer(Modifier.width(if (compacto) 6.dp else 8.dp))
+            }
+            val letra = MaterialTheme.typography
+            Text(texto, style = if (compacto) letra.labelLarge else letra.titleMedium, textAlign = TextAlign.Center)
         }
-        Text(texto, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
     }
 }
 
@@ -86,20 +100,25 @@ fun BotonSecundario(texto: String, alTocar: () -> Unit, modifier: Modifier = Mod
 }
 
 @Composable
-fun Tarjeta(modifier: Modifier = Modifier, contenido: @Composable ColumnScope.() -> Unit) {
+fun Tarjeta(modifier: Modifier = Modifier, margen: Dp = 16.dp, contenido: @Composable ColumnScope.() -> Unit) {
     Surface(
         modifier = modifier.fillMaxWidth().cristalTarjeta(),
         color = Color.Transparent,
         contentColor = MaterialTheme.colorScheme.onSurface,
         shape = MaterialTheme.shapes.large,
     ) {
-        Column(Modifier.padding(16.dp), content = contenido)
+        Column(Modifier.padding(margen), content = contenido)
     }
 }
 
 @Composable
 fun Titulo(texto: String, modifier: Modifier = Modifier) {
     Text(texto, modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
+}
+
+@Composable
+fun BotonIcono(icono: ImageVector, descripcion: String, color: Color, alTocar: () -> Unit) {
+    IconButton(alTocar, Modifier.size(48.dp)) { Icon(icono, descripcion, Modifier.size(22.dp), tint = color) }
 }
 
 /** Fila que lleva a otra pantalla. */
@@ -145,15 +164,21 @@ fun FilaInterruptor(texto: String, activo: Boolean, alCambiar: (Boolean) -> Unit
     }
 }
 
-/** Opción de una lista de la que se elige una. */
+/** Opción de una lista de la que se elige una. Con [marca] va en verde y la muestra al final. */
 @Composable
-fun FilaOpcion(texto: String, elegida: Boolean, alElegir: () -> Unit, modifier: Modifier = Modifier) {
+fun FilaOpcion(
+    texto: String,
+    elegida: Boolean,
+    alElegir: () -> Unit,
+    modifier: Modifier = Modifier,
+    marca: String? = null,
+) {
     Surface(
         color = Color.Transparent,
         contentColor = MaterialTheme.colorScheme.onSurface,
         modifier = modifier
             .fillMaxWidth()
-            .cristalOpcion(elegida)
+            .cristalOpcion(elegida, marca != null)
             .clip(MaterialTheme.shapes.large)
             .selectable(elegida, role = Role.RadioButton, onClick = alElegir),
     ) {
@@ -170,18 +195,22 @@ fun FilaOpcion(texto: String, elegida: Boolean, alElegir: () -> Unit, modifier: 
                     tint = MaterialTheme.colorScheme.primary,
                 )
             }
+            if (marca != null) {
+                Text(marca, Modifier.padding(start = 4.dp), style = MaterialTheme.typography.labelMedium)
+            }
         }
     }
 }
 
 /** La elegida se tiñe y lleva el borde del color de la app. */
 @Composable
-internal fun Modifier.cristalOpcion(elegida: Boolean): Modifier {
-    if (!elegida) return cristalTarjeta()
+internal fun Modifier.cristalOpcion(elegida: Boolean, marcada: Boolean = false): Modifier {
+    if (!elegida && !marcada) return cristalTarjeta()
     val esquema = MaterialTheme.colorScheme
     val forma = MaterialTheme.shapes.large
-    val fondo = esquema.primary.copy(alpha = 0.16f).compositeOver(esquema.background)
-    return background(fondo, forma).border(1.5.dp, esquema.primary, forma)
+    val tinte = if (marcada) esquema.tertiary.copy(alpha = 0.24f) else esquema.primary.copy(alpha = 0.16f)
+    val fondo = background(tinte.compositeOver(esquema.background), forma)
+    return if (elegida) fondo.border(1.5.dp, esquema.primary, forma) else fondo
 }
 
 /** Botones de los que se elige uno. Con letra grande van uno debajo del otro. */

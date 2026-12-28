@@ -1,6 +1,7 @@
 package com.step_gym.dominio.contrato
 
 import com.step_gym.dominio.modelo.ColorApp
+import com.step_gym.dominio.modelo.EdicionRutina
 import com.step_gym.dominio.modelo.ModoApp
 import com.step_gym.dominio.modelo.PlanElegido
 import com.step_gym.dominio.modelo.Recordatorio
@@ -26,10 +27,20 @@ interface PreferenciasRepository {
 
     /** Null si nunca lo configuró. */
     val recordatorio: Flow<Recordatorio?>
+
+    /** Lo que cambió de la rutina de hoy, solo por esta vez. */
+    val edicion: Flow<EdicionRutina?>
+
+    /** Ejercicios que guardó en lugar de los del plan, por id de rutina. */
+    val propias: Flow<Map<String, List<String>>>
     suspend fun cambiarColor(color: ColorApp)
     suspend fun cambiarModo(modo: ModoApp)
     suspend fun cambiarUnidad(unidad: UnidadPeso)
     suspend fun elegirPlan(plan: PlanElegido)
+    suspend fun editarRutina(edicion: EdicionRutina?)
+
+    /** Con null vuelve a la del plan. */
+    suspend fun guardarRutina(rutinaId: String, ejercicios: List<String>?)
     suspend fun posponerNivel(sesiones: Int)
     suspend fun cambiarBloqueo(activo: Boolean)
     suspend fun cambiarDescanso(segundos: Int)
