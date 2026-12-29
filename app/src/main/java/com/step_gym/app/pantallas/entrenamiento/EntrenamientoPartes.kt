@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -21,15 +22,20 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.step_gym.app.R
 import com.step_gym.app.core.LocalUnidad
+import com.step_gym.app.core.diseno.BotonPaso
 import com.step_gym.app.core.diseno.CampoNumero
 import com.step_gym.app.core.diseno.Parrafo
 import com.step_gym.app.core.diseno.Tarjeta
@@ -96,6 +102,47 @@ private fun TextoSerie(estado: Entrenando) {
     )
 }
 
+/** Cuántas series hacer de este ejercicio. */
+@Composable
+internal fun CantidadSeries(estado: Entrenando, alMover: (Int) -> Unit, modifier: Modifier = Modifier) {
+    val nombre = stringResource(R.string.entreno_series)
+    val total = estado.seriesObjetivo
+    val leido = pluralStringResource(R.plurals.entreno_cantidad_series, total, total)
+    Row(
+        modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(
+            nombre.replaceFirstChar(Char::uppercase),
+            Modifier.weight(1f).clearAndSetSemantics {},
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        BotonPaso(
+            "−",
+            stringResource(R.string.entreno_bajar, nombre),
+            Modifier.widthIn(min = 56.dp),
+            activo = total > estado.seriesPosibles.first,
+        ) { alMover(-1) }
+        Text(
+            total.toString(),
+            Modifier.widthIn(min = 40.dp).semantics {
+                contentDescription = leido
+                liveRegion = LiveRegionMode.Polite
+            },
+            fontWeight = FontWeight.SemiBold,
+            style = MaterialTheme.typography.headlineSmall,
+            textAlign = TextAlign.Center,
+        )
+        BotonPaso(
+            "+",
+            stringResource(R.string.entreno_subir, nombre),
+            Modifier.widthIn(min = 56.dp),
+            activo = total < estado.seriesPosibles.last,
+        ) { alMover(1) }
+    }
+}
+
 @Composable
 internal fun CamposSerie(
     estado: Entrenando,
@@ -103,6 +150,7 @@ internal fun CamposSerie(
     alEscribirValor: (String) -> Unit,
     alMoverPeso: (Int) -> Unit,
     alMoverValor: (Int) -> Unit,
+    alMoverSeries: (Int) -> Unit,
 ) {
     val ejercicio = estado.ejercicio
     val enLibras = LocalUnidad.current == UnidadPeso.LB
@@ -149,6 +197,8 @@ internal fun CamposSerie(
                 valor(Modifier.weight(1f))
             }
         }
+        // Al corregir se cambia una serie, no cuántas son.
+        if (estado.corrigiendo == null) CantidadSeries(estado, alMoverSeries, Modifier.padding(top = 14.dp))
         estado.error?.let {
             Parrafo(
                 stringResource(

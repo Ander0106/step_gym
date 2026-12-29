@@ -2228,6 +2228,288 @@
           "valorObjetivo": 12
         }
       ]
+    },
+    {
+      "id": "grupos_espalda_a",
+      "nombre": "Espalda y tríceps",
+      "zona": "ESPALDA",
+      "ejercicios": [
+        {
+          "ejercicioId": "jalon_polea",
+          "series": 4,
+          "valorObjetivo": 8
+        },
+        {
+          "ejercicioId": "remo_mancuerna",
+          "series": 4,
+          "valorObjetivo": 8
+        },
+        {
+          "ejercicioId": "remo_sentado_polea",
+          "series": 3,
+          "valorObjetivo": 12
+        },
+        {
+          "ejercicioId": "remo_maquina",
+          "series": 3,
+          "valorObjetivo": 12
+        },
+        {
+          "ejercicioId": "extension_triceps_polea",
+          "series": 3,
+          "valorObjetivo": 10
+        },
+        {
+          "ejercicioId": "extension_triceps_mancuerna",
+          "series": 3,
+          "valorObjetivo": 10
+        },
+        {
+          "ejercicioId": "patada_triceps",
+          "series": 3,
+          "valorObjetivo": 12
+        }
+      ]
+    },
+    {
+      "id": "grupos_pecho_a",
+      "nombre": "Pecho y bíceps",
+      "zona": "PECHO",
+      "ejercicios": [
+        {
+          "ejercicioId": "press_pecho_maquina",
+          "series": 4,
+          "valorObjetivo": 8
+        },
+        {
+          "ejercicioId": "press_inclinado_mancuernas",
+          "series": 3,
+          "valorObjetivo": 10
+        },
+        {
+          "ejercicioId": "press_mancuernas_suelo",
+          "series": 3,
+          "valorObjetivo": 10
+        },
+        {
+          "ejercicioId": "aperturas_maquina",
+          "series": 3,
+          "valorObjetivo": 12
+        },
+        {
+          "ejercicioId": "curl_biceps_mancuerna",
+          "series": 4,
+          "valorObjetivo": 10
+        },
+        {
+          "ejercicioId": "curl_martillo",
+          "series": 3,
+          "valorObjetivo": 10
+        },
+        {
+          "ejercicioId": "curl_biceps_polea",
+          "series": 3,
+          "valorObjetivo": 12
+        }
+      ]
+    },
+    {
+      "id": "grupos_piernas_a",
+      "nombre": "Piernas y hombros",
+      "zona": "PIERNAS",
+      "ejercicios": [
+        {
+          "ejercicioId": "prensa_piernas",
+          "series": 4,
+          "valorObjetivo": 8
+        },
+        {
+          "ejercicioId": "peso_muerto_rumano",
+          "series": 4,
+          "valorObjetivo": 8
+        },
+        {
+          "ejercicioId": "extension_piernas",
+          "series": 3,
+          "valorObjetivo": 12
+        },
+        {
+          "ejercicioId": "curl_femoral_sentado",
+          "series": 3,
+          "valorObjetivo": 12
+        },
+        {
+          "ejercicioId": "elevacion_talones",
+          "series": 3,
+          "valorObjetivo": 12
+        },
+        {
+          "ejercicioId": "press_hombros_mancuernas",
+          "series": 3,
+          "valorObjetivo": 10
+        },
+        {
+          "ejercicioId": "elevaciones_laterales",
+          "series": 3,
+          "valorObjetivo": 12
+        }
+      ]
+    },
+    {
+      "id": "grupos_espalda_b",
+      "nombre": "Espalda y tríceps",
+      "zona": "ESPALDA",
+      "ejercicios": [
+        {
+          "ejercicioId": "remo_sentado_polea",
+          "series": 4,
+          "valorObjetivo": 12
+        },
+        {
+          "ejercicioId": "remo_maquina",
+          "series": 3,
+          "valorObjetivo": 12
+        },
+        {
+          "ejercicioId": "jalon_polea",
+          "series": 3,
+          "valorObjetivo": 8
+        },
+        {
+          "ejercicioId": "remo_mancuerna",
+          "series": 3,
+          "valorObjetivo": 8
+        },
+        {
+          "ejercicioId": "extension_triceps_mancuerna",
+          "series": 4,
+          "valorObjetivo": 10
+        },
+        {
+          "ejercicioId": "extension_triceps_polea",
+          "series": 3,
+          "valorObjetivo": 10
+        },
+        {
+          "ejercicioId": "patada_triceps",
+          "series": 3,
+          "valorObjetivo": 12
+        }
+      ]
+    },
+    {
+      "id": "grupos_pecho_b",
+      "nombre": "Pecho y bíceps",
+      "zona": "PECHO",
+      "ejercicios": [
+        {
+          "ejercicioId": "press_inclinado_mancuernas",
+          "series": 4,
+          "valorObjetivo": 10
+        },
+        {
+          "ejercicioId": "aperturas_maquina",
+          "series": 3,
+          "valorObjetivo": 12
+        },
+        {
+          "ejercicioId": "press_pecho_maquina",
+          "series": 3,
+          "valorObjetivo": 8
+        },
+        {
+          "ejercicioId": "flexiones_inclinadas",
+          "series": 3,
+          "valorObjetivo": 12
+        },
+        {
+          "ejercicioId": "curl_biceps_polea",
+          "series": 4,
+          "valorObjetivo": 12
+        },
+        {
+          "ejercicioId": "curl_martillo",
+          "series": 3,
+          "valorObjetivo": 10
+        },
+        {
+          "ejercicioId": "curl_biceps_mancuerna",
+          "series": 3,
+          "valorObjetivo": 10
+        }
+      ]
+    },
+    {
+      "id": "grupos_piernas_b",
+      "nombre": "Hombros y piernas",
+      "zona": "PIERNAS",
+      "ejercicios": [
+        {
+          "ejercicioId": "press_hombros_maquina",
+          "series": 4,
+          "valorObjetivo": 8
+        },
+        {
+          "ejercicioId": "elevaciones_laterales",
+          "series": 3,
+          "valorObjetivo": 12
+        },
+        {
+          "ejercicioId": "aperturas_inversas",
+          "series": 3,
+          "valorObjetivo": 12
+        },
+        {
+          "ejercicioId": "sentadilla_mancuerna",
+          "series": 4,
+          "valorObjetivo": 10
+        },
+        {
+          "ejercicioId": "curl_femoral_acostado",
+          "series": 3,
+          "valorObjetivo": 12
+        },
+        {
+          "ejercicioId": "elevacion_cadera_banco",
+          "series": 3,
+          "valorObjetivo": 12
+        },
+        {
+          "ejercicioId": "elevacion_talones_sentado",
+          "series": 3,
+          "valorObjetivo": 15
+        }
+      ]
+    },
+    {
+      "id": "libre_1",
+      "nombre": "Día 1",
+      "ejercicios": []
+    },
+    {
+      "id": "libre_2",
+      "nombre": "Día 2",
+      "ejercicios": []
+    },
+    {
+      "id": "libre_3",
+      "nombre": "Día 3",
+      "ejercicios": []
+    },
+    {
+      "id": "libre_4",
+      "nombre": "Día 4",
+      "ejercicios": []
+    },
+    {
+      "id": "libre_5",
+      "nombre": "Día 5",
+      "ejercicios": []
+    },
+    {
+      "id": "libre_6",
+      "nombre": "Día 6",
+      "ejercicios": []
     }
   ],
   "planes": [
@@ -2267,6 +2549,30 @@
         "espalda_2",
         "hombros_2",
         "brazos_2"
+      ]
+    },
+    {
+      "nivel": 3,
+      "modo": "GRUPOS",
+      "rutinas": [
+        "grupos_espalda_a",
+        "grupos_pecho_a",
+        "grupos_piernas_a",
+        "grupos_espalda_b",
+        "grupos_pecho_b",
+        "grupos_piernas_b"
+      ]
+    },
+    {
+      "nivel": 3,
+      "modo": "LIBRE",
+      "rutinas": [
+        "libre_1",
+        "libre_2",
+        "libre_3",
+        "libre_4",
+        "libre_5",
+        "libre_6"
       ]
     }
   ]

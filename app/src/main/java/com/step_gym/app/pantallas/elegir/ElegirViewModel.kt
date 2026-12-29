@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.step_gym.app.pantallas.hoy.EditorRutina
 import com.step_gym.dominio.contrato.CatalogoRepository
+import com.step_gym.dominio.contrato.PreferenciasRepository
 import com.step_gym.dominio.contrato.Reloj
 import com.step_gym.dominio.contrato.SesionRepository
 import com.step_gym.dominio.modelo.Ejercicio
@@ -20,6 +21,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -33,6 +35,8 @@ enum class Reciente { HOY, AYER }
 data class EjercicioZona(val ejercicio: Ejercicio, val lugar: Lugar, val reciente: Reciente?)
 
 data class ElegirEstado(
+    /** Nombre del día libre que está armando. Null si suma a la rutina de hoy. */
+    val dia: String?,
     val zona: Zona,
     /** La entrenó hoy o ayer. */
     val reciente: Boolean,
@@ -52,11 +56,13 @@ class ElegirViewModel @Inject constructor(
     private val sesiones: SesionRepository,
     private val catalogo: CatalogoRepository,
     private val editor: EditorRutina,
+    private val preferencias: PreferenciasRepository,
     private val reloj: Reloj,
     private val guardado: SavedStateHandle,
 ) : ViewModel() {
     private val zonaElegida = guardado.getStateFlow<String?>(ZONA, null)
     private val elegidos = guardado.getStateFlow(ELEGIDOS, arrayListOf<String>())
+    private val diaId: String? = guardado[DIA]
     private var agregando = false
 
     /** Null mientras carga. Empieza en la primera zona descansada que no esté en la rutina. */
@@ -64,7 +70,8 @@ class ElegirViewModel @Inject constructor(
         combine(zonaElegida, elegidos, editor.dia, ::Triple).mapLatest { (zonaElegida, elegidos, dia) ->
             val catalogo = catalogo.catalogo()
             val hoy = reloj.hoy()
-            val ultimas = dia.terminadas.filter { it.fecha >= inicioDelDescanso(hoy) }
+            // El descanso solo importa para lo que se hace hoy.
+            val ultimas = dia.terminadas.filter { diaId == null && it.fecha >= inicioDelDescanso(hoy) }
                 .mapNotNull { sesiones.sesion(it.id) }
             val recientes = zonasRecientes(catalogo, ultimas, hoy)
             // De la más reciente a la más antigua: vale la última vez que lo hizo.
@@ -72,13 +79,14 @@ class ElegirViewModel @Inject constructor(
                 sesion.ejercicios.filter { it.series.isNotEmpty() }
                     .map { it.ejercicioId to if (sesion.fecha == hoy) Reciente.HOY else Reciente.AYER }
             }.toMap()
-            val enLaRutina = dia.hoy.ids
-            val zonasDeHoy = enLaRutina.mapNotNull { catalogo.ejercicio(it)?.zona }.toSet()
+            val enLaRutina = if (diaId == null) dia.hoy.ids else emptyList()
+            val zonasDeHoy = (if (diaId == null) enLaRutina else elegidos).mapNotNull { catalogo.ejercicio(it)?.zona }.toSet()
             val zona = zonaElegida?.let(Zona::valueOf)
                 ?: Zona.entries.firstOrNull { it !in recientes && it !in zonasDeHoy }
                 ?: Zona.entries.first()
-            val nivel = dia.plan?.nivel ?: PlanElegido.PRINCIPIANTE
+            val nivel = if (diaId != null) PlanElegido.INTERMEDIO else dia.plan?.nivel ?: PlanElegido.PRINCIPIANTE
             ElegirEstado(
+                dia = diaId?.let(catalogo::rutina)?.nombre,
                 zona = zona,
                 reciente = zona in recientes,
                 zonasDeHoy = zonasDeHoy,
@@ -99,6 +107,16 @@ class ElegirViewModel @Inject constructor(
         }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
+    init {
+        // Al armar un día, parte de lo que ya tenía.
+        if (diaId != null && guardado.get<Boolean>(CARGADO) != true) {
+            viewModelScope.launch {
+                guardado[ELEGIDOS] = ArrayList(preferencias.propias.first()[diaId].orEmpty())
+                guardado[CARGADO] = true
+            }
+        }
+    }
+
     fun verZona(zona: Zona) {
         guardado[ZONA] = zona.name
     }
@@ -117,7 +135,7 @@ class ElegirViewModel @Inject constructor(
         agregando = true
         viewModelScope.launch {
             try {
-                editor.cambiar { it + nuevos }
+                if (diaId == null) editor.cambiar { it + nuevos } else preferencias.guardarRutina(diaId, nuevos)
                 alAgregar()
             } finally {
                 agregando = false
@@ -125,8 +143,11 @@ class ElegirViewModel @Inject constructor(
         }
     }
 
-    private companion object {
-        const val ZONA = "zona"
-        const val ELEGIDOS = "elegidos"
+    companion object {
+        /** Id de la rutina libre que se arma. */
+        const val DIA = "dia"
+        private const val CARGADO = "cargado"
+        private const val ZONA = "zona"
+        private const val ELEGIDOS = "elegidos"
     }
 }

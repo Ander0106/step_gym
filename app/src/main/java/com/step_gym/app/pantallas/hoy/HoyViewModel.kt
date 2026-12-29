@@ -88,7 +88,7 @@ class HoyViewModel @Inject constructor(
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     fun empezar(alEmpezar: () -> Unit) {
-        val rutina = siguiente ?: return
+        val rutina = siguiente?.takeIf { it.ejercicios.isNotEmpty() } ?: return
         if (empezando) return
         empezando = true
         viewModelScope.launch {
@@ -103,6 +103,10 @@ class HoyViewModel @Inject constructor(
 
     fun quitar(ids: List<String>) {
         viewModelScope.launch { editor.cambiar { it - ids.toSet() } }
+    }
+
+    fun ordenar(ids: List<String>) {
+        viewModelScope.launch { editor.ordenar(ids) }
     }
 
     fun guardar() {
@@ -127,7 +131,10 @@ class HoyViewModel @Inject constructor(
         fun gruposDe(ids: List<String>) = ids.mapNotNull { catalogo.ejercicio(it)?.grupo }.distinct()
         val grupos = gruposDe(deHoy.ids)
         val original = catalogo.rutina(rutina.id) ?: rutina
-        val mismoNombre = if (original.zona == null) {
+        val mismoNombre = if (original.ejercicios.isEmpty()) {
+            // "Día 1" no dice qué toca: se ven los músculos, salvo que todavía no haya ninguno.
+            grupos.isEmpty()
+        } else if (original.zona == null) {
             original.sigueSiendo(deHoy.ids, catalogo)
         } else {
             grupos.toSet() == gruposDe(original.ids).toSet()

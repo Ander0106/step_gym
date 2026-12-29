@@ -24,7 +24,7 @@ data class Recordatorio(
                 2 -> setOf(DayOfWeek.MONDAY, DayOfWeek.THURSDAY)
                 3 -> setOf(DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY, DayOfWeek.FRIDAY)
                 4 -> setOf(DayOfWeek.MONDAY, DayOfWeek.TUESDAY, DayOfWeek.THURSDAY, DayOfWeek.FRIDAY)
-                else -> DayOfWeek.entries.take(5).toSet()
+                else -> DayOfWeek.entries.take(cantidad).toSet()
             },
         )
     }

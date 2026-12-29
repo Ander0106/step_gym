@@ -18,6 +18,7 @@ sealed interface EntrenamientoEstado {
         val totalEjercicios: Int,
         val series: List<Serie>,
         val seriesObjetivo: Int,
+        val seriesPosibles: IntRange,
         val valorObjetivo: Int,
         val ultimaVez: Registro?,
         val sugerencia: Sugerencia,

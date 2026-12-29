@@ -131,6 +131,12 @@ class EntrenamientoViewModel @Inject constructor(
         editar { it.copy(valor = ((it.valor.toIntOrNull() ?: 0) + sentido * paso).coerceIn(1, 999).toString()) }
     }
 
+    /** Solo cambia este ejercicio y este entrenamiento. */
+    fun moverSeries(sentido: Int) {
+        val id = base?.sesion?.actual?.id ?: return
+        viewModelScope.launch { sesiones.moverSeries(id, sentido) }
+    }
+
     /** Guarda la serie nueva o, si se está corrigiendo una, su cambio. */
     fun guardarSerie() {
         val base = base ?: return
@@ -317,6 +323,7 @@ class EntrenamientoViewModel @Inject constructor(
             totalEjercicios = sesion.ejercicios.size,
             series = enSesion.series,
             seriesObjetivo = enSesion.seriesObjetivo,
+            seriesPosibles = enSesion.seriesPosibles,
             valorObjetivo = enSesion.valorObjetivo,
             ultimaVez = ultimaVez,
             sugerencia = sugerencia,

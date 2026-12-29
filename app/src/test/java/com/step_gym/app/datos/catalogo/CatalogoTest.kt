@@ -1,6 +1,7 @@
 package com.step_gym.app.datos.catalogo
 
 import com.step_gym.app.core.diseno.figura.DIBUJOS
+import com.step_gym.dominio.modelo.ModoPlan
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -23,7 +24,7 @@ class CatalogoTest {
                 assertEquals("${plan.modo} ${plan.nivel}, día ${i + 1}", emptySet<String>(), hoy intersect ids[(i + 1) % ids.size].toSet())
             }
         }
-        assertEquals(4, catalogo.planes.size)
+        assertEquals(6, catalogo.planes.size)
     }
 
     @Test
@@ -39,7 +40,7 @@ class CatalogoTest {
 
     @Test
     fun `cada dia tiene los ejercicios que pidio el instructor`() {
-        catalogo.planes.forEach { plan ->
+        catalogo.planes.filter { it.modo != ModoPlan.LIBRE }.forEach { plan ->
             val esperados = if (plan.nivel == 1) 6 else 7
             plan.rutinas.forEach { id ->
                 val ids = catalogo.rutina(id)!!.ejercicios.map { it.ejercicioId }

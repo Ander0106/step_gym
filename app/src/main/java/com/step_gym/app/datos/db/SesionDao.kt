@@ -101,6 +101,18 @@ interface SesionDao {
     )
     suspend fun cambiarEsfuerzo(id: String, esfuerzo: Int)
 
+    /** No hace nada si quedaría fuera de 1 a [maximo] o por debajo de las series anotadas. */
+    @Query(
+        """
+        UPDATE sesion_ejercicio SET series_objetivo = series_objetivo + :cambio
+        WHERE id = :id
+          AND sesion_id IN (SELECT id FROM sesion WHERE estado = 'EN_CURSO')
+          AND series_objetivo + :cambio BETWEEN 1 AND :maximo
+          AND series_objetivo + :cambio >= (SELECT COUNT(*) FROM serie r WHERE r.sesion_ejercicio_id = :id)
+        """,
+    )
+    suspend fun moverSeries(id: String, cambio: Int, maximo: Int)
+
     /** Recuerda el ejercicio del plan. Al volver a él, deja de ser un reemplazo. */
     @Query(
         """
@@ -186,10 +198,14 @@ interface SesionDao {
             }
         }
         // Sigue en el mismo ejercicio; si se quitó o ya estaba completo, pasa al primero que falte.
-        val actualId = antes.find { it.orden == ordenActual(sesionId) }?.id
+        val actual = ordenActual(sesionId)
+        val actualId = antes.find { it.orden == actual }?.id
         val falta = lista.map { (hechas[it.id] ?: 0) < it.seriesObjetivo }
         val mismo = lista.indexOfFirst { it.id == actualId }.takeIf { it >= 0 && falta[it] }
-        cambiarOrden(mismo ?: falta.indexOf(true).takeIf { it >= 0 } ?: lista.lastIndex)
+        // Si solo cambió el orden, toca el primero que falte, sin volver a los que ya había pasado.
+        val soloOrden = sobran.isEmpty() && lista.size == antes.size
+        val adelantado = lista.indices.firstOrNull { soloOrden && falta[it] && lista[it].orden >= actual }
+        cambiarOrden(adelantado ?: mismo ?: falta.indexOf(true).takeIf { it >= 0 } ?: lista.lastIndex)
         cambiarRutina(sesionId, rutinaId)
     }
 

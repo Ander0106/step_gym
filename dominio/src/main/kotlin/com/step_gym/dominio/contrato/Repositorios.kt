@@ -41,6 +41,9 @@ interface SesionRepository {
     /** Cambia una serie ya guardada del entrenamiento en curso. No toca el descanso. */
     suspend fun corregirSerie(ejercicioSesionId: String, numero: Int, peso: Peso?, valor: Int)
 
+    /** Suma o quita series por hacer en el entrenamiento en curso. No baja de las ya anotadas. */
+    suspend fun moverSeries(ejercicioSesionId: String, cambio: Int)
+
     suspend fun marcarEsfuerzo(ejercicioSesionId: String, esfuerzo: Esfuerzo)
 
     /** Cambia el ejercicio por otra opción. Solo si todavía no tiene series. */

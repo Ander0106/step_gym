@@ -8,10 +8,6 @@ import com.step_gym.dominio.modelo.Sesion
 import com.step_gym.dominio.modelo.Zona
 import java.time.LocalDate
 
-/** Con cuerpo completo desde estos días se hacen menos series, porque cada músculo se repite más. */
-private const val DIAS_DE_CARGA_REPARTIDA = 4
-private const val SERIES_REPARTIDAS = 2
-
 /**
  * Próximas rutinas, una por día de la semana elegida. Sigue el orden del plan desde la última
  * hecha, no el día del calendario: faltar un día no hace perder ninguna. [hechas] va de la más
@@ -19,6 +15,8 @@ private const val SERIES_REPARTIDAS = 2
  */
 fun proximasRutinas(catalogo: Catalogo, elegido: PlanElegido, hechas: List<String>): List<Rutina> {
     val ids = catalogo.plan(elegido.modo, elegido.nivel).rutinas
+        // En el modo libre hay una rutina por cada día elegido.
+        .let { if (elegido.modo == ModoPlan.LIBRE) it.take(elegido.dias) else it }
     val zonas = ids.map { catalogo.rutina(it)?.zona }
     val inicio = hechas.asReversed().fold(0) { toca, hecha ->
         val zona = catalogo.rutina(hecha)?.zona
@@ -29,7 +27,7 @@ fun proximasRutinas(catalogo: Catalogo, elegido: PlanElegido, hechas: List<Strin
         }
     }
     return List(elegido.dias) { i ->
-        checkNotNull(catalogo.rutina(ids[(inicio + i) % ids.size])).ajustada(elegido).agrupada(catalogo)
+        checkNotNull(catalogo.rutina(ids[(inicio + i) % ids.size])).agrupada(catalogo)
     }
 }
 
@@ -46,8 +44,3 @@ fun zonasRecientes(catalogo: Catalogo, sesiones: List<Sesion>, hoy: LocalDate): 
         .filter { it.series.isNotEmpty() }
         .mapNotNull { catalogo.ejercicio(it.ejercicioId)?.zona }
         .toSet()
-
-private fun Rutina.ajustada(elegido: PlanElegido): Rutina {
-    if (elegido.modo != ModoPlan.CUERPO_COMPLETO || elegido.dias < DIAS_DE_CARGA_REPARTIDA) return this
-    return copy(ejercicios = ejercicios.map { it.copy(series = minOf(it.series, SERIES_REPARTIDAS)) })
-}

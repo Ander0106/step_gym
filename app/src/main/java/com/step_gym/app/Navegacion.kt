@@ -42,6 +42,7 @@ import com.step_gym.app.pantallas.datos.DatosPantalla
 import com.step_gym.app.pantallas.ejercicio.EjercicioPantalla
 import com.step_gym.app.pantallas.ejercicio.EjercicioViewModel
 import com.step_gym.app.pantallas.elegir.ElegirPantalla
+import com.step_gym.app.pantallas.elegir.ElegirViewModel
 import com.step_gym.app.pantallas.entrenamiento.EntrenamientoPantalla
 import com.step_gym.app.pantallas.hoy.HoyPantalla
 import com.step_gym.app.pantallas.medir.MedirPantalla
@@ -61,7 +62,7 @@ private object Rutas {
     const val COLOR = "color"
     const val INICIO = "inicio"
     const val PLAN = "plan?${PlanViewModel.NIVEL}={${PlanViewModel.NIVEL}}"
-    const val ELEGIR = "elegir"
+    const val ELEGIR = "elegir?${ElegirViewModel.DIA}={${ElegirViewModel.DIA}}"
     const val PROGRESO = "progreso"
     const val MEDIR = "medir"
     const val AJUSTES = "ajustes"
@@ -72,6 +73,7 @@ private object Rutas {
     val PRIVADAS = setOf(PROGRESO, MEDIR)
 
     fun plan(nivel: Int) = "plan?${PlanViewModel.NIVEL}=$nivel"
+    fun elegirDia(rutinaId: String) = "elegir?${ElegirViewModel.DIA}=$rutinaId"
     fun resumen(sesionId: String) = "resumen/$sesionId"
     fun ejercicio(id: String) = "ejercicio/$id"
 }
@@ -94,7 +96,7 @@ fun Navegacion() {
                 alEntrenar = { control.abrir(Rutas.ENTRENAMIENTO) },
                 alVerResumen = { control.abrir(Rutas.resumen(it)) },
                 alVerEjercicio = { control.abrir(Rutas.ejercicio(it)) },
-                alElegirMusculo = { control.abrir(Rutas.ELEGIR) },
+                alElegirMusculo = { control.abrir("elegir") },
                 alSubirNivel = { control.abrir(Rutas.plan(PlanElegido.EN_PROGRESO)) },
                 alFaltarPlan = { control.reemplazarPor(Rutas.INICIO, Rutas.HOY) },
             )
@@ -119,10 +121,16 @@ fun Navegacion() {
             )
         }
         composable(Rutas.INICIO) {
-            InicioPantalla(alTerminar = { control.reemplazarPor(Rutas.HOY, Rutas.INICIO) })
+            InicioPantalla(
+                alTerminar = { control.reemplazarPor(Rutas.HOY, Rutas.INICIO) },
+                alArmarDia = { control.abrir(Rutas.elegirDia(it)) },
+            )
         }
         composable(Rutas.PLAN, listOf(navArgument(PlanViewModel.NIVEL) { nullable = true })) { entrada ->
-            PlanPantalla(alVolver = { control.cerrar(entrada) })
+            PlanPantalla(
+                alVolver = { control.cerrar(entrada) },
+                alArmarDia = { control.abrir(Rutas.elegirDia(it)) },
+            )
         }
         composable(Rutas.PROGRESO) {
             ProgresoPantalla(
@@ -150,10 +158,11 @@ fun Navegacion() {
                 alBorrarTodo = { control.navigate(Rutas.HOY) { popUpTo(Rutas.HOY) { inclusive = true } } },
             )
         }
-        composable(Rutas.ELEGIR) {
+        composable(Rutas.ELEGIR, listOf(navArgument(ElegirViewModel.DIA) { nullable = true })) { entrada ->
+            // Vuelve a Hoy, o al plan si estaba armando un día.
             ElegirPantalla(
-                alVolver = control::volverAHoy,
-                alAgregar = control::volverAHoy,
+                alVolver = { control.cerrar(entrada) },
+                alAgregar = { control.cerrar(entrada) },
                 alVerEjercicio = { control.abrir(Rutas.ejercicio(it)) },
             )
         }

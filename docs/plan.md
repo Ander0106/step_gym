@@ -1,6 +1,8 @@
 # Plan de Step_Gym
 
-Estado: aprobado, solo Android. Etapas 1 y 2 construidas y probadas en emulador. Etapas 3 y 4 construidas, con pruebas automáticas y sin revisión visual. La cámara todavía no se probó en un teléfono. Etapa 5: listos los 40 ejercicios, las fuentes, los recordatorios, la revisión automática de accesibilidad y las guías; el instructor Gabriel revisó todo el contenido el 2026-12-26; **falta la prueba con usuarios**. Falta completar un entrenamiento real en un teléfono.
+Estado (2026-12-28): la app está construida y en prueba con usuarios; sus comentarios entran como cambios en [requisitos.md](requisitos.md). Las vistas actuales están en [CLAUDE.md](../CLAUDE.md).
+
+Detalle por etapa: etapas 1 y 2 construidas y probadas en emulador. Etapas 3 y 4 construidas, con pruebas automáticas y sin revisión visual. La cámara todavía no se probó en un teléfono. Etapa 5: listos los 40 ejercicios, las fuentes, los recordatorios, la revisión automática de accesibilidad y las guías; el instructor Gabriel revisó todo el contenido el 2026-12-26; **la prueba con usuarios ya empezó**. Falta completar un entrenamiento real en un teléfono.
 
 ## 1. Qué construimos
 
@@ -8,7 +10,7 @@ Una app que le dice al principiante **qué hacer hoy, cómo hacerlo y con cuánt
 
 - **Usuarios:** quien recién empieza y quien lleva unos meses pero sigue con dudas.
 - **Referencia visual:** `diseno/cristal-solido-normal.png` y `diseno/cristal-solido-oscuro.png` (cristal líquido sobre fondo sólido, elegido el 2026-12-26).
-- **Referencia de comportamiento:** `prototipo/index.html`.
+- **Referencia de comportamiento:** la propia app y [requisitos.md](requisitos.md). `prototipo/` ya no se usa.
 
 ### Decisiones ya tomadas
 
@@ -59,9 +61,9 @@ Cómo quedaron en la app (`Progresion.kt`), para que el entrenador las revise:
 |---|---|---|---|
 | **1. Principiante** | Nunca entrenó, o lo dejó hace mucho | Cuerpo completo, 2 o 3 días, máquinas y movimientos simples | Guía cada paso y decide por la persona |
 | **2. En progreso** | Entrena seguido y ya domina lo básico | Más ejercicios libres y variantes, 3 o 4 días | Explica por qué y ofrece opciones |
-| **3. Intermedio** | Lleva tiempo constante y progresa más lento | Reparto por músculos, 4 días o más | Da más control y menos explicaciones |
+| **3. Intermedio** | Lleva tiempo constante y progresa más lento | Grupos musculares o Libre, de 2 a 6 días | Combina músculos o arma su propia rutina |
 
-- La versión 1 incluye los niveles 1 y 2. El 3 se agrega después, y un nivel avanzado solo si los usuarios lo piden.
+- Están los tres niveles. El 3 se agregó el 2026-12-28 y **falta que lo revise el instructor**. Un nivel avanzado, solo si los usuarios lo piden.
 - El nivel inicial sale del cuestionario: constancia reciente y ejercicios que sabe hacer. No se le pide a la persona que se clasifique sola.
 - Para subir de nivel cuentan las sesiones completadas, la constancia y la técnica, no solo el tiempo. Los valores exactos los define el entrenador.
 - La app **propone** subir y la persona decide. También puede bajar sin perder su historial.
@@ -73,13 +75,20 @@ La persona elige el modo y los días (de 2 a 5, empieza en 5). Puede cambiarlos 
 
 | Modo | Cómo se turna | Series por ejercicio |
 |---|---|---|
-| **Cuerpo completo** | Rutinas A y B, sin repetir ejercicios de un día al otro | 3 con 2 o 3 días; 2 con 4 o 5 días |
+| **Cuerpo completo** | Rutinas A y B, sin repetir ejercicios de un día al otro | 3 |
 | **Un músculo por día** | Piernas y abdomen, pecho y tríceps, espalda y abdomen, hombros y abdomen, brazos | 3 |
 
 - Cada día tiene 6 ejercicios en el nivel 1 y 7 en el nivel 2, como pidió el instructor.
 - El descanso entre series se elige en Ajustes: 60, 90, 120 o 150 segundos. Empieza en 90.
 - El plan sigue el orden de las rutinas, no el calendario: si falta un día, continúa donde quedó.
-- Con 4 o 5 días, cuerpo completo baja a 2 series. El instructor lo aprobó.
+- Siempre se empieza con 3 series, y cada persona las cambia al entrenar (R52). Hasta el 2026-12-28, cuerpo completo con 4 o 5 días bajaba a 2, aprobado por el instructor: falta avisarle del cambio.
+
+### Nivel 3, intermedio
+
+De 2 a 6 días, con dos modos. Se elige en la bienvenida o en Mi plan: la app todavía no propone subir del 2 al 3.
+
+- **Grupos musculares:** espalda y tríceps, pecho y bíceps, piernas y hombros. Son 6 rutinas de 7 ejercicios: con 6 días, cada grupo se trabaja dos veces por semana. La segunda vuelta cambia el orden y parte de los ejercicios. Cada ejercicio tiene siempre la misma meta de repeticiones, para que la sugerencia de peso siga sirviendo.
+- **Libre:** la persona arma cada día, desde Mi plan o desde Hoy cuando le toca. Se turnan solo los días elegidos. Lo que cambia antes de empezar queda guardado; con el entrenamiento abierto vale por hoy, salvo que elija guardarlo.
 
 ### Nivel 2 y Elegir músculo
 

@@ -45,7 +45,7 @@ class PreferenciasDataStoreRepository @Inject constructor(
         val dias = p[DIAS]?.takeIf { it in PlanElegido.DIAS }
         // Los planes guardados antes de que hubiera niveles son de principiante.
         val nivel = p[NIVEL]?.takeIf { it in PlanElegido.NIVELES } ?: PlanElegido.PRINCIPIANTE
-        if (modo == null || objetivo == null || dias == null) null else PlanElegido(objetivo, modo, dias, nivel)
+        if (modo == null || objetivo == null || dias == null) null else PlanElegido(objetivo, modo, dias, nivel).valido()
     }.distinctUntilChanged()
 
     override val proponerNivelDesde: Flow<Int> = datos.map { it[PROPONER_DESDE] ?: 0 }.distinctUntilChanged()

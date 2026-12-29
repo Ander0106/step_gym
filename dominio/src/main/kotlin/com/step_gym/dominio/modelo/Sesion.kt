@@ -20,6 +20,13 @@ data class EjercicioSesion(
     val reemplazaA: String? = null,
 ) {
     val completo get() = series.size >= seriesObjetivo
+
+    /** Cuántas series se pueden pedir: nunca menos que las ya anotadas. */
+    val seriesPosibles get() = maxOf(1, series.size)..MAXIMO_SERIES
+
+    companion object {
+        const val MAXIMO_SERIES = 10
+    }
 }
 
 data class Sesion(

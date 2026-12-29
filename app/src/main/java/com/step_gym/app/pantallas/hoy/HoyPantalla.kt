@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -27,6 +28,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -36,14 +38,19 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.step_gym.app.R
@@ -62,7 +69,7 @@ import com.step_gym.app.core.diseno.fondoGrupo
 import com.step_gym.app.core.textoFecha
 import com.step_gym.app.core.textoSeries
 import com.step_gym.app.pantallas.elegir.nombre
-import com.step_gym.dominio.modelo.Grupo
+import com.step_gym.app.pantallas.elegir.nombresDe
 import com.step_gym.dominio.modelo.Zona
 
 @Composable
@@ -93,6 +100,7 @@ fun HoyPantalla(
                 alSubirNivel = alSubirNivel,
                 alPosponerNivel = viewModel::posponerNivel,
                 alQuitar = viewModel::quitar,
+                alOrdenar = viewModel::ordenar,
                 alGuardar = viewModel::guardar,
                 alRestaurar = viewModel::restaurar,
             )
@@ -111,12 +119,32 @@ private fun Contenido(
     alSubirNivel: () -> Unit,
     alPosponerNivel: () -> Unit,
     alQuitar: (List<String>) -> Unit,
+    alOrdenar: (List<String>) -> Unit,
     alGuardar: () -> Unit,
     alRestaurar: () -> Unit,
 ) {
     var editando by rememberSaveable { mutableStateOf(false) }
+    // El orden que se ve mientras se arrastra. Al soltar se guarda y vuelve en el estado.
+    var orden by remember(estado.paradas) { mutableStateOf(estado.paradas) }
+    val bloques = orden.bloques()
+    val actualId = estado.actual?.let { estado.paradas.getOrNull(it)?.ejercicio?.id }
+    val fondo = fondoGrupo(MaterialTheme.colorScheme)
+    val lista = rememberLazyListState()
+    fun guardarOrden() = alOrdenar(orden.map { it.ejercicio.id })
+    fun mover(id: String, sentido: Int) {
+        orden = orden.moviendo(id, sentido)
+        guardarOrden()
+    }
+    val arrastre = recordarArrastre(
+        lista = lista,
+        vecino = { id, sentido -> orden.vecino(id, sentido)?.ejercicio?.id },
+        intercambiar = { id, sentido -> orden = orden.moviendo(id, sentido) },
+        alSoltar = ::guardarOrden,
+    )
     LazyColumn(
-        Modifier.fillMaxSize().padding(top = margen.calculateTopPadding()),
+        Modifier.fillMaxSize().padding(top = margen.calculateTopPadding()).arrastrable(arrastre),
+        state = lista,
+        userScrollEnabled = arrastre.id == null,
         // El contenido pasa por detrás de la barra, pero lo último queda por encima.
         // Los grupos salen un poco hacia los costados, para no angostar los ejercicios.
         contentPadding = PaddingValues(
@@ -159,6 +187,13 @@ private fun Contenido(
                         { editando = !editando },
                     )
                 }
+                if (editando) {
+                    Text(
+                        stringResource(R.string.hoy_mover_ayuda),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
                 estado.pausa?.let {
                     Tarjeta {
                         Titulo(stringResource(R.string.hoy_vuelta))
@@ -189,60 +224,98 @@ private fun Contenido(
                             { alVerResumen(id) },
                             Modifier.padding(vertical = 10.dp),
                         )
-                        BotonSecundario(stringResource(R.string.hoy_otra_vez), alEmpezar, Modifier.fillMaxWidth())
+                        if (estado.paradas.isNotEmpty()) {
+                            BotonSecundario(stringResource(R.string.hoy_otra_vez), alEmpezar, Modifier.fillMaxWidth())
+                        }
                     }
                 }
             }
         }
-        itemsIndexed(estado.paradas, key = { _, parada -> parada.ejercicio.id }) { i, parada ->
-            val grupo = parada.ejercicio.grupo
-            val primera = i == 0 || estado.paradas[i - 1].ejercicio.grupo != grupo
-            val ultima = i == estado.paradas.lastIndex || estado.paradas[i + 1].ejercicio.grupo != grupo
-            // Cada renglón pinta su parte del fondo, y juntos se ven como un solo bloque por músculo.
-            Column(
-                Modifier
-                    .padding(top = if (primera) 14.dp else 0.dp)
-                    .background(
-                        fondoGrupo(MaterialTheme.colorScheme),
-                        RoundedCornerShape(
-                            topStart = if (primera) ESQUINA else 0.dp,
-                            topEnd = if (primera) ESQUINA else 0.dp,
-                            bottomStart = if (ultima) ESQUINA else 0.dp,
-                            bottomEnd = if (ultima) ESQUINA else 0.dp,
-                        ),
-                    )
-                    .padding(horizontal = MARGEN_GRUPO)
-                    .padding(top = if (primera) 8.dp else 0.dp, bottom = if (ultima) 8.dp else 0.dp),
-            ) {
-                if (primera) {
-                    val delGrupo = estado.paradas.drop(i).takeWhile { it.ejercicio.grupo == grupo }
-                    val sobran = delGrupo.filterNot { it.fija }.map { it.ejercicio.id }
+        if (estado.paradas.isEmpty()) {
+            item {
+                Box(Modifier.padding(MARGEN_GRUPO, 18.dp, MARGEN_GRUPO, 0.dp)) {
+                    Tarjeta {
+                        Titulo(stringResource(R.string.libre_armar, estado.rutina))
+                        Parrafo(stringResource(R.string.hoy_libre_texto), Modifier.padding(vertical = 8.dp))
+                        BotonPrincipal(stringResource(R.string.hoy_libre_elegir), alElegirMusculo)
+                    }
+                }
+            }
+        }
+        bloques.forEachIndexed { b, bloque ->
+            item(key = "grupo-$b") {
+                val sobran = bloque.filterNot { it.fija }.map { it.ejercicio.id }
+                Box(
+                    Modifier
+                        .padding(top = 14.dp)
+                        .background(fondo, RoundedCornerShape(topStart = ESQUINA, topEnd = ESQUINA))
+                        .padding(horizontal = MARGEN_GRUPO)
+                        .padding(top = 8.dp),
+                ) {
                     CabeceraGrupo(
-                        nombre = stringResource(grupo.nombre),
-                        zona = parada.ejercicio.zona,
-                        cantidad = delGrupo.size,
+                        nombre = stringResource(bloque.first().ejercicio.grupo.nombre),
+                        zona = bloque.first().ejercicio.zona,
+                        cantidad = bloque.size,
                         // Siempre queda al menos un ejercicio.
                         alQuitar = { alQuitar(sobran) }
-                            .takeIf { editando && sobran.size > 1 && sobran.size < estado.paradas.size },
+                            .takeIf { editando && sobran.size > 1 && sobran.size < orden.size },
                     )
                 }
-                ParadaCamino(
-                    parada = parada,
-                    alQuitar = { alQuitar(listOf(parada.ejercicio.id)) }
-                        .takeIf { editando && !parada.fija && estado.paradas.size > 1 },
-                    editando = editando,
-                    actual = i == estado.actual && !editando,
-                    subtitulo = if (estado.enCurso) {
-                        stringResource(R.string.entreno_posicion, i + 1, estado.paradas.size)
-                    } else {
-                        stringResource(R.string.hoy_primer_ejercicio)
-                    },
-                    boton = stringResource(if (estado.enCurso) R.string.hoy_continuar else R.string.hoy_empezar),
-                    primera = primera,
-                    ultima = ultima,
-                    alEmpezar = alEmpezar,
-                    alVerEjercicio = { alVerEjercicio(parada.ejercicio.id) },
-                )
+            }
+            itemsIndexed(bloque, key = { _, parada -> parada.ejercicio.id }) { i, parada ->
+                val id = parada.ejercicio.id
+                val ultima = i == bloque.lastIndex
+                val levantada = arrastre.id == id
+                // Cada renglón pinta su parte del fondo, y juntos se ven como un solo bloque por músculo.
+                Column(
+                    Modifier
+                        .then(
+                            if (levantada) {
+                                Modifier.zIndex(1f)
+                            } else {
+                                Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null)
+                            },
+                        )
+                        .background(
+                            fondo,
+                            if (ultima) RoundedCornerShape(bottomStart = ESQUINA, bottomEnd = ESQUINA) else RectangleShape,
+                        )
+                        .padding(horizontal = MARGEN_GRUPO)
+                        .padding(bottom = if (ultima) 8.dp else 0.dp),
+                ) {
+                    ParadaCamino(
+                        parada = parada,
+                        alQuitar = { if (arrastre.id == null) alQuitar(listOf(id)) }
+                            .takeIf { editando && !parada.fija && orden.size > 1 },
+                        editando = editando,
+                        actual = id == actualId && !editando,
+                        subtitulo = if (estado.enCurso) {
+                            stringResource(R.string.entreno_posicion, orden.indexOf(parada) + 1, orden.size)
+                        } else {
+                            stringResource(R.string.hoy_primer_ejercicio)
+                        },
+                        boton = stringResource(if (estado.enCurso) R.string.hoy_continuar else R.string.hoy_empezar),
+                        primera = i == 0,
+                        ultima = ultima,
+                        // Al soltar un renglón levantado no se abre nada.
+                        alEmpezar = { if (arrastre.id == null) alEmpezar() },
+                        alVerEjercicio = { if (arrastre.id == null) alVerEjercicio(id) },
+                        alSubir = { mover(id, -1) }.takeIf { i > 0 },
+                        alBajar = { mover(id, 1) }.takeIf { !ultima },
+                        modifier = if (levantada) {
+                            Modifier
+                                .graphicsLayer {
+                                    translationY = arrastre.corrimiento()
+                                    shadowElevation = 8.dp.toPx()
+                                    shape = RoundedCornerShape(ESQUINA)
+                                    clip = true
+                                }
+                                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                        } else {
+                            Modifier
+                        },
+                    )
+                }
             }
         }
         if (editando) {
@@ -253,6 +326,29 @@ private fun Contenido(
             }
         }
     }
+}
+
+/** Los ejercicios seguidos del mismo músculo. */
+private fun List<Parada>.bloques(): List<List<Parada>> = fold(emptyList()) { bloques, parada ->
+    val ultimo = bloques.lastOrNull()
+    if (ultimo?.last()?.ejercicio?.grupo == parada.ejercicio.grupo) {
+        bloques.dropLast(1) + listOf(ultimo.orEmpty() + parada)
+    } else {
+        bloques + listOf(listOf(parada))
+    }
+}
+
+/** El de arriba (-1) o el de abajo (1), si es del mismo músculo. */
+private fun List<Parada>.vecino(id: String, sentido: Int): Parada? {
+    val i = indexOfFirst { it.ejercicio.id == id }
+    if (i < 0) return null
+    return getOrNull(i + sentido)?.takeIf { it.ejercicio.grupo == this[i].ejercicio.grupo }
+}
+
+private fun List<Parada>.moviendo(id: String, sentido: Int): List<Parada> {
+    if (vecino(id, sentido) == null) return this
+    val i = indexOfFirst { it.ejercicio.id == id }
+    return toMutableList().apply { add(i + sentido, removeAt(i)) }
 }
 
 /** Los cambios valen solo por hoy, salvo que elija guardarlos. */
@@ -333,16 +429,6 @@ private fun Encabezado(estado: HoyEstado) {
     }
 }
 
-/** "Espalda, bíceps y pecho". */
-@Composable
-private fun nombresDe(grupos: List<Grupo>): String {
-    val nombres = grupos.mapIndexed { i, grupo ->
-        stringResource(grupo.nombre).let { if (i == 0) it else it.lowercase() }
-    }
-    if (nombres.size < 2) return nombres.joinToString()
-    return stringResource(R.string.lista_y, nombres.dropLast(1).joinToString(), nombres.last())
-}
-
 @Composable
 private fun Semana(dias: List<DiaSemana>) {
     val esquema = MaterialTheme.colorScheme
@@ -399,6 +485,9 @@ private fun ParadaCamino(
     ultima: Boolean,
     alEmpezar: () -> Unit,
     alVerEjercicio: () -> Unit,
+    alSubir: (() -> Unit)?,
+    alBajar: (() -> Unit)?,
+    modifier: Modifier = Modifier,
 ) {
     val esquema = MaterialTheme.colorScheme
     val ejercicio = parada.ejercicio
@@ -410,7 +499,7 @@ private fun ParadaCamino(
         else -> stringResource(R.string.hoy_sin_registros)
     }
     Row(
-        Modifier
+        modifier
             .fillMaxWidth()
             .drawBehind {
                 // Línea que une los ejercicios del mismo músculo, de centro a centro.
@@ -443,10 +532,14 @@ private fun ParadaCamino(
                 FiguraEjercicio(ejercicio.id, Modifier.fillMaxSize().padding(8.dp))
             }
         }
-        val abrir = Modifier.clickable(
-            onClickLabel = stringResource(R.string.hoy_ver_como),
-            onClick = alVerEjercicio,
-        )
+        // Con TalkBack no se puede arrastrar: se mueve desde el menú de acciones.
+        val acciones = listOfNotNull(
+            alSubir?.let { stringResource(R.string.hoy_mover_arriba) to it },
+            alBajar?.let { stringResource(R.string.hoy_mover_abajo) to it },
+        ).map { (nombre, accion) -> CustomAccessibilityAction(nombre) { accion(); true } }
+        val abrir = Modifier
+            .semantics { customActions = acciones }
+            .clickable(onClickLabel = stringResource(R.string.hoy_ver_como), onClick = alVerEjercicio)
         if (actual) {
             Tarjeta(Modifier.padding(start = 12.dp), margen = 12.dp) {
                 Column(Modifier.fillMaxWidth().then(abrir)) {

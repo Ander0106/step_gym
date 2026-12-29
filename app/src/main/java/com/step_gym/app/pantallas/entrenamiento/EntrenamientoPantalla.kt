@@ -49,6 +49,7 @@ import com.step_gym.app.core.diseno.BotonPrincipal
 import com.step_gym.app.core.diseno.BotonSecundario
 import com.step_gym.app.core.diseno.Iconos
 import com.step_gym.app.core.diseno.Parrafo
+import com.step_gym.app.core.diseno.Tarjeta
 import com.step_gym.app.core.textoSerie
 import com.step_gym.app.pantallas.entrenamiento.EntrenamientoEstado.Entrenando
 import com.step_gym.dominio.modelo.Equipo
@@ -178,9 +179,12 @@ private fun Contenido(
                         alEscribirValor = viewModel::escribirValor,
                         alMoverPeso = viewModel::moverPeso,
                         alMoverValor = viewModel::moverValor,
+                        alMoverSeries = viewModel::moverSeries,
                     )
                 } else {
                     PreguntaEsfuerzo(estado, viewModel::marcarEsfuerzo)
+                    // También al completar, por si quiere hacer una más.
+                    Tarjeta { CantidadSeries(estado, viewModel::moverSeries) }
                 }
                 SeriesHechas(estado, viewModel::corregir)
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {

@@ -84,9 +84,16 @@ fun CampoNumero(
 }
 
 @Composable
-private fun BotonPaso(signo: String, leido: String, modifier: Modifier, alTocar: () -> Unit) {
+internal fun BotonPaso(
+    signo: String,
+    leido: String,
+    modifier: Modifier,
+    activo: Boolean = true,
+    alTocar: () -> Unit,
+) {
     Button(
         onClick = alTocar,
+        enabled = activo,
         modifier = modifier.heightIn(min = 48.dp).cristalPieza(CAPSULA).semantics { contentDescription = leido },
         shape = CAPSULA,
         contentPadding = ButtonDefaults.TextButtonContentPadding,

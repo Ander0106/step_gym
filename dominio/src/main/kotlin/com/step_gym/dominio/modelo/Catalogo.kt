@@ -110,7 +110,7 @@ class Catalogo(val ejercicios: List<Ejercicio>, val rutinas: List<Rutina>, val p
         if (rutinas.isEmpty()) add("No hay rutinas")
         rutinas.groupBy { it.id }.filterValues { it.size > 1 }.keys.forEach { add("Rutina repetida: $it") }
         PlanElegido.NIVELES.forEach { n ->
-            ModoPlan.entries.filter { m -> planes.none { it.modo == m && it.nivel == n } }
+            PlanElegido.modos(n).filter { m -> planes.none { it.modo == m && it.nivel == n } }
                 .forEach { add("Falta el plan $it del nivel $n") }
         }
         Zona.entries.filter { z -> rutinas.none { it.zona == z && it.esSuelta } }
@@ -122,7 +122,8 @@ class Catalogo(val ejercicios: List<Ejercicio>, val rutinas: List<Rutina>, val p
                 .filter { it.nivelMinimo > p.nivel }.forEach { add("${p.modo}: ${it.id} es de un nivel mayor") }
         }
         rutinas.forEach { r ->
-            if (r.ejercicios.isEmpty()) add("${r.id}: rutina vacía")
+            val laArmaLaPersona = planes.any { it.modo == ModoPlan.LIBRE && r.id in it.rutinas }
+            if (r.ejercicios.isEmpty() != laArmaLaPersona) add("${r.id}: rutina vacía, o libre con ejercicios")
             r.ejercicios.forEach {
                 if (it.ejercicioId !in porId) add("${r.id}: no existe ${it.ejercicioId}")
                 if (it.series <= 0 || it.valorObjetivo <= 0) add("${r.id}: objetivo inválido en ${it.ejercicioId}")

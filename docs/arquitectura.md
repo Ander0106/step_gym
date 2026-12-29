@@ -40,7 +40,12 @@ Step_Gym/
     pantallas/entrenamiento/
     pantallas/resumen/
     pantallas/ejercicio/
-    pantallas/ajustes/
+    pantallas/elegir/
+    pantallas/plan/             bienvenida y Mi plan
+    pantallas/progreso/
+    pantallas/medir/
+    pantallas/ajustes/          ajustes, color y recordatorio
+    pantallas/datos/
   dominio/                      módulo Kotlin puro
     modelo/  reglas/  contrato/
 ```

@@ -125,6 +125,9 @@ class SesionRoomRepository @Inject constructor(
         check(cambiadas == 1) { "No existe la serie $numero" }
     }
 
+    override suspend fun moverSeries(ejercicioSesionId: String, cambio: Int) =
+        dao.moverSeries(ejercicioSesionId, cambio, EjercicioSesion.MAXIMO_SERIES)
+
     override suspend fun marcarEsfuerzo(ejercicioSesionId: String, esfuerzo: Esfuerzo) =
         dao.cambiarEsfuerzo(ejercicioSesionId, esfuerzo.ordinal)
 

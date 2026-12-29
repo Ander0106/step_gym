@@ -1,5 +1,7 @@
 package com.step_gym.app.pantallas.elegir
 
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
 import com.step_gym.app.R
 import com.step_gym.dominio.modelo.Grupo
 import com.step_gym.dominio.modelo.Musculo
@@ -43,3 +45,13 @@ val Grupo.nombre: Int
         Grupo.PIERNAS -> R.string.zona_piernas
         Grupo.ABDOMEN -> R.string.zona_abdomen
     }
+
+/** "Espalda, bíceps y pecho". */
+@Composable
+fun nombresDe(grupos: List<Grupo>): String {
+    val nombres = grupos.mapIndexed { i, grupo ->
+        stringResource(grupo.nombre).let { if (i == 0) it else it.lowercase() }
+    }
+    if (nombres.size < 2) return nombres.joinToString()
+    return stringResource(R.string.lista_y, nombres.dropLast(1).joinToString(), nombres.last())
+}

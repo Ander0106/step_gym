@@ -22,10 +22,13 @@ data class RutinaDeHoy(
     val fijos: Set<String>,
 ) {
     val ids get() = rutina.ids
-    val editada get() = ids.toSet() != delPlan.ids.toSet()
+
+    /** La arma la persona: no hay una original a la que volver. */
+    val esLibre get() = delPlan.ejercicios.isEmpty()
+    val editada get() = !esLibre && ids != delPlan.ids
 
     /** Si ya casi no trabaja el músculo de ese día, no se guarda en su lugar: el plan dejaría de avanzar. */
-    val sePuedeGuardar get() = rutina.id == delPlan.id && ids.toSet() != habitual.ids.toSet()
+    val sePuedeGuardar get() = rutina.id == delPlan.id && ids != habitual.ids
 }
 
 /** [hechas] son las rutinas terminadas, de la más reciente a la más antigua. */
@@ -58,10 +61,9 @@ fun rutinaDeHoy(
  * así el plan no da ese día por hecho.
  */
 fun Rutina.con(ids: List<String>, catalogo: Catalogo): Rutina {
-    val series = SERIES_AL_AGREGAR.coerceAtMost(ejercicios.maxOf { it.series })
     val nuevos = ids.mapNotNull { id ->
         ejercicios.find { it.ejercicioId == id }
-            ?: catalogo.ejercicio(id)?.let { EjercicioRutina(id, series, it.valorObjetivo) }
+            ?: catalogo.ejercicio(id)?.let { EjercicioRutina(id, SERIES_AL_AGREGAR, it.valorObjetivo) }
     }
     if (nuevos.isEmpty()) return this
     val zonas = nuevos.mapNotNull { catalogo.ejercicio(it.ejercicioId)?.zona }.groupingBy { it }.eachCount()
@@ -72,6 +74,12 @@ fun Rutina.con(ids: List<String>, catalogo: Catalogo): Rutina {
         catalogo.rutinaDe(principal)
     }
     return base.copy(ejercicios = nuevos).agrupada(catalogo)
+}
+
+/** La misma rutina en este orden. Null si no son los mismos ejercicios o si ya estaba así. */
+fun Rutina.ordenada(ids: List<String>): Rutina? {
+    if (ids == this.ids || ids.sorted() != this.ids.sorted()) return null
+    return copy(ejercicios = ids.map { id -> ejercicios.first { it.ejercicioId == id } })
 }
 
 /** Conserva al menos la mitad de su zona o, si es de cuerpo completo, la mitad de sus ejercicios. */

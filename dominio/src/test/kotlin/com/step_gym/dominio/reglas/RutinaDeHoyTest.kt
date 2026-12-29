@@ -13,8 +13,10 @@ import com.step_gym.dominio.modelo.Plan
 import com.step_gym.dominio.modelo.PlanElegido
 import com.step_gym.dominio.modelo.Rutina
 import com.step_gym.dominio.modelo.Zona
+import com.step_gym.dominio.modelo.ids
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -59,6 +61,19 @@ class RutinaDeHoyTest {
         assertEquals(listOf("e1", "p1"), guardada.ids)
         assertTrue(guardada.editada)
         assertFalse(guardada.sePuedeGuardar)
+    }
+
+    @Test
+    fun `cambiar solo el orden tambien es una edicion`() {
+        val movida = hoy(EdicionRutina("espalda", 0, listOf("e2", "e1", "b1")))
+        assertEquals(listOf("e2", "e1", "b1"), movida.ids)
+        assertEquals("espalda", movida.rutina.id)
+        assertTrue(movida.editada && movida.sePuedeGuardar)
+
+        val rutina = hoy().rutina
+        assertEquals(listOf("b1", "e1", "e2"), rutina.ordenada(listOf("b1", "e1", "e2"))?.ids)
+        assertNull(rutina.ordenada(rutina.ids))
+        assertNull(rutina.ordenada(listOf("e1", "e2")))
     }
 
     @Test

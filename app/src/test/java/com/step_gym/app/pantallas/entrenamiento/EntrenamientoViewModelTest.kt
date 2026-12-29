@@ -97,6 +97,27 @@ class EntrenamientoViewModelTest {
     }
 
     @Test
+    fun `las series se suben y se bajan, pero no por debajo de las anotadas`() = runBlocking {
+        val vm = crear()
+        assertEquals(3, vm.hasta { true }.seriesObjetivo)
+        vm.escribirPeso("30")
+        vm.moverSeries(1)
+        // Lo escrito no se pierde.
+        assertEquals("30", vm.hasta { it.seriesObjetivo == 4 }.peso)
+        repeat(3) { vm.moverSeries(-1) }
+        assertEquals(1..10, vm.hasta { it.seriesObjetivo == 1 }.seriesPosibles)
+        vm.moverSeries(-1)
+
+        vm.guardarSerie()
+        assertEquals(1, vm.hasta { it.completo }.seriesObjetivo)
+        vm.moverSeries(-1)
+        // Ya completo, se puede pedir una más.
+        vm.moverSeries(1)
+        assertEquals(2, vm.hasta { !it.completo }.numeroSerie)
+        assertEquals(1, repo.enCurso.first()?.totalSeries)
+    }
+
+    @Test
     fun `un numero invalido no se guarda`() = runBlocking {
         val vm = crear()
         vm.hasta { true }

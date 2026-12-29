@@ -70,6 +70,28 @@ class SesionRoomRepositoryTest {
         assertEquals("solo_pecho", despues.rutinaId)
     }
 
+    @Test
+    fun `cambiar el orden pone primero lo que se adelanto y no toca las series`() = runTest {
+        entrenar(4000)
+        val (a, b, c, d) = repo.enCurso.first()!!.ejercicios.map { it.ejercicioId }
+        val resto = repo.enCurso.first()!!.ejercicios.map { it.ejercicioId }.drop(4)
+        suspend fun ordenar(vararg ids: String): String {
+            repo.ajustar(con(ids.toList() + resto))
+            val sesion = repo.enCurso.first()!!
+            assertEquals(ids.toList() + resto, sesion.ejercicios.map { it.ejercicioId })
+            assertEquals(1, sesion.totalSeries)
+            assertEquals(1, sesion.ejercicios.first { it.ejercicioId == a }.series.size)
+            return sesion.actual.ejercicioId
+        }
+        repo.irA(1)
+        // Mover algo de más adelante no cambia lo que toca.
+        assertEquals(b, ordenar(a, b, d, c))
+        // Lo que se pone antes del actual pasa a ser lo que toca.
+        assertEquals(c, ordenar(a, c, b, d))
+        // Si se baja el actual, toca el que quedó en su lugar. No vuelve a "a", que ya se había pasado.
+        assertEquals(b, ordenar(a, b, d, c))
+    }
+
     private suspend fun con(ids: List<String>) = rutina().copy(ejercicios = ids.map { EjercicioRutina(it, 3, 12) })
 
     @Test

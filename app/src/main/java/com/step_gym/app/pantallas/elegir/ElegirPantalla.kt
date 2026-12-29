@@ -90,9 +90,11 @@ private fun Contenido(
                     Text(stringResource(R.string.elegir_ayuda), color = suave)
                 } else {
                     BotonPrincipal(
-                        stringResource(
-                            if (estado.paraLaProxima) R.string.elegir_agregar_proxima else R.string.elegir_agregar_hoy,
-                        ),
+                        when {
+                            estado.dia != null -> stringResource(R.string.libre_guardar, estado.dia)
+                            estado.paraLaProxima -> stringResource(R.string.elegir_agregar_proxima)
+                            else -> stringResource(R.string.elegir_agregar_hoy)
+                        },
                         alAgregar,
                     )
                 }
@@ -109,7 +111,7 @@ private fun Contenido(
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Text(
-                stringResource(R.string.elegir_titulo),
+                estado.dia?.let { stringResource(R.string.libre_armar, it) } ?: stringResource(R.string.elegir_titulo),
                 Modifier.semantics { heading() },
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.SemiBold,
@@ -132,7 +134,7 @@ private fun Contenido(
                     Modifier.weight(1f).selectableGroup(),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    val marca = stringResource(R.string.elegir_marca)
+                    val marca = stringResource(if (estado.dia == null) R.string.elegir_marca else R.string.libre_marca)
                     Zona.entries.forEach { zona ->
                         FilaOpcion(
                             stringResource(zona.nombre),
@@ -161,7 +163,7 @@ private fun Contenido(
             }
             if (estado.elegidos.isNotEmpty()) {
                 Tarjeta {
-                    Titulo(stringResource(R.string.elegir_elegidos))
+                    Titulo(estado.dia?.let { stringResource(R.string.libre_tu_dia, it) } ?: stringResource(R.string.elegir_elegidos))
                     estado.elegidos.forEach { (grupo, ejercicios) ->
                         BloqueMusculo(stringResource(grupo.nombre)) {
                             ejercicios.forEach { ejercicio ->

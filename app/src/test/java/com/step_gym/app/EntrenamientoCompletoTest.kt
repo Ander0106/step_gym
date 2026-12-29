@@ -2,6 +2,7 @@ package com.step_gym.app
 
 import android.Manifest
 import android.app.Application
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToNodeAction
@@ -14,6 +15,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTouchInput
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import java.time.Duration
@@ -93,7 +95,7 @@ class EntrenamientoCompletoTest {
         regla.tocar("Entendido, continuar")
         regla.esperar("Para ganar músculo")
         regla.esperar("Cuerpo completo A")
-        regla.esperar("12 series")
+        regla.esperar("18 series")
         regla.tocar("Empezar mi plan")
         regla.esperar("0 de 5 días esta semana")
 
@@ -134,6 +136,86 @@ class EntrenamientoCompletoTest {
         regla.tocar("Guardar")
         regla.tocar("Hoy")
         regla.esperar("Prensa de piernas")
+    }
+
+    @Test
+    fun `en el modo libre arma sus dias y entrena con ellos`() {
+        regla.elegirPlan()
+        regla.tocar("Ajustes")
+        regla.tocar("Mi plan")
+        regla.esperar("Tu plan de principiante")
+        regla.onNodeWithText("Intermedio").performScrollTo().performClick()
+        regla.esperar("Tu plan intermedio")
+        regla.esperar("Espalda y tríceps")
+        regla.onNodeWithText("Libre").performScrollTo().performClick()
+        regla.esperar("Armar Día 2")
+
+        // Arma el segundo día desde el plan, y lo puede cambiar.
+        regla.onNodeWithText("Armar Día 2").performScrollTo().performClick()
+        regla.esperar("Arma tu Día 2")
+        regla.onNodeWithText("Pecho").performScrollTo().performClick()
+        tocarBoton("Agregar Press de pecho en máquina")
+        regla.tocar("Guardar Día 2")
+        regla.esperar("Editar Día 2")
+        regla.onNodeWithText("Editar Día 2").performScrollTo().performClick()
+        regla.esperar("Tu Día 2")
+        regla.onNodeWithContentDescription("Volver").performClick()
+        regla.esperar("Editar Día 2")
+        regla.tocar("Guardar")
+        regla.tocar("Hoy")
+
+        // El primero está vacío: se arma desde Hoy y queda guardado.
+        regla.esperar("Arma tu Día 1")
+        regla.tocarEnHoy("Elegir ejercicios")
+        regla.esperar("¿Qué quieres entrenar?")
+        regla.onNodeWithText("Espalda").performScrollTo().performClick()
+        tocarBoton("Agregar Jalón en polea")
+        regla.tocar("Agregar a la rutina de hoy")
+        regla.irEnHoy(hasText("Empezar"))
+        regla.activityRule.scenario.recreate()
+        regla.irEnHoy(hasText("Empezar"))
+        regla.tocarEnHoy("Empezar")
+        regla.esperar("Ejercicio 1 de 1")
+        regla.esperar("Serie 1 de 3")
+    }
+
+    @Test
+    fun `mantener presionado cambia el orden y el entrenamiento sigue ese orden`() {
+        regla.elegirPlan()
+        arrastrar("Extensión de piernas", hasta = "Prensa de piernas")
+        // El botón de empezar pasa al que quedó primero.
+        esperarTarjeta("Primer ejercicio", "Extensión de piernas")
+        regla.tocarEnHoy("Empezar")
+        regla.esperar("Ejercicio 1 de 6")
+        regla.onNodeWithText("Extensión de piernas").assertExists()
+        regla.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+
+        // Con el entrenamiento abierto también se puede, y toca el que quedó primero.
+        regla.esperar("Continuar")
+        arrastrar("Prensa de piernas", hasta = "Extensión de piernas")
+        esperarTarjeta("Ejercicio 1 de 6", "Prensa de piernas")
+        regla.tocarEnHoy("Continuar")
+        regla.esperar("Ejercicio 1 de 6")
+        regla.onNodeWithText("Prensa de piernas").assertExists()
+    }
+
+    private fun esperarTarjeta(titulo: String, ejercicio: String) = regla.waitUntil(5_000) {
+        regla.onAllNodes(hasText(titulo) and hasText(ejercicio)).fetchSemanticsNodes().isNotEmpty()
+    }
+
+    /** Lleva un ejercicio hacia arriba, hasta pasar a otro. */
+    private fun arrastrar(nombre: String, hasta: String) {
+        regla.irEnHoy(hasText(nombre))
+        fun arriba(texto: String) = regla.onNodeWithText(texto).fetchSemanticsNode().boundsInRoot.top
+        val distancia = arriba(hasta) - arriba(nombre) - 60f
+        regla.onNodeWithText(nombre).performTouchInput {
+            down(center)
+            advanceEventTime(700)
+            repeat(10) { moveBy(Offset(0f, distancia / 10)) }
+            up()
+        }
+        regla.waitUntil(5_000) { arriba(nombre) < arriba(hasta) }
+        regla.waitForIdle()
     }
 
     @Test

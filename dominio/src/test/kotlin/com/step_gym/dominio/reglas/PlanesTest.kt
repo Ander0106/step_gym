@@ -24,6 +24,7 @@ class PlanesTest {
         planes = listOf(
             Plan(1, CUERPO_COMPLETO, listOf("a", "b")),
             Plan(1, POR_MUSCULO, musculos),
+            Plan(3, ModoPlan.LIBRE, listOf("a", "b", "solo_pecho", "solo_brazos")),
             Plan(2, POR_MUSCULO, musculos.map { "${it}_2" }),
         ),
     )
@@ -65,9 +66,25 @@ class PlanesTest {
     }
 
     @Test
-    fun `cuerpo completo baja a dos series desde cuatro dias`() {
-        assertEquals(listOf(3, 3, 2, 2), PlanElegido.DIAS.map { series(CUERPO_COMPLETO, it) })
-        assertEquals(listOf(3, 3, 3, 3), PlanElegido.DIAS.map { series(POR_MUSCULO, it) })
+    fun `son tres series con cualquier modo y cantidad de dias`() {
+        assertEquals(List(5) { 3 }, PlanElegido.DIAS.map { series(CUERPO_COMPLETO, it) })
+        assertEquals(List(5) { 3 }, PlanElegido.DIAS.map { series(POR_MUSCULO, it) })
+    }
+
+    @Test
+    fun `el modo libre turna solo los dias elegidos`() {
+        fun libres(vararg hechas: String) =
+            proximasRutinas(catalogo, elegido(ModoPlan.LIBRE, 3).copy(nivel = 3), hechas.toList()).map { it.id }
+        assertEquals(listOf("a", "b", "solo_pecho"), libres())
+        assertEquals(listOf("a", "b", "solo_pecho"), libres("solo_pecho", "b", "a"))
+    }
+
+    @Test
+    fun `al cambiar de nivel el modo y los dias pasan a unos que existan`() {
+        val intermedio = elegido(CUERPO_COMPLETO, 5).copy(nivel = 3).valido()
+        assertEquals(ModoPlan.GRUPOS to 5, intermedio.modo to intermedio.dias)
+        val vuelta = elegido(ModoPlan.LIBRE, 6).copy(nivel = 1).valido()
+        assertEquals(CUERPO_COMPLETO to 5, vuelta.modo to vuelta.dias)
     }
 
     private fun series(modo: ModoPlan, dias: Int) =

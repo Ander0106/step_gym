@@ -44,7 +44,11 @@ private enum class Paso { OBJETIVO, EXPERIENCIA, SALUD, PLAN }
 
 /** Primera vez en la app: objetivo, experiencia, cuidado de la salud y plan. */
 @Composable
-fun InicioPantalla(alTerminar: () -> Unit, viewModel: PlanViewModel = hiltViewModel()) {
+fun InicioPantalla(
+    alTerminar: () -> Unit,
+    alArmarDia: (rutinaId: String) -> Unit,
+    viewModel: PlanViewModel = hiltViewModel(),
+) {
     val estado by viewModel.estado.collectAsStateWithLifecycle()
     var paso by rememberSaveable { mutableStateOf(Paso.OBJETIVO) }
     val volver = { paso = Paso.entries[(paso.ordinal - 1).coerceAtLeast(0)] }
@@ -62,6 +66,7 @@ fun InicioPantalla(alTerminar: () -> Unit, viewModel: PlanViewModel = hiltViewMo
             boton = stringResource(R.string.inicio_empezar),
             alVolver = volver,
             alConfirmar = { viewModel.guardar(alTerminar) },
+            alArmarDia = alArmarDia,
             viewModel = viewModel,
         )
     }

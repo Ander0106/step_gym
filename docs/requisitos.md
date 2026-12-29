@@ -139,6 +139,10 @@ Recorrido con TalkBack, cámara con letra grande y llegada real del recordatorio
 | R48 | Sumar ejercicios de cualquier músculo | Se eligen con + y se juntan abajo por músculo; "Agregar a la rutina de hoy" vuelve a Hoy sin empezar. En verde, los músculos de hoy. Brazos y piernas se dividen por músculo. Avisa lo hecho hoy o ayer. Los de un nivel más alto solo se consultan |
 | R49 | Guardar la rutina editada | Los cambios valen hasta terminar ese entrenamiento, o para siempre si se guardan. Se puede volver a la original. Si queda menos de la mitad del músculo del día, no se guarda ni avanza el plan |
 | R50 | Ver la rutina agrupada | En Hoy cada músculo es un bloque con su nombre, una figura que marca la zona y sus ejercicios adentro |
+| R51 | Cambiar el orden | En Hoy se mantiene presionado un ejercicio y se arrastra dentro de su músculo, antes de empezar o con el entrenamiento abierto. Toca el primero que falte, sin perder series. Vale por hoy, o siempre si se guarda. Con TalkBack: "Mover arriba" y "Mover abajo" |
+| R52 | Elegir cuántas series | Empieza en 3 (4 en los principales del nivel 2). En la tarjeta de kilos y repeticiones se sube o baja de 1 a 10, sin bajar de las anotadas, también al completar. Vale para ese ejercicio en ese entrenamiento |
+| R53 | Nivel intermedio | Se elige en Mi plan o en la bienvenida, con 2 a 6 días y dos modos: Grupos musculares y Libre |
+| R54 | Armar una rutina propia | En Libre se eligen los ejercicios de cada día, y se conservan. Un día vacío no se puede empezar: Hoy invita a armarlo |
 | R46 | Diseño de cristal líquido | Todas las pantallas lo usan, y los textos contrastan en los dos modos y los tres colores |
 
 ## Cambios pedidos por el instructor

@@ -9,6 +9,7 @@ import com.step_gym.dominio.modelo.Sesion
 import com.step_gym.dominio.modelo.SesionTerminada
 import com.step_gym.dominio.reglas.RutinaDeHoy
 import com.step_gym.dominio.reglas.con
+import com.step_gym.dominio.reglas.ordenada
 import com.step_gym.dominio.reglas.rutinaDeHoy
 import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
@@ -51,10 +52,30 @@ class EditorRutina @Inject constructor(
         val ids = hoy.fijos.filter { it !in nuevos } + nuevos
         if (ids.isEmpty()) return@withLock
         if (sesion == null) {
-            preferencias.editarRutina(EdicionRutina(hoy.delPlan.id, terminadas.size, ids))
+            anotar(hoy, terminadas.size, ids)
         } else {
-            sesiones.ajustar(hoy.delPlan.con(ids, catalogo.catalogo()))
+            // Un entrenamiento de otro plan no pasa a ser el día libre que toca.
+            val base = if (hoy.esLibre && sesion.rutinaId != hoy.delPlan.id) hoy.rutina else hoy.delPlan
+            sesiones.ajustar(base.con(ids, catalogo.catalogo()))
         }
+    }
+
+    /** Los mismos ejercicios en otro orden. Vale por hoy, como los demás cambios. */
+    suspend fun ordenar(ids: List<String>) = turno.withLock {
+        val (hoy, sesion, terminadas) = dia.first()
+        val rutina = hoy.rutina.ordenada(ids) ?: return@withLock
+        if (sesion == null) {
+            anotar(hoy, terminadas.size, ids)
+        } else {
+            sesiones.ajustar(rutina)
+        }
+    }
+
+    /** Vale por hoy. Si la arma la persona, así queda siempre. */
+    private suspend fun anotar(hoy: RutinaDeHoy, hechas: Int, ids: List<String>) = if (hoy.esLibre) {
+        preferencias.guardarRutina(hoy.delPlan.id, ids)
+    } else {
+        preferencias.editarRutina(EdicionRutina(hoy.delPlan.id, hechas, ids))
     }
 
     /** Desde ahora ese día del plan es así. */
