@@ -77,6 +77,30 @@ class ProgresionTest {
     }
 
     @Test
+    fun `con repeticiones de mas en todas las series sube sin esperar`() {
+        val holgada = registro(4000, 15, 14, 14)
+        assertEquals(sugerencia(4250, 12, Motivo.SOBRAR), prensa(holgada))
+        assertEquals(sugerencia(4250, 12, Motivo.SOBRAR), prensa(holgada, registro(3750, 12, 12, 12)))
+        assertEquals("Dos completas ya subían", sugerencia(4250, 12, Motivo.SUBIR), prensa(holgada, completa))
+        assertEquals("Una serie justa", sugerencia(4000, 12, Motivo.CONFIRMAR), prensa(registro(4000, 15, 14, 13)))
+        assertEquals("Faltó una serie", sugerencia(4000, 12, Motivo.COMPLETAR), prensa(registro(4000, 15, 15)))
+        assertEquals("Dijo que llegó al límite", Motivo.CONSOLIDAR, prensa(holgada.copy(esfuerzo = LIMITE)).motivo)
+    }
+
+    @Test
+    fun `baja un paso si le faltan repeticiones dos veces seguidas con el mismo peso`() {
+        val corta = registro(4000, 12, 10, 9)
+        val repetir = sugerencia(4000, 12, Motivo.COMPLETAR)
+        assertEquals(sugerencia(3750, 12, Motivo.BAJAR), prensa(corta, corta))
+        assertEquals("Una sola vez", repetir, prensa(corta))
+        assertEquals("Antes completó", repetir, prensa(corta, completa, corta))
+        assertEquals("Antes usó otro peso", repetir, prensa(corta, registro(4250, 12, 10, 9)))
+        assertEquals("Dejó una serie sin hacer", repetir, prensa(registro(4000, 12, 12), corta))
+        val minima = registro(250, 12, 10, 8)
+        assertEquals("Nunca queda en cero", sugerencia(250, 12, Motivo.COMPLETAR), prensa(minima, minima))
+    }
+
+    @Test
     fun `cada sesion se juzga con el objetivo que tenia ese dia`() {
         val antigua = registro(4000, 10, 10, 10).copy(valorObjetivo = 10)
         assertEquals(sugerencia(4250, 12, Motivo.SUBIR), prensa(antigua, antigua))

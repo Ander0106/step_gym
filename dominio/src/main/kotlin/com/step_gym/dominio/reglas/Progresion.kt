@@ -18,6 +18,9 @@ enum class Motivo {
     /** Completó dos veces seguidas con el mismo peso y le sobraba. */
     SUBIR,
 
+    /** Completó con repeticiones de más en todas las series: sube sin esperar otra sesión. */
+    SOBRAR,
+
     /** Completó una vez: si lo repite, la próxima sube. */
     CONFIRMAR,
 
@@ -29,6 +32,9 @@ enum class Motivo {
 
     /** Le faltaron y además llegó al límite. */
     ALIVIAR,
+
+    /** Le faltaron repeticiones dos veces seguidas con el mismo peso. */
+    BAJAR,
 
     /** Estuvo un tiempo sin entrenar: vuelve con menos. */
     VOLVER,
@@ -46,6 +52,9 @@ data class Sugerencia(val valores: Valores, val motivo: Motivo)
 const val SESIONES_PARA_SUGERIR = 2
 
 private const val PESO_MAXIMO = 999_900
+
+/** Repeticiones de más en cada serie que muestran que el peso quedó liviano. Un entrenador debe confirmarlo. */
+private const val REPETICIONES_DE_MAS = 2
 
 /** Días sin entrenar desde los que se baja, y cuánto por ciento. Un entrenador debe confirmarlos. */
 const val DIAS_DE_PAUSA = 14
@@ -99,21 +108,24 @@ fun sugerir(
     val anterior = historial.getOrNull(1)
     val dosSeguidas = completa && anterior != null && anterior.completo(unidad) &&
         anterior.series.first().peso?.en(unidad) == peso
+    // Lo anotado ya dice cuánto costó: no hace falta preguntarlo.
+    val leSobro = completa && ultima.series.all { it.valor >= ultima.valorObjetivo + REPETICIONES_DE_MAS }
+    val noLlego = ultima.quedoCorto(peso, unidad) && anterior?.quedoCorto(peso, unidad) == true
     return when {
-        !completa && alLimite -> {
+        !completa && (alLimite || noLlego) -> {
             // Mejor completar con un poco menos que repetir un peso que no pudo.
             val menos = peso.centesimas - ejercicio.pasoEn(unidad)
             if (menos > 0) {
-                Sugerencia(Valores(Peso(menos, unidad), valorObjetivo), Motivo.ALIVIAR)
+                Sugerencia(Valores(Peso(menos, unidad), valorObjetivo), if (noLlego) Motivo.BAJAR else Motivo.ALIVIAR)
             } else {
                 Sugerencia(Valores(peso, valorObjetivo), Motivo.COMPLETAR)
             }
         }
         !completa -> Sugerencia(Valores(peso, valorObjetivo), Motivo.COMPLETAR)
         alLimite -> Sugerencia(Valores(peso, valorObjetivo), Motivo.CONSOLIDAR)
-        dosSeguidas -> {
+        dosSeguidas || leSobro -> {
             val mas = (peso.centesimas + ejercicio.pasoEn(unidad)).coerceAtMost(PESO_MAXIMO)
-            Sugerencia(Valores(Peso(mas, unidad), valorObjetivo), Motivo.SUBIR)
+            Sugerencia(Valores(Peso(mas, unidad), valorObjetivo), if (dosSeguidas) Motivo.SUBIR else Motivo.SOBRAR)
         }
         else -> Sugerencia(Valores(peso, valorObjetivo), Motivo.CONFIRMAR)
     }
@@ -136,6 +148,10 @@ private fun sugerirSinPeso(ejercicio: Ejercicio, ultima: Registro?, baja: Int): 
 private fun Registro.completo(unidad: UnidadPeso): Boolean =
     series.size >= seriesObjetivo &&
         series.all { it.valor >= valorObjetivo && it.peso?.en(unidad) == series.first().peso?.en(unidad) }
+
+/** Hizo todo con [peso] y en alguna serie no llegó al objetivo. Dejar series sin hacer no cuenta: pudo faltarle tiempo. */
+private fun Registro.quedoCorto(peso: Peso, unidad: UnidadPeso): Boolean =
+    series.all { it.peso?.en(unidad) == peso } && series.any { it.valor < valorObjetivo }
 
 /** Con qué números aparece la próxima serie: los de la serie anterior de hoy o, si es la primera, los sugeridos. */
 fun valoresIniciales(enSesion: EjercicioSesion, sugerencia: Sugerencia, unidad: UnidadPeso): Valores =

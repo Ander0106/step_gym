@@ -111,7 +111,8 @@ fun Navegacion() {
         composable(Rutas.RESUMEN) {
             ResumenPantalla(
                 alVolver = control::volverAHoy,
-                alSeguir = { control.navigate(Rutas.ENTRENAMIENTO) { popUpTo(Rutas.HOY) } },
+                // La lista muestra qué falta.
+                alSeguir = control::volverAHoy,
             )
         }
         composable(Rutas.EJERCICIO) { entrada ->

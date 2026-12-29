@@ -35,6 +35,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -42,6 +43,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.step_gym.app.R
@@ -67,12 +69,14 @@ fun EntrenamientoPantalla(
     val descanso by viewModel.descanso.collectAsStateWithLifecycle()
     val salir by rememberUpdatedState(alSalir)
     val terminar by rememberUpdatedState(alTerminar)
+    var ofrecerOtra by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(viewModel) {
         viewModel.eventos.collect {
             when (it) {
                 is EntrenamientoEvento.Terminado -> terminar(it.sesionId)
                 EntrenamientoEvento.Descartado -> salir()
+                is EntrenamientoEvento.EjercicioListo -> if (it.puedeOtra) ofrecerOtra = true else salir()
             }
         }
     }
@@ -83,7 +87,34 @@ fun EntrenamientoPantalla(
 
     (estado as? Entrenando)?.let {
         Contenido(it, descanso, viewModel, alSalir, alVerEjercicio)
+        if (ofrecerOtra) {
+            DialogoOtraSerie(
+                hechas = it.series.size,
+                alSumar = {
+                    ofrecerOtra = false
+                    viewModel.otraSerie()
+                },
+                alVolver = {
+                    ofrecerOtra = false
+                    alSalir()
+                },
+            )
+        }
     }
+}
+
+/** Las series ya están guardadas: cualquiera de las dos respuestas las conserva. */
+@Composable
+private fun DialogoOtraSerie(hechas: Int, alSumar: () -> Unit, alVolver: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = alVolver,
+        title = { Text(stringResource(R.string.otra_serie_titulo)) },
+        text = { Parrafo(pluralStringResource(R.plurals.otra_serie_texto, hechas, hechas)) },
+        confirmButton = { TextButton(alSumar) { Text(stringResource(R.string.otra_serie_si)) } },
+        dismissButton = { TextButton(alVolver) { Text(stringResource(R.string.otra_serie_no)) } },
+        // Un segundo toque en "Serie lista" cae afuera: no debe responder por la persona.
+        properties = DialogProperties(dismissOnClickOutside = false),
+    )
 }
 
 /** Para avisar el fin del descanso con la pantalla apagada. Sin el permiso, el teléfono solo vibra. */
@@ -139,10 +170,7 @@ private fun Contenido(
                     viewModel.guardarSerie()
                 },
                 alCancelar = viewModel::dejarDeCorregir,
-                alSiguiente = { viewModel.mover(1) },
-                alTerminar = {
-                    if (estado.sesionCompleta) viewModel.terminar() else dialogo = Dialogo.TERMINAR
-                },
+                alVolver = alSalir,
                 alAlargar = viewModel::alargarDescanso,
                 alSaltar = viewModel::saltarDescanso,
             )
@@ -182,7 +210,6 @@ private fun Contenido(
                         alMoverSeries = viewModel::moverSeries,
                     )
                 } else {
-                    PreguntaEsfuerzo(estado, viewModel::marcarEsfuerzo)
                     // También al completar, por si quiere hacer una más.
                     Tarjeta { CantidadSeries(estado, viewModel::moverSeries) }
                 }
@@ -299,8 +326,7 @@ private fun BarraInferior(
     descanso: Int,
     alGuardar: () -> Unit,
     alCancelar: () -> Unit,
-    alSiguiente: () -> Unit,
-    alTerminar: () -> Unit,
+    alVolver: () -> Unit,
     alAlargar: () -> Unit,
     alSaltar: () -> Unit,
 ) {
@@ -310,7 +336,6 @@ private fun BarraInferior(
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             if (descanso > 0) BarraDescanso(descanso, alAlargar, alSaltar)
-            val siguiente = estado.siguiente
             when {
                 estado.corrigiendo != null -> {
                     BotonSecundario(stringResource(R.string.cancelar), alCancelar, Modifier.fillMaxWidth())
@@ -318,9 +343,7 @@ private fun BarraInferior(
                 }
                 !estado.completo ->
                     BotonPrincipal(stringResource(R.string.entreno_serie_lista), alGuardar, icono = Iconos.Check)
-                siguiente != null && !estado.sesionCompleta ->
-                    BotonPrincipal(stringResource(R.string.entreno_siguiente, siguiente), alSiguiente)
-                else -> BotonPrincipal(stringResource(R.string.entreno_terminar_todo), alTerminar)
+                else -> BotonPrincipal(stringResource(R.string.entreno_volver_lista), alVolver)
             }
         }
     }

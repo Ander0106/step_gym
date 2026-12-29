@@ -195,12 +195,24 @@ class EntrenamientoViewModelTest {
         val vm = crear()
         vm.hasta { it.numeroSerie == 3 }
         vm.guardarSerie()
-        vm.hasta { it.sesionCompleta }
+        vm.hasta { it.completo }
+        assertEquals(EntrenamientoEvento.EjercicioListo(puedeOtra = true), withTimeout(5_000) { vm.eventos.first() })
+        assertNull(aviso.hasta)
+        assertNull(repo.enCurso.first()?.pendiente)
+
+        // Si quiere una más, se suma y ahora sí descansa.
+        vm.otraSerie()
+        assertEquals(4, vm.hasta { !it.completo }.numeroSerie)
+        withTimeout(5_000) { vm.descanso.first { it == 90 } }
+        assertEquals(reloj.ahora() + 90_000, aviso.hasta)
+        reloj.avanzar(1_000)
+        vm.guardarSerie()
+        vm.hasta { it.completo }
+        assertEquals(EntrenamientoEvento.EjercicioListo(puedeOtra = true), withTimeout(5_000) { vm.eventos.first() })
         assertNull(aviso.hasta)
         reloj.avanzar(1_000)
         vm.terminar()
-        val evento = withTimeout(5_000) { vm.eventos.first() }
-        assertEquals(EntrenamientoEvento.Terminado(sesion.id), evento)
+        assertEquals(EntrenamientoEvento.Terminado(sesion.id), withTimeout(5_000) { vm.eventos.first() })
     }
 
     @Test

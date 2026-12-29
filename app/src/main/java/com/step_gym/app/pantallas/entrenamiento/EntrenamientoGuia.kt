@@ -23,17 +23,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.step_gym.app.R
 import com.step_gym.app.core.diseno.BotonSecundario
-import com.step_gym.app.core.diseno.Opciones
 import com.step_gym.app.core.diseno.Parrafo
 import com.step_gym.app.core.diseno.Tarjeta
-import com.step_gym.app.core.diseno.Titulo
 import com.step_gym.app.core.nombre
 import com.step_gym.app.core.textoFecha
 import com.step_gym.app.core.textoPeso
 import com.step_gym.app.core.textoSeries
 import com.step_gym.app.pantallas.entrenamiento.EntrenamientoEstado.Entrenando
 import com.step_gym.dominio.modelo.Ejercicio
-import com.step_gym.dominio.modelo.Esfuerzo
 import com.step_gym.dominio.reglas.Motivo
 
 /** Lo que hizo la última vez, qué hacer hoy y por qué. */
@@ -88,10 +85,12 @@ private fun textoSugerencia(estado: Entrenando): String {
             if (estado.ejercicio.usaPeso) R.string.entreno_primera_vez else R.string.entreno_primera_vez_sin_peso,
         )
         Motivo.SUBIR -> stringResource(R.string.sugerencia_subir, peso)
+        Motivo.SOBRAR -> stringResource(R.string.sugerencia_sobrar, peso)
         Motivo.CONFIRMAR -> stringResource(R.string.sugerencia_confirmar, peso, series, meta)
         Motivo.CONSOLIDAR -> stringResource(R.string.sugerencia_consolidar, peso)
         Motivo.COMPLETAR -> stringResource(R.string.sugerencia_completar, peso, meta, series)
         Motivo.ALIVIAR -> stringResource(R.string.sugerencia_aliviar, peso)
+        Motivo.BAJAR -> stringResource(R.string.sugerencia_bajar, peso)
         Motivo.VOLVER -> if (valores.peso == null) {
             stringResource(R.string.sugerencia_volver_sin_peso, valores.valor)
         } else {
@@ -107,29 +106,6 @@ private fun textoSugerencia(estado: Entrenando): String {
             valores.valor,
             valores.valor,
             series,
-        )
-    }
-}
-
-/** Opcional. Sirve para no sugerir más peso a quien terminó sin nada de margen. */
-@Composable
-internal fun PreguntaEsfuerzo(estado: Entrenando, alElegir: (Esfuerzo) -> Unit) {
-    val esTiempo = estado.ejercicio.esTiempo
-    Tarjeta {
-        Titulo(stringResource(if (esTiempo) R.string.esfuerzo_segundos else R.string.esfuerzo_repeticiones))
-        Opciones(
-            opciones = Esfuerzo.entries.map {
-                it to stringResource(
-                    when (it) {
-                        Esfuerzo.LIMITE -> if (esTiempo) R.string.esfuerzo_ninguno else R.string.esfuerzo_ninguna
-                        Esfuerzo.POCO_MARGEN -> if (esTiempo) R.string.esfuerzo_unos_5 else R.string.esfuerzo_1_o_2
-                        Esfuerzo.CON_MARGEN -> if (esTiempo) R.string.esfuerzo_10_o_mas else R.string.esfuerzo_3_o_mas
-                    },
-                )
-            },
-            elegida = estado.esfuerzo,
-            alElegir = alElegir,
-            modifier = Modifier.padding(top = 10.dp),
         )
     }
 }

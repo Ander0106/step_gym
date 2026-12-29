@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.step_gym.app.AvisoFalso
 import com.step_gym.app.PreferenciasFalsas
 import com.step_gym.app.RelojFalso
 import com.step_gym.app.datos.catalogo.CatalogoAssetsRepository
@@ -16,6 +17,7 @@ import com.step_gym.dominio.modelo.PlanElegido
 import com.step_gym.dominio.modelo.UnidadPeso
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -40,6 +42,7 @@ class HoyViewModelTest {
     private lateinit var catalogo: CatalogoAssetsRepository
     private val reloj = RelojFalso()
     private val preferencias = PreferenciasFalsas()
+    private val aviso = AvisoFalso()
 
     @Before
     fun abrir() {
@@ -79,6 +82,53 @@ class HoyViewModelTest {
         assertEquals(29, crear().hasta { true }.pausa)
     }
 
+    @Test
+    fun `al completar un ejercicio toca el proximo que falte y al final se termina`() = runBlocking {
+        repo.empezar(catalogo.catalogo().rutinas.first())
+        val vm = crear()
+        val ids = vm.hasta { it.enCurso }.paradas.map { it.ejercicio.id }
+
+        // Saltó el primero: tras el segundo toca el tercero.
+        repo.irA(1)
+        completar(1, descanso = 90_000)
+        vm.hasta { it.actual == 2 }
+        assertEquals(90, withTimeout(5_000) { vm.descanso.first { it > 0 } })
+
+        // Empezar va al que toca; tocar el completo lo abre sin cambiar lo que sigue.
+        var abierto = 0
+        vm.empezar { abierto++ }
+        withTimeout(5_000) { repo.enCurso.first { it?.ordenActual == 2 } }
+        vm.hasta { true }
+        withTimeout(5_000) { while (abierto < 1) delay(10) }
+        vm.abrir(ids[1]) { abierto++ }
+        withTimeout(5_000) { while (abierto < 2) delay(10) }
+        assertEquals(1, repo.enCurso.first()?.ordenActual)
+        assertEquals(2, vm.hasta { it.actual != null }.actual)
+
+        // Después del último vuelve al que había saltado.
+        repo.irA(5)
+        (2..5).forEach { completar(it) }
+        vm.hasta { it.actual == 0 && !it.porTerminar }
+        completar(0)
+        assertNull(vm.hasta { it.porTerminar }.actual)
+        aviso.hasta = 1
+        var terminado: String? = null
+        vm.terminar { terminado = it }
+        withTimeout(5_000) { while (terminado == null) delay(10) }
+        assertEquals(terminado, vm.hasta { !it.enCurso }.terminadaHoy)
+        assertNull(aviso.hasta)
+    }
+
+    private suspend fun completar(orden: Int, descanso: Long? = null) {
+        val enSesion = checkNotNull(repo.enCurso.first()).ejercicios[orden]
+        val conPeso = checkNotNull(catalogo.catalogo().ejercicio(enSesion.ejercicioId)).usaPeso
+        (1..enSesion.seriesObjetivo).forEach {
+            reloj.avanzar(1_000)
+            val peso = if (conPeso) Peso(2000, UnidadPeso.KG) else null
+            repo.guardarSerie(enSesion.id, it, peso, 12, descanso?.plus(reloj.ahora()))
+        }
+    }
+
     private suspend fun entrenar() {
         repo.empezar(catalogo.catalogo().rutinas.first())
         val ejercicio = checkNotNull(repo.enCurso.first()).actual
@@ -87,7 +137,7 @@ class HoyViewModelTest {
         repo.terminar()
     }
 
-    private fun crear() = HoyViewModel(repo, catalogo, preferencias, reloj, EditorRutina(repo, catalogo, preferencias))
+    private fun crear() = HoyViewModel(repo, catalogo, preferencias, reloj, EditorRutina(repo, catalogo, preferencias), aviso)
 
     private suspend fun HoyViewModel.hasta(condicion: (HoyEstado) -> Boolean) =
         withTimeout(10_000) { estado.filterNotNull().first(condicion) }

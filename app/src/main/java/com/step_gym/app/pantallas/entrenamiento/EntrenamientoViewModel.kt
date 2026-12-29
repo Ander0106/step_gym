@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.step_gym.app.descanso.cuentaDescanso
 import com.step_gym.dominio.contrato.AvisoDescanso
 import com.step_gym.dominio.contrato.CatalogoRepository
 import com.step_gym.dominio.contrato.NotaRepository
@@ -11,7 +12,6 @@ import com.step_gym.dominio.contrato.PreferenciasRepository
 import com.step_gym.dominio.contrato.Reloj
 import com.step_gym.dominio.contrato.SesionRepository
 import com.step_gym.dominio.modelo.Ejercicio
-import com.step_gym.dominio.modelo.Esfuerzo
 import com.step_gym.dominio.modelo.Peso
 import com.step_gym.dominio.modelo.Registro
 import com.step_gym.dominio.modelo.Sesion
@@ -27,16 +27,15 @@ import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -103,15 +102,8 @@ class EntrenamientoViewModel @Inject constructor(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), EntrenamientoEstado.Cargando)
 
     /** Segundos que faltan. Cero si no hay descanso. */
-    val descanso: StateFlow<Int> = finDescanso.transformLatest { fin ->
-        while (true) {
-            val falta = fin - reloj.transcurrido()
-            if (falta <= 0) break
-            emit(((falta + 999) / 1_000).toInt())
-            delay((falta - 1) % 1_000 + 1)
-        }
-        emit(0)
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
+    val descanso: StateFlow<Int> = finDescanso.flatMapLatest(reloj::cuentaDescanso)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
 
     fun escribirPeso(texto: String) = editar { it.copy(peso = texto.take(7)) }
 
@@ -135,6 +127,17 @@ class EntrenamientoViewModel @Inject constructor(
     fun moverSeries(sentido: Int) {
         val id = base?.sesion?.actual?.id ?: return
         viewModelScope.launch { sesiones.moverSeries(id, sentido) }
+    }
+
+    /** Suma una serie al ejercicio recién completado. Si era el último de todos, el descanso empieza ahora. */
+    fun otraSerie() {
+        val sesion = base?.sesion ?: return
+        viewModelScope.launch {
+            sesiones.moverSeries(sesion.actual.id, 1)
+            if (sesion.descansoHasta == null) {
+                cambiarDescanso(reloj.ahora() + preferencias.descanso.first() * 1_000L)
+            }
+        }
     }
 
     /** Guarda la serie nueva o, si se está corrigiendo una, su cambio. */
@@ -161,10 +164,14 @@ class EntrenamientoViewModel @Inject constructor(
             return
         }
         val ultima = base.sesion.totalSeries + 1 >= base.sesion.ejercicios.sumOf { it.seriesObjetivo }
+        val completa = enSesion.series.size + 1 >= enSesion.seriesObjetivo
         guardar {
             val hasta = if (ultima) null else reloj.ahora() + preferencias.descanso.first() * 1_000L
             sesiones.guardarSerie(enSesion.id, enSesion.series.size + 1, peso, valor, hasta)
             avisarA(hasta)
+            if (completa) {
+                canal.send(EntrenamientoEvento.EjercicioListo(enSesion.seriesObjetivo < enSesion.seriesPosibles.last))
+            }
         }
     }
 
@@ -193,11 +200,6 @@ class EntrenamientoViewModel @Inject constructor(
     fun dejarDeCorregir() {
         correccion.value = null
         error.value = null
-    }
-
-    fun marcarEsfuerzo(esfuerzo: Esfuerzo) {
-        val id = base?.sesion?.actual?.id ?: return
-        viewModelScope.launch { sesiones.marcarEsfuerzo(id, esfuerzo) }
     }
 
     fun guardarNota(texto: String) {
@@ -327,7 +329,6 @@ class EntrenamientoViewModel @Inject constructor(
             valorObjetivo = enSesion.valorObjetivo,
             ultimaVez = ultimaVez,
             sugerencia = sugerencia,
-            esfuerzo = enSesion.esfuerzo,
             nota = nota,
             opciones = opciones,
             corrigiendo = correccion?.numero,
@@ -336,7 +337,6 @@ class EntrenamientoViewModel @Inject constructor(
             error = error,
             siguiente = siguiente,
             sesionVacia = sesion.totalSeries == 0,
-            sesionCompleta = sesion.completa,
         )
     }
 

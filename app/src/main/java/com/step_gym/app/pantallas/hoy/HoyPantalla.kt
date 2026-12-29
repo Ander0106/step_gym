@@ -71,6 +71,7 @@ import com.step_gym.app.core.textoSeries
 import com.step_gym.app.pantallas.elegir.nombre
 import com.step_gym.app.pantallas.elegir.nombresDe
 import com.step_gym.dominio.modelo.Zona
+import kotlinx.coroutines.flow.StateFlow
 
 @Composable
 fun HoyPantalla(
@@ -93,7 +94,10 @@ fun HoyPantalla(
             Contenido(
                 estado = it,
                 margen = margen,
+                descanso = viewModel.descanso,
                 alEmpezar = { viewModel.empezar(alEntrenar) },
+                alAbrir = { id -> viewModel.abrir(id, alEntrenar) },
+                alTerminar = { viewModel.terminar(alVerResumen) },
                 alVerResumen = alVerResumen,
                 alVerEjercicio = alVerEjercicio,
                 alElegirMusculo = alElegirMusculo,
@@ -112,7 +116,10 @@ fun HoyPantalla(
 private fun Contenido(
     estado: HoyEstado,
     margen: PaddingValues,
+    descanso: StateFlow<Int>,
     alEmpezar: () -> Unit,
+    alAbrir: (ejercicioId: String) -> Unit,
+    alTerminar: () -> Unit,
     alVerResumen: (String) -> Unit,
     alVerEjercicio: (String) -> Unit,
     alElegirMusculo: () -> Unit,
@@ -141,6 +148,19 @@ private fun Contenido(
         intercambiar = { id, sentido -> orden = orden.moviendo(id, sentido) },
         alSoltar = ::guardarOrden,
     )
+    // Al volver con un ejercicio recién completado, la lista va hasta ahí: se ve hecho y, debajo, el que sigue.
+    // Al terminar el entrenamiento vuelve arriba, donde lo dice.
+    val hechos = estado.paradas.count { it.completo }
+    var hechosVistos by rememberSaveable { mutableStateOf(hechos) }
+    LaunchedEffect(hechos) {
+        val antes = hechosVistos
+        hechosVistos = hechos
+        if (hechos < antes && !estado.enCurso) lista.scrollToItem(0)
+        if (hechos <= antes) return@LaunchedEffect
+        val toca = estado.actual ?: estado.paradas.lastIndex
+        val anterior = (toca - 1).takeIf { estado.actual != null && estado.paradas.getOrNull(it)?.completo == true }
+        lista.animateScrollToItem(estado.paradas.renglon(anterior ?: toca))
+    }
     LazyColumn(
         Modifier.fillMaxSize().padding(top = margen.calculateTopPadding()).arrastrable(arrastre),
         state = lista,
@@ -294,12 +314,21 @@ private fun Contenido(
                         } else {
                             stringResource(R.string.hoy_primer_ejercicio)
                         },
-                        boton = stringResource(if (estado.enCurso) R.string.hoy_continuar else R.string.hoy_empezar),
+                        boton = stringResource(
+                            if (estado.enCurso && parada.fija) R.string.hoy_continuar else R.string.hoy_empezar,
+                        ),
+                        descanso = descanso,
                         primera = i == 0,
                         ultima = ultima,
                         // Al soltar un renglón levantado no se abre nada.
                         alEmpezar = { if (arrastre.id == null) alEmpezar() },
-                        alVerEjercicio = { if (arrastre.id == null) alVerEjercicio(id) },
+                        alAbrir = {
+                            when {
+                                arrastre.id != null -> Unit
+                                parada.completo && !editando -> alAbrir(id)
+                                else -> alVerEjercicio(id)
+                            }
+                        },
                         alSubir = { mover(id, -1) }.takeIf { i > 0 },
                         alBajar = { mover(id, 1) }.takeIf { !ultima },
                         modifier = if (levantada) {
@@ -315,6 +344,20 @@ private fun Contenido(
                             Modifier
                         },
                     )
+                }
+            }
+        }
+        if (estado.porTerminar && !editando) {
+            item {
+                Box(Modifier.padding(MARGEN_GRUPO, 18.dp, MARGEN_GRUPO, 0.dp)) {
+                    Tarjeta {
+                        Titulo(stringResource(R.string.hoy_todo_listo))
+                        BotonPrincipal(
+                            stringResource(R.string.entreno_terminar_todo),
+                            alTerminar,
+                            Modifier.padding(top = 10.dp),
+                        )
+                    }
                 }
             }
         }
@@ -337,6 +380,9 @@ private fun List<Parada>.bloques(): List<List<Parada>> = fold(emptyList()) { blo
         bloques + listOf(listOf(parada))
     }
 }
+
+/** Lugar en la lista del ejercicio [i]: cuenta lo de arriba y la cabecera de cada músculo. */
+private fun List<Parada>.renglon(i: Int): Int = 1 + i + take(i + 1).bloques().size
 
 /** El de arriba (-1) o el de abajo (1), si es del mismo músculo. */
 private fun List<Parada>.vecino(id: String, sentido: Int): Parada? {
@@ -481,10 +527,11 @@ private fun ParadaCamino(
     actual: Boolean,
     subtitulo: String,
     boton: String,
+    descanso: StateFlow<Int>,
     primera: Boolean,
     ultima: Boolean,
     alEmpezar: () -> Unit,
-    alVerEjercicio: () -> Unit,
+    alAbrir: () -> Unit,
     alSubir: (() -> Unit)?,
     alBajar: (() -> Unit)?,
     modifier: Modifier = Modifier,
@@ -539,7 +586,12 @@ private fun ParadaCamino(
         ).map { (nombre, accion) -> CustomAccessibilityAction(nombre) { accion(); true } }
         val abrir = Modifier
             .semantics { customActions = acciones }
-            .clickable(onClickLabel = stringResource(R.string.hoy_ver_como), onClick = alVerEjercicio)
+            .clickable(
+                onClickLabel = stringResource(
+                    if (parada.completo && !editando) R.string.hoy_ver_series else R.string.hoy_ver_como,
+                ),
+                onClick = alAbrir,
+            )
         if (actual) {
             Tarjeta(Modifier.padding(start = 12.dp), margen = 12.dp) {
                 Column(Modifier.fillMaxWidth().then(abrir)) {
@@ -551,6 +603,7 @@ private fun ParadaCamino(
                         fontWeight = FontWeight.SemiBold,
                     )
                     Text(estadoTexto, color = esquema.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                    DescansoEnCurso(descanso)
                 }
                 BotonPrincipal(boton, alEmpezar, Modifier.padding(top = 8.dp), Iconos.Empezar, compacto = true)
             }
@@ -582,6 +635,21 @@ private fun ParadaCamino(
             }
         }
     }
+}
+
+/** Aparte, para que cada segundo no redibuje toda la lista. */
+@Composable
+private fun DescansoEnCurso(descanso: StateFlow<Int>) {
+    val segundos by descanso.collectAsStateWithLifecycle()
+    if (segundos == 0) return
+    val leido = stringResource(R.string.descanso_restante, segundos)
+    Text(
+        stringResource(R.string.hoy_descansa, "%d:%02d".format(segundos / 60, segundos % 60)),
+        Modifier.clearAndSetSemantics { contentDescription = leido },
+        color = MaterialTheme.colorScheme.primary,
+        fontWeight = FontWeight.SemiBold,
+        style = MaterialTheme.typography.bodyMedium,
+    )
 }
 
 private val COLUMNA = 80.dp

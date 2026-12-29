@@ -38,7 +38,10 @@
     <string name="hoy_primer_ejercicio">Primer ejercicio</string>
     <string name="hoy_ultima_vez">Última vez: %1$s</string>
     <string name="hoy_sin_registros">Aún sin registros</string>
-    <string name="hoy_completado">Completado</string>
+    <string name="hoy_completado">Completado. Toca para ver tus series</string>
+    <string name="hoy_ver_series">Ver o corregir tus series</string>
+    <string name="hoy_descansa">Descansa %1$s</string>
+    <string name="hoy_todo_listo">¡Completaste todos los ejercicios!</string>
     <string name="hoy_empezar">Empezar</string>
     <string name="hoy_continuar">Continuar</string>
     <string name="hoy_hecho">Entrenamiento de hoy completo</string>
@@ -197,7 +200,15 @@
     <string name="entreno_error_valor">Escribe un número mayor que 0.</string>
     <string name="entreno_error_guardar">No se pudo guardar la serie. Inténtalo otra vez.</string>
     <string name="entreno_serie_lista">Serie lista</string>
-    <string name="entreno_siguiente">Siguiente: %1$s</string>
+    <string name="otra_serie_titulo">¿Haces una serie más?</string>
+    <plurals name="otra_serie_texto">
+        <item quantity="one">Ya guardamos tu serie.</item>
+        <item quantity="many">Ya guardamos tus %1$d series.</item>
+        <item quantity="other">Ya guardamos tus %1$d series.</item>
+    </plurals>
+    <string name="otra_serie_si">Sí, una más</string>
+    <string name="otra_serie_no">No, ir a la lista</string>
+    <string name="entreno_volver_lista">Volver a la lista</string>
     <string name="entreno_terminar_todo">Terminar entrenamiento</string>
     <string name="entreno_como">Cómo se hace</string>
     <string name="entreno_anterior">Anterior</string>
@@ -219,10 +230,12 @@
     <string name="entreno_dialogo_vacio_texto">Puedes seguir o descartar este entrenamiento.</string>
 
     <string name="sugerencia_subir">Completaste todo dos veces seguidas. Hoy prueba con %1$s.</string>
-    <string name="sugerencia_confirmar">Repite %1$s. Si completas las %2$d series de %3$d sin llegar al límite, la próxima vez subes.</string>
+    <string name="sugerencia_sobrar">La última vez hiciste repeticiones de más en todas las series. Hoy prueba con %1$s.</string>
+    <string name="sugerencia_confirmar">Repite %1$s. Si completas las %2$d series de %3$d, la próxima vez subes.</string>
     <string name="sugerencia_consolidar">Repite %1$s. La última vez completaste todo, pero sin margen para más.</string>
     <string name="sugerencia_completar">Repite %1$s y busca %2$d repeticiones en las %3$d series.</string>
     <string name="sugerencia_aliviar">La última vez llegaste al límite sin completar. Baja a %1$s y haz todas las repeticiones.</string>
+    <string name="sugerencia_bajar">Dos veces seguidas te faltaron repeticiones. Baja a %1$s y haz todas.</string>
     <string name="sugerencia_volver">Vuelves después de una pausa. Empieza con %1$s y sube de a poco.</string>
     <string name="sugerencia_volver_sin_peso">Vuelves después de una pausa. Con %1$d está bien para retomar.</string>
     <string name="sugerencia_sumar">Ya llegas al objetivo. Intenta sumar un poco más.</string>
@@ -237,14 +250,6 @@
         <item quantity="other">Intenta mantener %1$d segundos en las %2$d series.</item>
     </plurals>
 
-    <string name="esfuerzo_repeticiones">¿Cuántas repeticiones más podías hacer?</string>
-    <string name="esfuerzo_segundos">¿Cuántos segundos más podías aguantar?</string>
-    <string name="esfuerzo_ninguna">Ninguna</string>
-    <string name="esfuerzo_1_o_2">1 o 2</string>
-    <string name="esfuerzo_3_o_mas">3 o más</string>
-    <string name="esfuerzo_ninguno">Ninguno</string>
-    <string name="esfuerzo_unos_5">Unos 5</string>
-    <string name="esfuerzo_10_o_mas">10 o más</string>
 
     <string name="nota">Nota</string>
     <string name="nota_editar">Cambiar nota</string>

@@ -50,7 +50,9 @@ Cómo quedaron en la app (`Progresion.kt`), para que el entrenador las revise:
 
 - Subir suma 2,5 kg o 5 lb en máquinas, y 1 kg o 2 lb en mancuernas.
 - Completar es hacer todas las series, llegar al objetivo en cada una y no cambiar de peso.
-- El esfuerzo se pregunta al terminar cada ejercicio y es opcional. Solo cuenta el de la última sesión.
+- El esfuerzo ya no se pregunta (2026-12-28): se deduce de lo anotado. Las respuestas guardadas siguen contando. **Gabriel debe confirmar estos números:**
+  - 2 repeticiones de más o más en todas las series: sube un paso sin esperar otra sesión.
+  - Le faltan repeticiones dos sesiones seguidas con el mismo peso: baja un paso. Dejar series sin hacer no cuenta.
 - Completar llegando al límite no sube: repite el peso hasta que sobre algo.
 - Sin peso (plancha): mantener la mejor marca y, al llegar al objetivo, sumar un poco más.
 - La pausa es el mayor hueco **sin entrenar nada** desde la última vez de ese ejercicio. El peso baja a un múltiplo de lo que suma el ejercicio, así que en pesos chicos puede bajar más del 20 %.

@@ -50,13 +50,13 @@ Sugerencia de peso, notas, máquina ocupada, corregir series, libras, niveles, p
 
 | Id | Requisito | Se cumple cuando |
 |---|---|---|
-| R12 | Sugerir el peso de hoy | Aparece ya escrito y con una frase que explica por qué |
-| R13 | Preguntar el esfuerzo | Al completar las series se puede responder con un toque, o seguir sin responder |
+| R12 | Sugerir el peso de hoy | Aparece ya escrito y con una frase que explica por qué. Se calcula solo con lo anotado y siempre se puede cambiar |
+| R13 | ~~Preguntar el esfuerzo~~ | Quitado el 2026-12-28: molestaba. El peso se sugiere por las repeticiones completadas. Las respuestas ya guardadas siguen contando |
 | R14 | Ver el historial | Cómo se hace muestra las últimas 6 sesiones de ese ejercicio |
 | R15 | Guardar una nota | Se ve en ese ejercicio hoy y en los próximos entrenamientos |
 | R16 | Máquina ocupada | Cambia por otra opción antes de la primera serie, y se puede volver |
 | R17 | Corregir una serie | Cambia peso o repeticiones sin tocar el descanso ni lo escrito para la siguiente |
-| R18 | Retomar lo terminado | Desde el resumen se reabre el último entrenamiento |
+| R18 | Retomar lo terminado | Desde el resumen se reabre el último entrenamiento y se vuelve a la lista, que muestra qué falta |
 | R19 | Kilos o libras | Cambia lo que se ve y la unidad de las series nuevas; lo guardado no se convierte |
 
 ## Casos límite
@@ -143,6 +143,7 @@ Recorrido con TalkBack, cámara con letra grande y llegada real del recordatorio
 | R52 | Elegir cuántas series | Empieza en 3 (4 en los principales del nivel 2). En la tarjeta de kilos y repeticiones se sube o baja de 1 a 10, sin bajar de las anotadas, también al completar. Vale para ese ejercicio en ese entrenamiento |
 | R53 | Nivel intermedio | Se elige en Mi plan o en la bienvenida, con 2 a 6 días y dos modos: Grupos musculares y Libre |
 | R54 | Armar una rutina propia | En Libre se eligen los ejercicios de cada día, y se conservan. Un día vacío no se puede empezar: Hoy invita a armarlo |
+| R55 | Volver a la lista al completar | Con la última serie, ya guardada, se pregunta si hace una más (hasta 10). Si no, el ejercicio queda completado y se vuelve a Hoy, con el próximo que falta listo para empezar y el descanso en marcha. Tocar uno completado muestra sus series para corregirlas. Cuando no falta ninguno, Hoy ofrece terminar |
 | R46 | Diseño de cristal líquido | Todas las pantallas lo usan, y los textos contrastan en los dos modos y los tres colores |
 
 ## Cambios pedidos por el instructor

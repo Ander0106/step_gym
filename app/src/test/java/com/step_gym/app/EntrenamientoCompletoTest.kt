@@ -5,16 +5,13 @@ import android.app.Application
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasContentDescription
-import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -67,9 +64,25 @@ class EntrenamientoCompletoTest {
         regla.esperar("Errores comunes")
         regla.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
         regla.esperar("Serie 3 de 3")
-        guardarSerie("Serie 3: 42,5 kg × 12")
-        regla.tocar("Siguiente: Extensión de piernas")
+        // Con la última serie pregunta si hace otra. Al decir que no, queda completado y toca el próximo.
+        guardarSerie("¿Haces una serie más?")
+        regla.tocar("Sí, una más")
+        regla.esperar("Serie 4 de 4")
+        guardarSerie("Ya guardamos tus 4 series.")
+        regla.tocar("No, ir a la lista")
+        regla.esperar("Completado")
+        esperarTarjeta("Ejercicio 2 de 6", "Extensión de piernas")
+        regla.waitUntil(5_000) { regla.onAllNodesWithText("Serie lista").fetchSemanticsNodes().isEmpty() }
+
+        // Lo completado se puede abrir, y volver no cambia lo que sigue.
+        regla.tocarEnHoy("Prensa de piernas")
+        regla.esperar("4 series listas")
+        regla.tocar("Volver a la lista")
+        esperarTarjeta("Ejercicio 2 de 6", "Extensión de piernas")
+        regla.waitUntil(5_000) { regla.onAllNodesWithText("4 series listas").fetchSemanticsNodes().isEmpty() }
+        regla.tocarEnHoy("Empezar")
         regla.esperar("Ejercicio 2 de 6")
+        regla.esperar("Serie 1 de 3")
 
         regla.tocar("Terminar")
         regla.esperar("¿Terminar ahora?")
@@ -191,10 +204,10 @@ class EntrenamientoCompletoTest {
         regla.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
 
         // Con el entrenamiento abierto también se puede, y toca el que quedó primero.
-        regla.esperar("Continuar")
+        esperarTarjeta("Ejercicio 1 de 6", "Extensión de piernas")
         arrastrar("Prensa de piernas", hasta = "Extensión de piernas")
         esperarTarjeta("Ejercicio 1 de 6", "Prensa de piernas")
-        regla.tocarEnHoy("Continuar")
+        regla.tocarEnHoy("Empezar")
         regla.esperar("Ejercicio 1 de 6")
         regla.onNodeWithText("Prensa de piernas").assertExists()
     }
@@ -328,7 +341,7 @@ class EntrenamientoCompletoTest {
     }
 
     @Test
-    fun `cambia de maquina, corrige, marca el esfuerzo y retoma`() {
+    fun `cambia de maquina, corrige y retoma`() {
         regla.elegirPlan()
         regla.tocar("Empezar")
         bajar("Está ocupada")
@@ -348,25 +361,25 @@ class EntrenamientoCompletoTest {
         regla.esperar("Serie 1: 40 kg × 12")
         ShadowSystemClock.advanceBy(Duration.ofSeconds(1))
         guardarSerie("Serie 2: 40 kg × 12")
-        guardarSerie("Serie 3: 40 kg × 12")
-        bajar("3 o más")
-        regla.waitUntil(5_000) {
-            regla.onAllNodes(hasText("3 o más") and isSelected()).fetchSemanticsNodes().isNotEmpty()
-        }
+        guardarSerie("¿Haces una serie más?")
+        regla.tocar("No, ir a la lista")
+        regla.esperar("Completado")
+        regla.waitUntil(5_000) { regla.onAllNodesWithText("Serie lista").fetchSemanticsNodes().isEmpty() }
+        regla.tocarEnHoy("Prensa de piernas")
+        regla.esperar("3 series listas")
 
         regla.tocar("Terminar")
         regla.tocar("Terminar y guardar")
         bajar("Faltó algo, seguir entrenando")
-        regla.esperar("3 series listas")
-        regla.tocar("Salir")
+
+        // Vuelve a la lista, con lo hecho y lo que falta.
+        esperarTarjeta("Ejercicio 2 de 6", "Extensión de piernas")
 
         // En libras cambia lo que se ve, no lo guardado.
-        regla.esperar("Hola, hoy te toca")
         regla.tocar("Ajustes")
         regla.tocar("Libras")
         regla.tocar("Hoy")
-        regla.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Continuar"))
-        regla.tocar("Continuar")
+        regla.tocarEnHoy("Prensa de piernas")
         regla.esperar("Serie 1: 88 lb × 12")
     }
 

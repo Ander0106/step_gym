@@ -2,6 +2,8 @@ package com.step_gym.app.pantallas.hoy
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.step_gym.app.descanso.cuentaDescanso
+import com.step_gym.dominio.contrato.AvisoDescanso
 import com.step_gym.dominio.contrato.CatalogoRepository
 import com.step_gym.dominio.contrato.PreferenciasRepository
 import com.step_gym.dominio.contrato.Reloj
@@ -15,6 +17,7 @@ import com.step_gym.dominio.modelo.Registro
 import com.step_gym.dominio.modelo.Rutina
 import com.step_gym.dominio.modelo.ids
 import com.step_gym.dominio.reglas.DIAS_DE_PAUSA
+import com.step_gym.dominio.reglas.Descanso
 import com.step_gym.dominio.reglas.SESIONES_DE_ESPERA
 import com.step_gym.dominio.reglas.diasDePausa
 import com.step_gym.dominio.reglas.listoParaSubir
@@ -28,7 +31,10 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -59,9 +65,11 @@ data class HoyEstado(
     val semana: List<DiaSemana>,
     val semanasSeguidas: Int,
     val paradas: List<Parada>,
-    /** Ejercicio que toca. Null si ya terminó el entrenamiento de hoy. */
+    /** Ejercicio que toca. Null si no falta ninguno o ya terminó el entrenamiento de hoy. */
     val actual: Int?,
     val enCurso: Boolean,
+    /** Todas las series hechas: solo falta terminar. */
+    val porTerminar: Boolean,
     /** Último entrenamiento terminado hoy, si no hay otro en curso. */
     val terminadaHoy: String?,
     /** Días sin entrenar, si alcanzan para bajar el peso. */
@@ -77,8 +85,9 @@ class HoyViewModel @Inject constructor(
     private val preferencias: PreferenciasRepository,
     private val reloj: Reloj,
     private val editor: EditorRutina,
+    private val aviso: AvisoDescanso,
 ) : ViewModel() {
-    private var empezando = false
+    private var ocupado = false
     private var siguiente: Rutina? = null
 
     /** Null mientras carga. */
@@ -87,16 +96,43 @@ class HoyViewModel @Inject constructor(
             .mapLatest { (dia, proponerDesde) -> armar(catalogo.catalogo(), dia, proponerDesde) }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    fun empezar(alEmpezar: () -> Unit) {
-        val rutina = siguiente?.takeIf { it.ejercicios.isNotEmpty() } ?: return
-        if (empezando) return
-        empezando = true
+    /** Segundos que faltan del descanso. Cero si no hay. */
+    val descanso: StateFlow<Int> = sesiones.enCurso.map { it?.descansoHasta }.distinctUntilChanged()
+        .flatMapLatest { hasta ->
+            reloj.cuentaDescanso(reloj.transcurrido() + Descanso.restante(hasta, reloj.ahora()))
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
+
+    /** Empieza, o sigue en el ejercicio que toca. */
+    fun empezar(alEmpezar: () -> Unit) = ocupar {
+        val rutina = siguiente?.takeIf { it.ejercicios.isNotEmpty() } ?: return@ocupar
+        sesiones.empezar(rutina)
+        sesiones.enCurso.first()?.pendiente?.let { sesiones.irA(it) }
+        alEmpezar()
+    }
+
+    /** Abre un ejercicio del entrenamiento en curso, para ver o corregir sus series. */
+    fun abrir(ejercicioId: String, alAbrir: () -> Unit) = ocupar {
+        val elegido = sesiones.enCurso.first()?.ejercicios?.find { it.ejercicioId == ejercicioId } ?: return@ocupar
+        sesiones.irA(elegido.orden)
+        alAbrir()
+    }
+
+    fun terminar(alTerminar: (sesionId: String) -> Unit) = ocupar {
+        val id = sesiones.terminar() ?: return@ocupar
+        aviso.cancelar()
+        alTerminar(id)
+    }
+
+    /** Un segundo toque mientras se abre otra pantalla no hace nada. */
+    private fun ocupar(accion: suspend () -> Unit) {
+        if (ocupado) return
+        ocupado = true
         viewModelScope.launch {
             try {
-                sesiones.empezar(rutina)
-                alEmpezar()
+                accion()
             } finally {
-                empezando = false
+                ocupado = false
             }
         }
     }
@@ -157,8 +193,13 @@ class HoyViewModel @Inject constructor(
                     Parada(it, sesiones.ultimaVez(id), sesion?.ejercicios?.get(i)?.completo ?: false, id in deHoy.fijos)
                 }
             },
-            actual = if (terminadaHoy != null) null else sesion?.ordenActual ?: 0,
+            actual = when {
+                terminadaHoy != null -> null
+                sesion != null -> sesion.pendiente
+                else -> 0
+            },
             enCurso = sesion != null,
+            porTerminar = sesion != null && sesion.pendiente == null,
             terminadaHoy = terminadaHoy,
             pausa = fechas.maxOrNull()?.takeIf { sesion == null }
                 ?.let { diasDePausa(it, emptyList(), hoy) }?.takeIf { it >= DIAS_DE_PAUSA },

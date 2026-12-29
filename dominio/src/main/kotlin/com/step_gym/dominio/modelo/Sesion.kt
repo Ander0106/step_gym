@@ -42,7 +42,12 @@ data class Sesion(
 ) {
     val actual get() = ejercicios.first { it.orden == ordenActual }
     val totalSeries get() = ejercicios.sumOf { it.series.size }
-    val completa get() = ejercicios.all { it.completo }
+
+    /** Orden del ejercicio que toca: el actual o, si ya está completo, el próximo que falte. Null si no falta ninguno. */
+    val pendiente: Int?
+        get() = actual.takeUnless { it.completo }?.orden
+            ?: ejercicios.firstOrNull { it.orden > ordenActual && !it.completo }?.orden
+            ?: ejercicios.firstOrNull { !it.completo }?.orden
 
     /** Al menos 1 minuto, aunque se cambie la hora del teléfono a mitad del entrenamiento. */
     val minutos get() = (((terminadaEn ?: iniciadaEn) - iniciadaEn) / 60_000).coerceAtLeast(1)

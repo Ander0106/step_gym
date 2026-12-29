@@ -10,8 +10,8 @@ Rutas en `app/src/main/java/com/step_gym/app/Navegacion.kt`; cada vista está en
 
 | Vista | Carpeta | Qué hace |
 |---|---|---|
-| Hoy | `hoy` | Semana, rutina del día en bloques por músculo, editar, agregar y cambiar el orden arrastrando |
-| Entrenamiento | `entrenamiento` | Ejecución: series, peso sugerido, descanso, nota, máquina ocupada, siguiente y terminar |
+| Hoy | `hoy` | Semana, rutina del día en bloques por músculo, editar, agregar y cambiar el orden arrastrando. Al completar un ejercicio se vuelve aquí; al completar todos, se termina desde aquí |
+| Entrenamiento | `entrenamiento` | Ejecución: series, peso sugerido, descanso, nota, máquina ocupada y terminar. Con la última serie ofrece una más o volver a Hoy |
 | Resumen | `resumen` | Lo hecho y la diferencia con la vez anterior; permite retomar |
 | Cómo se hace | `ejercicio` | Dibujo, pasos, errores, historial y fuente |
 | Elegir ejercicios | `elegir` | Suma ejercicios de cualquier músculo a la rutina de hoy, o arma un día del modo Libre |
