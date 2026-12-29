@@ -33,6 +33,14 @@
         <item quantity="many">%1$d semanas</item>
         <item quantity="other">%1$d semanas</item>
     </plurals>
+    <string name="hoy_esta_semana">Esta semana</string>
+    <string name="hoy_semana_de">%1$s al %2$s</string>
+    <string name="hoy_semana_anterior">Semana anterior</string>
+    <string name="hoy_semana_siguiente">Semana siguiente</string>
+    <string name="hoy_lo_que_hiciste">Lo que hiciste</string>
+    <string name="hoy_volver">Volver a hoy</string>
+    <string name="hoy_dia_vacio">Ese día no registraste ningún entrenamiento.</string>
+    <string name="hoy_dia_total">%1$s, %2$s y %3$d min</string>
     <string name="hoy_dia_entrenado">%1$s, entrenaste</string>
     <string name="hoy_dia_actual">%1$s, hoy</string>
     <string name="hoy_primer_ejercicio">Primer ejercicio</string>

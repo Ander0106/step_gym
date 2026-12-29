@@ -6,8 +6,10 @@ import androidx.lifecycle.viewModelScope
 import com.step_gym.dominio.contrato.CatalogoRepository
 import com.step_gym.dominio.contrato.SesionRepository
 import com.step_gym.dominio.contrato.ultimaVez
+import com.step_gym.dominio.modelo.Catalogo
 import com.step_gym.dominio.modelo.Ejercicio
 import com.step_gym.dominio.modelo.Serie
+import com.step_gym.dominio.modelo.Sesion
 import com.step_gym.dominio.reglas.Comparacion
 import com.step_gym.dominio.reglas.comparar
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -20,6 +22,15 @@ import kotlinx.coroutines.launch
 data class LineaResumen(val ejercicio: Ejercicio, val series: List<Serie>, val comparacion: Comparacion)
 
 data class ResumenEstado(val lineas: List<LineaResumen>, val series: Int, val minutos: Long)
+
+/** Los ejercicios con series de [sesion], comparados con la vez anterior a ese día. */
+internal suspend fun SesionRepository.lineasDe(sesion: Sesion, catalogo: Catalogo): List<LineaResumen> =
+    sesion.ejercicios.filter { it.series.isNotEmpty() }.mapNotNull { hecho ->
+        catalogo.ejercicio(hecho.ejercicioId)?.let {
+            val antes = ultimaVez(hecho.ejercicioId, antesDe = sesion.iniciadaEn)
+            LineaResumen(it, hecho.series, comparar(hecho.series, antes?.series))
+        }
+    }
 
 @HiltViewModel
 class ResumenViewModel @Inject constructor(
@@ -45,13 +56,7 @@ class ResumenViewModel @Inject constructor(
     private suspend fun armar(id: String): ResumenEstado? {
         val sesion = sesiones.sesion(id) ?: return null
         val catalogo = catalogo.catalogo()
-        val lineas = sesion.ejercicios.filter { it.series.isNotEmpty() }.mapNotNull { hecho ->
-            catalogo.ejercicio(hecho.ejercicioId)?.let {
-                val antes = sesiones.ultimaVez(hecho.ejercicioId, antesDe = sesion.iniciadaEn)
-                LineaResumen(it, hecho.series, comparar(hecho.series, antes?.series))
-            }
-        }
-        return ResumenEstado(lineas, sesion.totalSeries, sesion.minutos)
+        return ResumenEstado(sesiones.lineasDe(sesion, catalogo), sesion.totalSeries, sesion.minutos)
     }
 
     companion object {

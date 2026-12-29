@@ -31,8 +31,8 @@ import com.step_gym.dominio.modelo.Musculo
 
 private val LIENZO = Rect(46f, -2f, 252f, 184f)
 private val LIENZO_CELEBRACION = Rect(70f, 0f, 230f, 192f)
-private val PIELES = listOf(Color(0xFFC98A62), Color(0xFF8D5A3C), Color(0xFFE6B08C))
-private val CABELLOS = listOf(Color(0xFF2A1A14), Color(0xFF1B1210), Color(0xFF5B3320))
+internal val PIELES = listOf(Color(0xFFC98A62), Color(0xFF8D5A3C), Color(0xFFE6B08C))
+internal val CABELLOS = listOf(Color(0xFF2A1A14), Color(0xFF1B1210), Color(0xFF5B3320))
 
 /** El esfuerzo dura uno y la vuelta dos, como piden los pasos: "vuelve despacio". */
 private const val ESFUERZO = 1_000

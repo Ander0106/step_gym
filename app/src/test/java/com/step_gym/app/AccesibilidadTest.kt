@@ -12,6 +12,7 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -74,7 +75,7 @@ class AccesibilidadTest {
         regla.onNodeWithContentDescription("Volver").performClick()
         regla.esperar("Listo")
         regla.tocarEnHoy("Listo")
-        regla.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Hola, hoy te toca"))
+        regla.onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasText("Hola, hoy te toca"))
         regla.tocar("Progreso")
         regla.esperar("Agregar peso o foto")
         revisar("Progreso")

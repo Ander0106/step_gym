@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
@@ -52,8 +53,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.step_gym.app.R
+import com.step_gym.app.core.IDIOMA
 import com.step_gym.app.core.diseno.BotonIcono
 import com.step_gym.app.core.diseno.BotonPrincipal
 import com.step_gym.app.core.diseno.BotonSecundario
@@ -63,14 +66,15 @@ import com.step_gym.app.core.diseno.Parrafo
 import com.step_gym.app.core.diseno.Tarjeta
 import com.step_gym.app.core.diseno.Titulo
 import com.step_gym.app.core.diseno.cristalTarjeta
-import com.step_gym.app.core.diseno.figura.CuerpoZona
 import com.step_gym.app.core.diseno.figura.FiguraEjercicio
+import com.step_gym.app.core.diseno.figura.FiguraMusculo
 import com.step_gym.app.core.diseno.fondoGrupo
 import com.step_gym.app.core.textoFecha
 import com.step_gym.app.core.textoSeries
 import com.step_gym.app.pantallas.elegir.nombre
 import com.step_gym.app.pantallas.elegir.nombresDe
-import com.step_gym.dominio.modelo.Zona
+import com.step_gym.dominio.modelo.Grupo
+import java.time.LocalDate
 import kotlinx.coroutines.flow.StateFlow
 
 @Composable
@@ -85,6 +89,11 @@ fun HoyPantalla(
     viewModel: HoyViewModel = hiltViewModel(),
 ) {
     val estado by viewModel.estado.collectAsStateWithLifecycle()
+    val pasado by viewModel.pasado.collectAsStateWithLifecycle()
+    // Al salir y volver, siempre queda elegido hoy.
+    LifecycleStartEffect(viewModel) {
+        onStopOrDispose { viewModel.volverAHoy() }
+    }
     val faltarPlan by rememberUpdatedState(alFaltarPlan)
     LaunchedEffect(estado?.sinPlan) {
         if (estado?.sinPlan == true) faltarPlan()
@@ -93,7 +102,10 @@ fun HoyPantalla(
         estado?.takeUnless { it.sinPlan }?.let {
             Contenido(
                 estado = it,
+                pasado = pasado,
                 margen = margen,
+                alElegirDia = viewModel::elegirDia,
+                alVolverAHoy = viewModel::volverAHoy,
                 descanso = viewModel.descanso,
                 alEmpezar = { viewModel.empezar(alEntrenar) },
                 alAbrir = { id -> viewModel.abrir(id, alEntrenar) },
@@ -115,7 +127,10 @@ fun HoyPantalla(
 @Composable
 private fun Contenido(
     estado: HoyEstado,
+    pasado: DiaPasado?,
     margen: PaddingValues,
+    alElegirDia: (LocalDate) -> Unit,
+    alVolverAHoy: () -> Unit,
     descanso: StateFlow<Int>,
     alEmpezar: () -> Unit,
     alAbrir: (ejercicioId: String) -> Unit,
@@ -176,8 +191,15 @@ private fun Contenido(
     ) {
         item {
             Column(Modifier.padding(horizontal = MARGEN_GRUPO), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                Encabezado(estado)
-                Semana(estado.semana)
+                Encabezado(estado, pasado?.fecha)
+                Semanas(estado.semanas, pasado?.fecha) {
+                    editando = false
+                    alElegirDia(it)
+                }
+                if (pasado != null) {
+                    BotonSecundario(stringResource(R.string.hoy_volver), alVolverAHoy, Modifier.fillMaxWidth())
+                    return@Column
+                }
                 // Con letra grande el botón baja a la línea siguiente.
                 FlowRow(
                     Modifier.fillMaxWidth(),
@@ -251,6 +273,15 @@ private fun Contenido(
                 }
             }
         }
+        if (pasado != null) {
+            if (pasado.entrenamientos.isEmpty()) {
+                item { Box(Modifier.padding(MARGEN_GRUPO, 18.dp, MARGEN_GRUPO, 0.dp)) { DiaSinEntrenar() } }
+            }
+            items(pasado.entrenamientos, key = { it.id }) {
+                Box(Modifier.padding(MARGEN_GRUPO, 18.dp, MARGEN_GRUPO, 0.dp)) { Hecho(it) }
+            }
+            return@LazyColumn
+        }
         if (estado.paradas.isEmpty()) {
             item {
                 Box(Modifier.padding(MARGEN_GRUPO, 18.dp, MARGEN_GRUPO, 0.dp)) {
@@ -274,7 +305,7 @@ private fun Contenido(
                 ) {
                     CabeceraGrupo(
                         nombre = stringResource(bloque.first().ejercicio.grupo.nombre),
-                        zona = bloque.first().ejercicio.zona,
+                        grupo = bloque.first().ejercicio.grupo,
                         cantidad = bloque.size,
                         // Siempre queda al menos un ejercicio.
                         alQuitar = { alQuitar(sobran) }
@@ -419,10 +450,12 @@ private fun Guardado(estado: HoyEstado, alGuardar: () -> Unit, alRestaurar: () -
 }
 
 @Composable
-private fun CabeceraGrupo(nombre: String, zona: Zona, cantidad: Int, alQuitar: (() -> Unit)?) {
+private fun CabeceraGrupo(nombre: String, grupo: Grupo, cantidad: Int, alQuitar: (() -> Unit)?) {
     val esquema = MaterialTheme.colorScheme
-    Row(Modifier.fillMaxWidth().heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically) {
-        CuerpoZona(zona, Modifier.size(COLUMNA, 48.dp))
+    Row(Modifier.fillMaxWidth().heightIn(min = 68.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.width(COLUMNA), contentAlignment = Alignment.Center) {
+            FiguraMusculo(grupo, Modifier.size(62.dp).clip(CircleShape).background(esquema.surfaceVariant))
+        }
         Column(Modifier.weight(1f).padding(start = 16.dp)) {
             Text(
                 nombre,
@@ -443,11 +476,17 @@ private fun CabeceraGrupo(nombre: String, zona: Zona, cantidad: Int, alQuitar: (
 }
 
 @Composable
-private fun Encabezado(estado: HoyEstado) {
+private fun Encabezado(estado: HoyEstado, pasado: LocalDate?) {
     Column {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                stringResource(if (estado.terminadaHoy == null) R.string.hoy_saludo else R.string.hoy_proxima),
+                stringResource(
+                    when {
+                        pasado != null -> R.string.hoy_lo_que_hiciste
+                        estado.terminadaHoy == null -> R.string.hoy_saludo
+                        else -> R.string.hoy_proxima
+                    },
+                ),
                 Modifier.weight(1f),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -467,57 +506,17 @@ private fun Encabezado(estado: HoyEstado) {
             }
         }
         Text(
-            estado.grupos?.let { nombresDe(it) } ?: estado.rutina,
+            when {
+                pasado != null -> textoFecha(pasado).replaceFirstChar { it.titlecase(IDIOMA) }
+                estado.grupos != null -> nombresDe(estado.grupos)
+                else -> estado.rutina
+            },
             Modifier.semantics { heading() },
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.SemiBold,
         )
     }
 }
-
-@Composable
-private fun Semana(dias: List<DiaSemana>) {
-    val esquema = MaterialTheme.colorScheme
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        dias.forEach { dia ->
-            val fecha = textoFecha(dia.fecha)
-            val leido = when {
-                dia.entrenado -> stringResource(R.string.hoy_dia_entrenado, fecha)
-                dia.esHoy -> stringResource(R.string.hoy_dia_actual, fecha)
-                else -> fecha
-            }
-            val (fondo, texto) = when {
-                dia.entrenado -> esquema.tertiary to esquema.onTertiary
-                dia.esHoy -> esquema.primary to esquema.onPrimary
-                else -> Color.Transparent to esquema.onSurface
-            }
-            Column(
-                Modifier.clearAndSetSemantics { contentDescription = leido },
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                Text(
-                    INICIALES[dia.fecha.dayOfWeek.value - 1],
-                    style = MaterialTheme.typography.labelLarge,
-                )
-                Box(Modifier.size(38.dp).background(fondo, CircleShape), contentAlignment = Alignment.Center) {
-                    if (dia.entrenado) {
-                        Icon(Iconos.Check, contentDescription = null, Modifier.size(20.dp), tint = texto)
-                    } else {
-                        Text(
-                            dia.fecha.dayOfMonth.toString(),
-                            color = texto,
-                            maxLines = 1,
-                            style = MaterialTheme.typography.labelLarge,
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-private val INICIALES = listOf("L", "M", "M", "J", "V", "S", "D")
 
 @Composable
 private fun ParadaCamino(

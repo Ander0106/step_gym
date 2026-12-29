@@ -59,7 +59,7 @@ fun ResumenPantalla(
                 Festejo(resumen)
                 Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Titulo(stringResource(R.string.resumen_hecho))
-                    resumen.lineas.forEach { Linea(it) }
+                    resumen.lineas.forEach { LineaHecha(it) }
                     BotonPrincipal(stringResource(R.string.listo), alVolver, Modifier.padding(top = 8.dp))
                     TextButton({ viewModel.seguir(alSeguir) }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                         Text(stringResource(R.string.resumen_seguir))
@@ -114,7 +114,7 @@ private fun Dato(numero: String, nombre: String, modifier: Modifier) {
 }
 
 @Composable
-private fun Linea(linea: LineaResumen) {
+internal fun LineaHecha(linea: LineaResumen) {
     val esquema = MaterialTheme.colorScheme
     val mejoro = when (val c = linea.comparacion) {
         is Comparacion.CambioPeso -> c.subio

@@ -3,6 +3,8 @@ package com.step_gym.app.pantallas.hoy
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.step_gym.app.descanso.cuentaDescanso
+import com.step_gym.app.pantallas.resumen.LineaResumen
+import com.step_gym.app.pantallas.resumen.lineasDe
 import com.step_gym.dominio.contrato.AvisoDescanso
 import com.step_gym.dominio.contrato.CatalogoRepository
 import com.step_gym.dominio.contrato.PreferenciasRepository
@@ -15,6 +17,7 @@ import com.step_gym.dominio.modelo.Grupo
 import com.step_gym.dominio.modelo.PlanElegido
 import com.step_gym.dominio.modelo.Registro
 import com.step_gym.dominio.modelo.Rutina
+import com.step_gym.dominio.modelo.SesionTerminada
 import com.step_gym.dominio.modelo.ids
 import com.step_gym.dominio.reglas.DIAS_DE_PAUSA
 import com.step_gym.dominio.reglas.Descanso
@@ -28,6 +31,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.LocalDate
 import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -39,7 +43,18 @@ import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-data class DiaSemana(val fecha: LocalDate, val entrenado: Boolean, val esHoy: Boolean)
+data class DiaSemana(val fecha: LocalDate, val entrenado: Boolean, val esHoy: Boolean, val futuro: Boolean = false)
+
+data class EntrenamientoHecho(
+    val id: String,
+    val grupos: List<Grupo>,
+    val lineas: List<LineaResumen>,
+    val series: Int,
+    val minutos: Long,
+)
+
+/** Lo que se hizo un día anterior. Vacío si no entrenó. */
+data class DiaPasado(val fecha: LocalDate, val entrenamientos: List<EntrenamientoHecho>)
 
 data class Parada(
     val ejercicio: Ejercicio,
@@ -62,7 +77,8 @@ data class HoyEstado(
     val diasHechos: Int,
     /** Null mientras no haya plan. */
     val diasPlan: Int?,
-    val semana: List<DiaSemana>,
+    /** De lunes a domingo, desde la semana del primer entrenamiento hasta la actual. */
+    val semanas: List<List<DiaSemana>>,
     val semanasSeguidas: Int,
     val paradas: List<Parada>,
     /** Ejercicio que toca. Null si no falta ninguno o ya terminó el entrenamiento de hoy. */
@@ -102,6 +118,21 @@ class HoyViewModel @Inject constructor(
             reloj.cuentaDescanso(reloj.transcurrido() + Descanso.restante(hasta, reloj.ahora()))
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
+
+    private val elegida = MutableStateFlow<LocalDate?>(null)
+
+    /** El día anterior que se está mirando. Null si es hoy. */
+    val pasado: StateFlow<DiaPasado?> = combine(elegida, sesiones.terminadas, ::Pair)
+        .mapLatest { (fecha, terminadas) -> fecha?.let { hechoEl(it, terminadas) } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    fun elegirDia(fecha: LocalDate) {
+        elegida.value = fecha.takeIf { it < reloj.hoy() }
+    }
+
+    fun volverAHoy() {
+        elegida.value = null
+    }
 
     /** Empieza, o sigue en el ejercicio que toca. */
     fun empezar(alEmpezar: () -> Unit) = ocupar {
@@ -159,6 +190,25 @@ class HoyViewModel @Inject constructor(
         }
     }
 
+    /** Al menos la anterior y la actual, para que siempre se pueda deslizar. */
+    private fun semanasHasta(hoy: LocalDate, fechas: Set<LocalDate>): List<List<DiaSemana>> {
+        val actual = lunesDe(hoy)
+        val primera = minOf(actual.minusWeeks(1), fechas.minOrNull()?.let(::lunesDe) ?: actual)
+        return generateSequence(primera) { it.plusWeeks(1) }.takeWhile { it <= actual }.map { lunes ->
+            (0L..6L).map(lunes::plusDays).map { DiaSemana(it, it in fechas, it == hoy, it > hoy) }
+        }.toList()
+    }
+
+    private suspend fun hechoEl(fecha: LocalDate, terminadas: List<SesionTerminada>): DiaPasado {
+        val catalogo = catalogo.catalogo()
+        val hechos = terminadas.filter { it.fecha == fecha }.reversed().mapNotNull { sesiones.sesion(it.id) }.map {
+            val lineas = sesiones.lineasDe(it, catalogo)
+            val grupos = lineas.map { linea -> linea.ejercicio.grupo }.distinct()
+            EntrenamientoHecho(it.id, grupos, lineas, it.totalSeries, it.minutos)
+        }
+        return DiaPasado(fecha, hechos)
+    }
+
     private suspend fun armar(catalogo: Catalogo, dia: Dia, proponerDesde: Int): HoyEstado {
         val (deHoy, sesion, terminadas, plan) = dia
         val hoy = reloj.hoy()
@@ -186,7 +236,7 @@ class HoyViewModel @Inject constructor(
             guardada = sesion == null && deHoy.editada && rutina.id == deHoy.delPlan.id && !deHoy.sePuedeGuardar,
             diasHechos = fechas.count { lunesDe(it) == lunesDe(hoy) },
             diasPlan = plan?.dias,
-            semana = (0L..6L).map { lunesDe(hoy).plusDays(it) }.map { DiaSemana(it, it in fechas, it == hoy) },
+            semanas = semanasHasta(hoy, fechas),
             semanasSeguidas = semanasSeguidas(fechas, hoy),
             paradas = deHoy.ids.mapIndexedNotNull { i, id ->
                 catalogo.ejercicio(id)?.let {

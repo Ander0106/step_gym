@@ -31,7 +31,7 @@ internal class Colores(val piel: Color, val cabello: Color, val ropa: Ropa, val 
     private fun oscurecido(color: Color) = lerp(color, Color.Black, 0.16f)
 }
 
-private val ACTIVO = Color(0xFFF26B1D)
+internal val ACTIVO = Color(0xFFF26B1D)
 private val HUECO = Color(0xFF20252C)
 private val CADERA = Color(0xFF8F9AA8)
 
@@ -259,4 +259,4 @@ private inline fun DrawScope.en(punto: Offset, giro: Float, dibujar: DrawScope.(
 
 private fun angulo(a: Offset, b: Offset) = atan2(b.y - a.y, b.x - a.x) * 180f / PI.toFloat()
 
-private fun trazo(datos: String) = PathParser().parsePathString(datos).toPath()
+internal fun trazo(datos: String) = PathParser().parsePathString(datos).toPath()

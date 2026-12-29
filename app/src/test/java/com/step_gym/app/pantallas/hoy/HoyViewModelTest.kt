@@ -28,6 +28,7 @@ import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -117,6 +118,36 @@ class HoyViewModelTest {
         withTimeout(5_000) { while (terminado == null) delay(10) }
         assertEquals(terminado, vm.hasta { !it.enCurso }.terminadaHoy)
         assertNull(aviso.hasta)
+    }
+
+    @Test
+    fun `muestra lo hecho en un dia anterior y hoy vuelve a la rutina`() = runBlocking {
+        val antier = reloj.hoy
+        entrenar()
+        reloj.hoy = antier.plusDays(20)
+        reloj.avanzar(1_000)
+        entrenar()
+        reloj.hoy = reloj.hoy.plusDays(1)
+
+        val vm = crear()
+        val semanas = vm.hasta { true }.semanas
+        assertEquals("Desde la semana del primer entrenamiento", 4, semanas.size)
+        assertEquals(listOf(antier, antier.plusDays(20)), semanas.flatten().filter { it.entrenado }.map { it.fecha })
+        assertEquals(reloj.hoy, semanas.last().single { it.esHoy }.fecha)
+        assertTrue(semanas.flatten().filter { it.futuro }.all { it.fecha > reloj.hoy })
+
+        vm.elegirDia(antier)
+        val dia = withTimeout(5_000) { vm.pasado.first { it != null } }!!
+        assertEquals(antier, dia.fecha)
+        val hecho = dia.entrenamientos.single()
+        assertEquals(1, hecho.series)
+        assertEquals(Peso(2000, UnidadPeso.KG), hecho.lineas.single().series.single().peso)
+
+        vm.elegirDia(antier.plusDays(1))
+        assertTrue(withTimeout(5_000) { vm.pasado.first { it?.fecha != antier } }!!.entrenamientos.isEmpty())
+        vm.elegirDia(reloj.hoy)
+        withTimeout(5_000) { vm.pasado.first { it == null } }
+        Unit
     }
 
     private suspend fun completar(orden: Int, descanso: Long? = null) {

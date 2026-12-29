@@ -8,6 +8,7 @@ import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -40,7 +41,7 @@ fun ReglaApp.tocarSobreBarra(texto: String) {
 
 /** En Hoy: baja o sube hasta el renglón. Un cambio recién hecho tarda un instante en guardarse y verse. */
 fun ReglaApp.irEnHoy(busca: SemanticsMatcher) {
-    waitUntil(10_000) { runCatching { onNode(hasScrollToNodeAction()).performScrollToNode(busca) }.isSuccess }
+    waitUntil(10_000) { runCatching { onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(busca) }.isSuccess }
     waitForIdle()
 }
 
@@ -49,7 +50,7 @@ fun ReglaApp.tocarEnHoy(busca: SemanticsMatcher) {
     irEnHoy(busca)
     val extra = with(density) { 120.dp.toPx() }
     if (onNode(busca).fetchSemanticsNode().boundsInRoot.bottom > onRoot().fetchSemanticsNode().size.height - extra) {
-        onNode(hasScrollToNodeAction()).performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, extra) }
+        onAllNodes(hasScrollToNodeAction()).onFirst().performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, extra) }
         waitForIdle()
     }
     onNode(busca).performClick()

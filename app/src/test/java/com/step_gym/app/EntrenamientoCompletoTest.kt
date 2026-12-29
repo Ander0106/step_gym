@@ -15,7 +15,9 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.step_gym.app.core.textoFecha
 import java.time.Duration
+import java.time.LocalDate
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -210,6 +212,37 @@ class EntrenamientoCompletoTest {
         regla.tocarEnHoy("Empezar")
         regla.esperar("Ejercicio 1 de 6")
         regla.onNodeWithText("Prensa de piernas").assertExists()
+    }
+
+    @Test
+    fun `los dias se deslizan y al salir vuelve a hoy`() {
+        regla.elegirPlan()
+        regla.esperar("Esta semana")
+        regla.onNodeWithContentDescription("Semana siguiente").assertDoesNotExist()
+        regla.onNodeWithContentDescription("Semana anterior").performClick()
+        val dia = textoFecha(LocalDate.now().minusWeeks(1))
+        regla.waitUntil(5_000) { regla.onAllNodes(hasContentDescription(dia)).fetchSemanticsNodes().isNotEmpty() }
+        regla.waitForIdle()
+        regla.onNodeWithContentDescription(dia).performClick()
+        regla.esperar("Lo que hiciste")
+        regla.esperar("Ese día no registraste ningún entrenamiento.")
+        regla.onNodeWithText("Editar rutina").assertDoesNotExist()
+        regla.tocar("Volver a hoy")
+        regla.esperar("Hola, hoy te toca")
+        regla.esperar("Esta semana")
+
+        // Si se va a otra pantalla mirando otro día, al volver está en hoy.
+        regla.onNodeWithContentDescription("Semana anterior").performClick()
+        regla.waitUntil(5_000) { regla.onAllNodes(hasContentDescription(dia)).fetchSemanticsNodes().isNotEmpty() }
+        regla.waitForIdle()
+        regla.onNodeWithContentDescription(dia).performClick()
+        regla.esperar("Lo que hiciste")
+        regla.tocar("Ajustes")
+        regla.esperar("Mi plan")
+        regla.waitForIdle()
+        regla.tocar("Hoy")
+        regla.esperar("Hola, hoy te toca")
+        regla.esperar("Esta semana")
     }
 
     private fun esperarTarjeta(titulo: String, ejercicio: String) = regla.waitUntil(5_000) {

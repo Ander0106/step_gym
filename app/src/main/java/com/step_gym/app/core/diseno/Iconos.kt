@@ -15,6 +15,7 @@ object Iconos {
     val Empezar = icono("empezar", "M7 4.5v15l12-7.5z")
     val Subio = icono("subio", "M4 17l6-6 4 4 7-8M15 7h6v6")
     val Racha = icono("racha", "M12 3c1 4 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 1-2 0-5 1-9z")
+    val Anterior = icono("anterior", "M15 6l-6 6 6 6", espejo = true)
     val Siguiente = icono("siguiente", "M9 6l6 6-6 6", espejo = true)
 
     val Casa = icono("casa", "M4 11l8-7 8 7v9h-5v-6H9v6H4z")
