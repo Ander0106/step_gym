@@ -17,9 +17,11 @@ import com.step_gym.dominio.modelo.ModoPlan
 import com.step_gym.dominio.modelo.Objetivo
 import com.step_gym.dominio.modelo.PlanElegido
 import com.step_gym.dominio.modelo.Recordatorio
+import com.step_gym.dominio.modelo.RutinaPlanificada
 import com.step_gym.dominio.modelo.UnidadPeso
 import com.step_gym.dominio.reglas.Descanso
 import java.time.DayOfWeek
+import java.time.LocalDate
 import java.time.LocalTime
 import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
@@ -72,6 +74,23 @@ class PreferenciasDataStoreRepository @Inject constructor(
     override val propias: Flow<Map<String, List<String>>> = datos.map { p ->
         p[PROPIAS].orEmpty().associate { it.substringBefore(':') to it.substringAfter(':').split(',') }
     }.distinctUntilChanged()
+
+    override val planificadas: Flow<List<RutinaPlanificada>> = datos.map { p ->
+        p[PLANIFICADAS].orEmpty().map(::leerPlanificada)
+    }.distinctUntilChanged()
+
+    override suspend fun planificar(rutina: RutinaPlanificada) {
+        almacen.edit { p ->
+            val otras = p[PLANIFICADAS].orEmpty().map(::leerPlanificada).filter { it.fecha != rutina.fecha }
+            p[PLANIFICADAS] = (otras + rutina).sortedByDescending { it.fecha }.take(2)
+                .map { "${it.fecha}:${it.rutinaId}:${it.ejercicios.joinToString(",")}" }.toSet()
+        }
+    }
+
+    private fun leerPlanificada(texto: String): RutinaPlanificada {
+        val (fecha, rutina, ejercicios) = texto.split(':', limit = 3)
+        return RutinaPlanificada(LocalDate.parse(fecha), rutina, ejercicios.split(','))
+    }
 
     override suspend fun editarRutina(edicion: EdicionRutina?) {
         almacen.edit {
@@ -153,6 +172,9 @@ class PreferenciasDataStoreRepository @Inject constructor(
 
         /** Cada una es "rutina:ejercicio,ejercicio". */
         val PROPIAS = stringSetPreferencesKey("rutinas_propias")
+
+        /** Cada una es "fecha:rutina:ejercicio,ejercicio". */
+        val PLANIFICADAS = stringSetPreferencesKey("rutinas_planificadas")
         val COLOR = stringPreferencesKey("color")
         val UNIDAD = stringPreferencesKey("unidad")
     }

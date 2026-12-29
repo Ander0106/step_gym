@@ -35,19 +35,19 @@ enum class Reciente { HOY, AYER }
 data class EjercicioZona(val ejercicio: Ejercicio, val lugar: Lugar, val reciente: Reciente?)
 
 data class ElegirEstado(
-    /** Nombre del día libre que está armando. Null si suma a la rutina de hoy. */
+    /** Nombre del día libre que está armando. Null si suma a la rutina de hoy o de mañana. */
     val dia: String?,
     val zona: Zona,
     /** La entrenó hoy o ayer. */
     val reciente: Boolean,
-    /** Las que ya trabaja la rutina de hoy. */
+    /** Las que ya trabaja la rutina a la que suma. */
     val zonasDeHoy: Set<Zona>,
     /** Por músculo principal, en el orden de [Musculo]. */
     val ejercicios: Map<Musculo, List<EjercicioZona>>,
     /** Lo que va a sumar, de cualquier zona. */
     val elegidos: Map<Grupo, List<Ejercicio>>,
-    /** Ya terminó hoy: lo que sume es para la próxima. */
-    val paraLaProxima: Boolean,
+    /** Lo suma a la rutina de mañana y no a la de hoy. */
+    val paraManana: Boolean,
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -63,6 +63,7 @@ class ElegirViewModel @Inject constructor(
     private val zonaElegida = guardado.getStateFlow<String?>(ZONA, null)
     private val elegidos = guardado.getStateFlow(ELEGIDOS, arrayListOf<String>())
     private val diaId: String? = guardado[DIA]
+    private val manana = guardado.get<String>(MANANA) != null
     private var agregando = false
 
     /** Null mientras carga. Empieza en la primera zona descansada que no esté en la rutina. */
@@ -70,8 +71,9 @@ class ElegirViewModel @Inject constructor(
         combine(zonaElegida, elegidos, editor.dia, ::Triple).mapLatest { (zonaElegida, elegidos, dia) ->
             val catalogo = catalogo.catalogo()
             val hoy = reloj.hoy()
-            // El descanso solo importa para lo que se hace hoy.
-            val ultimas = dia.terminadas.filter { diaId == null && it.fecha >= inicioDelDescanso(hoy) }
+            // El descanso solo importa para lo que se hace hoy o mañana.
+            val desde = inicioDelDescanso(if (manana) hoy.plusDays(1) else hoy)
+            val ultimas = dia.terminadas.filter { diaId == null && it.fecha >= desde }
                 .mapNotNull { sesiones.sesion(it.id) }
             val recientes = zonasRecientes(catalogo, ultimas, hoy)
             // De la más reciente a la más antigua: vale la última vez que lo hizo.
@@ -79,7 +81,11 @@ class ElegirViewModel @Inject constructor(
                 sesion.ejercicios.filter { it.series.isNotEmpty() }
                     .map { it.ejercicioId to if (sesion.fecha == hoy) Reciente.HOY else Reciente.AYER }
             }.toMap()
-            val enLaRutina = if (diaId == null) dia.hoy.ids else emptyList()
+            val enLaRutina = when {
+                diaId != null -> emptyList()
+                manana -> dia.manana?.ids.orEmpty()
+                else -> dia.hoy.ids
+            }
             val zonasDeHoy = (if (diaId == null) enLaRutina else elegidos).mapNotNull { catalogo.ejercicio(it)?.zona }.toSet()
             val zona = zonaElegida?.let(Zona::valueOf)
                 ?: Zona.entries.firstOrNull { it !in recientes && it !in zonasDeHoy }
@@ -102,7 +108,7 @@ class ElegirViewModel @Inject constructor(
                     .sortedWith(compareBy({ it.ejercicio.musculos.first() }, { it.lugar == Lugar.MAS_ADELANTE }))
                     .groupBy { it.ejercicio.musculos.first() },
                 elegidos = elegidos.filter { it !in enLaRutina }.mapNotNull(catalogo::ejercicio).groupBy { it.grupo },
-                paraLaProxima = dia.sesion == null && dia.terminadas.any { it.fecha == hoy },
+                paraManana = manana,
             )
         }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
@@ -135,7 +141,7 @@ class ElegirViewModel @Inject constructor(
         agregando = true
         viewModelScope.launch {
             try {
-                if (diaId == null) editor.cambiar { it + nuevos } else preferencias.guardarRutina(diaId, nuevos)
+                if (diaId == null) editor.cambiar(manana) { it + nuevos } else preferencias.guardarRutina(diaId, nuevos)
                 alAgregar()
             } finally {
                 agregando = false
@@ -146,6 +152,9 @@ class ElegirViewModel @Inject constructor(
     companion object {
         /** Id de la rutina libre que se arma. */
         const val DIA = "dia"
+
+        /** Presente si suma a la rutina de mañana. */
+        const val MANANA = "manana"
         private const val CARGADO = "cargado"
         private const val ZONA = "zona"
         private const val ELEGIDOS = "elegidos"

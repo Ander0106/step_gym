@@ -9,6 +9,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -76,6 +77,10 @@ class AccesibilidadTest {
         regla.esperar("Listo")
         regla.tocarEnHoy("Listo")
         regla.onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasText("Hola, hoy te toca"))
+        regla.onNode(hasContentDescription(", mañana", substring = true)).performClick()
+        regla.esperar("Mañana te toca")
+        revisar("Mañana")
+        regla.onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasText("Mañana te toca"))
         regla.tocar("Progreso")
         regla.esperar("Agregar peso o foto")
         revisar("Progreso")

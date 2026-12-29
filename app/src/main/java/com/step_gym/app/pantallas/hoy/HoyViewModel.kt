@@ -11,7 +11,6 @@ import com.step_gym.dominio.contrato.PreferenciasRepository
 import com.step_gym.dominio.contrato.Reloj
 import com.step_gym.dominio.contrato.SesionRepository
 import com.step_gym.dominio.contrato.ultimaVez
-import com.step_gym.dominio.modelo.Catalogo
 import com.step_gym.dominio.modelo.Ejercicio
 import com.step_gym.dominio.modelo.Grupo
 import com.step_gym.dominio.modelo.PlanElegido
@@ -21,6 +20,7 @@ import com.step_gym.dominio.modelo.SesionTerminada
 import com.step_gym.dominio.modelo.ids
 import com.step_gym.dominio.reglas.DIAS_DE_PAUSA
 import com.step_gym.dominio.reglas.Descanso
+import com.step_gym.dominio.reglas.RutinaDeHoy
 import com.step_gym.dominio.reglas.SESIONES_DE_ESPERA
 import com.step_gym.dominio.reglas.diasDePausa
 import com.step_gym.dominio.reglas.listoParaSubir
@@ -45,6 +45,9 @@ import kotlinx.coroutines.launch
 
 data class DiaSemana(val fecha: LocalDate, val entrenado: Boolean, val esHoy: Boolean, val futuro: Boolean = false)
 
+/** Solo se puede planificar el día siguiente. */
+internal fun DiaSemana.sePuedeVer(hoy: LocalDate) = fecha <= hoy.plusDays(1)
+
 data class EntrenamientoHecho(
     val id: String,
     val grupos: List<Grupo>,
@@ -65,6 +68,9 @@ data class Parada(
 )
 
 data class HoyEstado(
+    /** Fecha de mañana si se está planificando ese día. Null si es hoy. */
+    val manana: LocalDate?,
+    val hoy: LocalDate,
     /** Todavía no eligió un plan: primero va la bienvenida. */
     val sinPlan: Boolean,
     val rutina: String,
@@ -77,7 +83,7 @@ data class HoyEstado(
     val diasHechos: Int,
     /** Null mientras no haya plan. */
     val diasPlan: Int?,
-    /** De lunes a domingo, desde la semana del primer entrenamiento hasta la actual. */
+    /** De lunes a domingo, desde la semana del primer entrenamiento hasta la de mañana. */
     val semanas: List<List<DiaSemana>>,
     val semanasSeguidas: Int,
     val paradas: List<Parada>,
@@ -86,8 +92,9 @@ data class HoyEstado(
     val enCurso: Boolean,
     /** Todas las series hechas: solo falta terminar. */
     val porTerminar: Boolean,
-    /** Último entrenamiento terminado hoy, si no hay otro en curso. */
+    /** Último entrenamiento terminado hoy, si no hay otro en curso. Entonces no hay [paradas]. */
     val terminadaHoy: String?,
+    val hechoHoy: List<EntrenamientoHecho>,
     /** Días sin entrenar, si alcanzan para bajar el peso. */
     val pausa: Int?,
     val proponerNivel: Boolean,
@@ -106,10 +113,17 @@ class HoyViewModel @Inject constructor(
     private var ocupado = false
     private var siguiente: Rutina? = null
 
+    /** El día que se está mirando. Null si es hoy. */
+    private val elegida = MutableStateFlow<LocalDate?>(null)
+    private var conservar = false
+
     /** Null mientras carga. */
     val estado: StateFlow<HoyEstado?> =
-        combine(editor.dia, preferencias.proponerNivelDesde, ::Pair)
-            .mapLatest { (dia, proponerDesde) -> armar(catalogo.catalogo(), dia, proponerDesde) }
+        combine(editor.dia, preferencias.proponerNivelDesde, elegida, ::Triple)
+            .mapLatest { (dia, proponerDesde, elegida) ->
+                val manana = dia.manana?.takeIf { elegida == reloj.hoy().plusDays(1) }
+                if (manana != null) dia.armar(manana, elegida) else dia.armarHoy(proponerDesde)
+            }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** Segundos que faltan del descanso. Cero si no hay. */
@@ -119,15 +133,25 @@ class HoyViewModel @Inject constructor(
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
 
-    private val elegida = MutableStateFlow<LocalDate?>(null)
-
-    /** El día anterior que se está mirando. Null si es hoy. */
+    /** El día anterior que se está mirando. Null si es hoy o mañana. */
     val pasado: StateFlow<DiaPasado?> = combine(elegida, sesiones.terminadas, ::Pair)
-        .mapLatest { (fecha, terminadas) -> fecha?.let { hechoEl(it, terminadas) } }
+        .mapLatest { (fecha, terminadas) -> fecha?.takeIf { it < reloj.hoy() }?.let { hechoEl(it, terminadas) } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     fun elegirDia(fecha: LocalDate) {
-        elegida.value = fecha.takeIf { it < reloj.hoy() }
+        elegida.value = fecha.takeIf { it != reloj.hoy() && it <= reloj.hoy().plusDays(1) }
+    }
+
+    fun planificarManana() = elegirDia(reloj.hoy().plusDays(1))
+
+    /** Va a una pantalla que es parte de planificar: al volver sigue en ese día. */
+    fun conservarDia() {
+        conservar = estado.value?.manana != null
+    }
+
+    fun alSalir() {
+        if (!conservar) volverAHoy()
+        conservar = false
     }
 
     fun volverAHoy() {
@@ -136,6 +160,7 @@ class HoyViewModel @Inject constructor(
 
     /** Empieza, o sigue en el ejercicio que toca. */
     fun empezar(alEmpezar: () -> Unit) = ocupar {
+        // Lo de mañana se empieza mañana.
         val rutina = siguiente?.takeIf { it.ejercicios.isNotEmpty() } ?: return@ocupar
         sesiones.empezar(rutina)
         sesiones.enCurso.first()?.pendiente?.let { sesiones.irA(it) }
@@ -168,20 +193,22 @@ class HoyViewModel @Inject constructor(
         }
     }
 
+    private val viendoManana get() = estado.value?.manana != null
+
     fun quitar(ids: List<String>) {
-        viewModelScope.launch { editor.cambiar { it - ids.toSet() } }
+        viewModelScope.launch { editor.cambiar(viendoManana) { it - ids.toSet() } }
     }
 
     fun ordenar(ids: List<String>) {
-        viewModelScope.launch { editor.ordenar(ids) }
+        viewModelScope.launch { editor.ordenar(ids, viendoManana) }
     }
 
     fun guardar() {
-        viewModelScope.launch { editor.guardar() }
+        viewModelScope.launch { editor.guardar(viendoManana) }
     }
 
     fun restaurar() {
-        viewModelScope.launch { editor.restaurar() }
+        viewModelScope.launch { editor.restaurar(viendoManana) }
     }
 
     fun posponerNivel() {
@@ -194,7 +221,7 @@ class HoyViewModel @Inject constructor(
     private fun semanasHasta(hoy: LocalDate, fechas: Set<LocalDate>): List<List<DiaSemana>> {
         val actual = lunesDe(hoy)
         val primera = minOf(actual.minusWeeks(1), fechas.minOrNull()?.let(::lunesDe) ?: actual)
-        return generateSequence(primera) { it.plusWeeks(1) }.takeWhile { it <= actual }.map { lunes ->
+        return generateSequence(primera) { it.plusWeeks(1) }.takeWhile { it <= hoy.plusDays(1) }.map { lunes ->
             (0L..6L).map(lunes::plusDays).map { DiaSemana(it, it in fechas, it == hoy, it > hoy) }
         }.toList()
     }
@@ -209,11 +236,36 @@ class HoyViewModel @Inject constructor(
         return DiaPasado(fecha, hechos)
     }
 
-    private suspend fun armar(catalogo: Catalogo, dia: Dia, proponerDesde: Int): HoyEstado {
-        val (deHoy, sesion, terminadas, plan) = dia
+    private suspend fun Dia.armarHoy(proponerDesde: Int): HoyEstado {
+        val fecha = reloj.hoy()
+        val terminada = terminadas.firstOrNull { it.fecha == fecha }?.id?.takeIf { sesion == null }
+        siguiente = hoy.rutina.takeIf { terminada == null }
+        val estado = armar(hoy, null).copy(
+            actual = if (sesion != null) sesion.pendiente else 0,
+            enCurso = sesion != null,
+            porTerminar = sesion != null && sesion.pendiente == null,
+            pausa = terminadas.maxOfOrNull { it.fecha }?.takeIf { sesion == null }
+                ?.let { diasDePausa(it, emptyList(), fecha) }?.takeIf { it >= DIAS_DE_PAUSA },
+            proponerNivel = sesion == null && plan?.nivel == PlanElegido.PRINCIPIANTE &&
+                listoParaSubir(terminadas.map { it.fecha }, fecha, proponerDesde),
+        )
+        if (terminada == null) return estado
+        // Lo que sigue se ve y se cambia en mañana.
+        return estado.copy(
+            paradas = emptyList(),
+            actual = null,
+            terminadaHoy = terminada,
+            hechoHoy = hechoEl(fecha, terminadas).entrenamientos,
+        )
+    }
+
+    /** Con [manana] es solo para planificar: no hay nada en curso ni para empezar. */
+    private suspend fun Dia.armar(deHoy: RutinaDeHoy, manana: LocalDate?): HoyEstado {
+        val catalogo = catalogo.catalogo()
+        val sesion = sesion.takeIf { manana == null }
         val hoy = reloj.hoy()
         val rutina = deHoy.rutina
-        siguiente = rutina
+        if (manana != null) siguiente = null
         fun gruposDe(ids: List<String>) = ids.mapNotNull { catalogo.ejercicio(it)?.grupo }.distinct()
         val grupos = gruposDe(deHoy.ids)
         val original = catalogo.rutina(rutina.id) ?: rutina
@@ -226,8 +278,9 @@ class HoyViewModel @Inject constructor(
             grupos.toSet() == gruposDe(original.ids).toSet()
         }
         val fechas = terminadas.map { it.fecha }.toSet()
-        val terminadaHoy = terminadas.firstOrNull { it.fecha == hoy }?.id?.takeIf { sesion == null }
         return HoyEstado(
+            manana = manana,
+            hoy = hoy,
             sinPlan = plan == null && sesion == null,
             rutina = rutina.nombre,
             grupos = grupos.takeUnless { mismoNombre },
@@ -243,18 +296,13 @@ class HoyViewModel @Inject constructor(
                     Parada(it, sesiones.ultimaVez(id), sesion?.ejercicios?.get(i)?.completo ?: false, id in deHoy.fijos)
                 }
             },
-            actual = when {
-                terminadaHoy != null -> null
-                sesion != null -> sesion.pendiente
-                else -> 0
-            },
-            enCurso = sesion != null,
-            porTerminar = sesion != null && sesion.pendiente == null,
-            terminadaHoy = terminadaHoy,
-            pausa = fechas.maxOrNull()?.takeIf { sesion == null }
-                ?.let { diasDePausa(it, emptyList(), hoy) }?.takeIf { it >= DIAS_DE_PAUSA },
-            proponerNivel = sesion == null && plan?.nivel == PlanElegido.PRINCIPIANTE &&
-                listoParaSubir(terminadas.map { it.fecha }, hoy, proponerDesde),
+            actual = null,
+            enCurso = false,
+            porTerminar = false,
+            terminadaHoy = null,
+            hechoHoy = emptyList(),
+            pausa = null,
+            proponerNivel = false,
         )
     }
 }

@@ -93,10 +93,25 @@ class EntrenamientoCompletoTest {
         regla.esperar("Primer registro")
         regla.onNodeWithText("Listo").performScrollTo().performClick()
         regla.esperar("Entrenamiento de hoy completo")
-        // El plan pasa a la rutina siguiente.
-        regla.esperar("La próxima vez te toca")
+        regla.esperar("Lo que hiciste hoy")
         regla.esperar("1 de 5 días esta semana")
-        regla.esperar("Press de pecho en máquina")
+        regla.onNodeWithText("Empezar").assertDoesNotExist()
+        regla.onNodeWithText("Editar rutina").assertDoesNotExist()
+
+        // La rutina siguiente se ve en mañana, y se cambia sin poder empezarla.
+        regla.tocarEnHoy("Planificar mañana")
+        regla.esperar("Mañana te toca")
+        regla.irEnHoy(hasText("Press de pecho en máquina"))
+        regla.onNodeWithText("Empezar").assertDoesNotExist()
+        abrirElegir()
+        regla.onNodeWithText("Espalda").performScrollTo().performClick()
+        tocarBoton("Agregar Jalón en polea")
+        regla.tocar("Agregar a la rutina de mañana")
+        regla.esperar("Mañana te toca")
+        regla.irEnHoy(hasText("Jalón en polea"))
+        regla.tocarEnHoy("Volver a hoy")
+        regla.esperar("Lo que hiciste hoy")
+        regla.onNodeWithText("Jalón en polea").assertDoesNotExist()
     }
 
     @Test
@@ -348,6 +363,8 @@ class EntrenamientoCompletoTest {
         regla.tocar("Terminar y guardar")
         regla.esperar("¡Lo lograste!")
         regla.onNodeWithText("Listo").performScrollTo().performClick()
+        regla.esperar("Entrenamiento de hoy completo")
+        regla.tocarEnHoy("Planificar mañana")
         regla.esperar("Piernas y abdomen")
 
         abrirElegir()
@@ -355,7 +372,7 @@ class EntrenamientoCompletoTest {
         regla.esperar("Trabajaste brazos hoy o ayer")
         regla.esperar("Ya lo hiciste hoy")
         tocarBoton("Agregar Curl martillo")
-        regla.esperar("Agregar a la próxima rutina")
+        regla.esperar("Agregar a la rutina de mañana")
     }
 
     private fun tocarBoton(boton: String) {

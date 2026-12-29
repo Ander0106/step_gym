@@ -83,36 +83,43 @@ fun HoyPantalla(
     alEntrenar: () -> Unit,
     alVerResumen: (sesionId: String) -> Unit,
     alVerEjercicio: (id: String) -> Unit,
-    alElegirMusculo: () -> Unit,
+    alElegirMusculo: (manana: Boolean) -> Unit,
     alSubirNivel: () -> Unit,
     alFaltarPlan: () -> Unit,
     viewModel: HoyViewModel = hiltViewModel(),
 ) {
     val estado by viewModel.estado.collectAsStateWithLifecycle()
     val pasado by viewModel.pasado.collectAsStateWithLifecycle()
-    // Al salir y volver, siempre queda elegido hoy.
+    // Al salir y volver queda elegido hoy, salvo que siga planificando mañana.
     LifecycleStartEffect(viewModel) {
-        onStopOrDispose { viewModel.volverAHoy() }
+        onStopOrDispose { viewModel.alSalir() }
     }
     val faltarPlan by rememberUpdatedState(alFaltarPlan)
     LaunchedEffect(estado?.sinPlan) {
         if (estado?.sinPlan == true) faltarPlan()
     }
     PantallaConBarra(barra) { margen ->
-        estado?.takeUnless { it.sinPlan }?.let {
+        estado?.takeUnless { it.sinPlan }?.let { actual ->
             Contenido(
-                estado = it,
+                estado = actual,
                 pasado = pasado,
                 margen = margen,
                 alElegirDia = viewModel::elegirDia,
                 alVolverAHoy = viewModel::volverAHoy,
+                alPlanificar = viewModel::planificarManana,
                 descanso = viewModel.descanso,
                 alEmpezar = { viewModel.empezar(alEntrenar) },
                 alAbrir = { id -> viewModel.abrir(id, alEntrenar) },
                 alTerminar = { viewModel.terminar(alVerResumen) },
                 alVerResumen = alVerResumen,
-                alVerEjercicio = alVerEjercicio,
-                alElegirMusculo = alElegirMusculo,
+                alVerEjercicio = { id ->
+                    viewModel.conservarDia()
+                    alVerEjercicio(id)
+                },
+                alElegirMusculo = {
+                    viewModel.conservarDia()
+                    alElegirMusculo(actual.manana != null)
+                },
                 alSubirNivel = alSubirNivel,
                 alPosponerNivel = viewModel::posponerNivel,
                 alQuitar = viewModel::quitar,
@@ -131,6 +138,7 @@ private fun Contenido(
     margen: PaddingValues,
     alElegirDia: (LocalDate) -> Unit,
     alVolverAHoy: () -> Unit,
+    alPlanificar: () -> Unit,
     descanso: StateFlow<Int>,
     alEmpezar: () -> Unit,
     alAbrir: (ejercicioId: String) -> Unit,
@@ -145,7 +153,7 @@ private fun Contenido(
     alGuardar: () -> Unit,
     alRestaurar: () -> Unit,
 ) {
-    var editando by rememberSaveable { mutableStateOf(false) }
+    var editando by rememberSaveable(estado.manana) { mutableStateOf(false) }
     // El orden que se ve mientras se arrastra. Al soltar se guarda y vuelve en el estado.
     var orden by remember(estado.paradas) { mutableStateOf(estado.paradas) }
     val bloques = orden.bloques()
@@ -167,7 +175,9 @@ private fun Contenido(
     // Al terminar el entrenamiento vuelve arriba, donde lo dice.
     val hechos = estado.paradas.count { it.completo }
     var hechosVistos by rememberSaveable { mutableStateOf(hechos) }
-    LaunchedEffect(hechos) {
+    LaunchedEffect(hechos, estado.manana) {
+        // Mirar mañana no cuenta como cambio en lo de hoy.
+        if (estado.manana != null) return@LaunchedEffect
         val antes = hechosVistos
         hechosVistos = hechos
         if (hechos < antes && !estado.enCurso) lista.scrollToItem(0)
@@ -192,21 +202,28 @@ private fun Contenido(
         item {
             Column(Modifier.padding(horizontal = MARGEN_GRUPO), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Encabezado(estado, pasado?.fecha)
-                Semanas(estado.semanas, pasado?.fecha) {
+                Semanas(estado.semanas, pasado?.fecha ?: estado.manana) {
                     editando = false
                     alElegirDia(it)
                 }
-                if (pasado != null) {
+                if (pasado != null || estado.manana != null) {
                     BotonSecundario(stringResource(R.string.hoy_volver), alVolverAHoy, Modifier.fillMaxWidth())
-                    return@Column
                 }
+                if (pasado != null) return@Column
                 // Con letra grande el botón baja a la línea siguiente.
                 FlowRow(
                     Modifier.fillMaxWidth(),
                     itemVerticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    estado.diasPlan?.let { dias ->
+                    if (estado.manana != null) {
+                        Text(
+                            stringResource(R.string.hoy_manana_ayuda),
+                            Modifier.weight(1f),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    } else estado.diasPlan?.let { dias ->
                         val cumplida = estado.diasHechos >= dias
                         Text(
                             if (cumplida) {
@@ -223,11 +240,13 @@ private fun Contenido(
                             style = MaterialTheme.typography.bodyMedium,
                         )
                     }
-                    BotonSecundario(stringResource(R.string.hoy_agregar), alElegirMusculo)
-                    BotonSecundario(
-                        stringResource(if (editando) R.string.hoy_editar_listo else R.string.hoy_editar),
-                        { editando = !editando },
-                    )
+                    if (estado.terminadaHoy == null) {
+                        BotonSecundario(stringResource(R.string.hoy_agregar), alElegirMusculo)
+                        BotonSecundario(
+                            stringResource(if (editando) R.string.hoy_editar_listo else R.string.hoy_editar),
+                            { editando = !editando },
+                        )
+                    }
                 }
                 if (editando) {
                     Text(
@@ -266,9 +285,7 @@ private fun Contenido(
                             { alVerResumen(id) },
                             Modifier.padding(vertical = 10.dp),
                         )
-                        if (estado.paradas.isNotEmpty()) {
-                            BotonSecundario(stringResource(R.string.hoy_otra_vez), alEmpezar, Modifier.fillMaxWidth())
-                        }
+                        BotonSecundario(stringResource(R.string.hoy_planificar), alPlanificar, Modifier.fillMaxWidth())
                     }
                 }
             }
@@ -278,6 +295,12 @@ private fun Contenido(
                 item { Box(Modifier.padding(MARGEN_GRUPO, 18.dp, MARGEN_GRUPO, 0.dp)) { DiaSinEntrenar() } }
             }
             items(pasado.entrenamientos, key = { it.id }) {
+                Box(Modifier.padding(MARGEN_GRUPO, 18.dp, MARGEN_GRUPO, 0.dp)) { Hecho(it) }
+            }
+            return@LazyColumn
+        }
+        if (estado.terminadaHoy != null) {
+            items(estado.hechoHoy, key = { it.id }) {
                 Box(Modifier.padding(MARGEN_GRUPO, 18.dp, MARGEN_GRUPO, 0.dp)) { Hecho(it) }
             }
             return@LazyColumn
@@ -434,10 +457,19 @@ private fun Guardado(estado: HoyEstado, alGuardar: () -> Unit, alRestaurar: () -
     if (estado.paraGuardar == null && !estado.guardada && !estado.paraRestaurar) return
     Tarjeta {
         if (estado.paraGuardar != null) {
-            Parrafo(stringResource(R.string.hoy_guardar_texto, estado.paraGuardar))
+            val texto = if (estado.manana == null) R.string.hoy_guardar_texto else R.string.hoy_guardar_texto_manana
+            Parrafo(stringResource(texto, estado.paraGuardar))
             BotonPrincipal(stringResource(R.string.hoy_guardar), alGuardar, Modifier.padding(top = 10.dp))
         } else {
-            Parrafo(stringResource(if (estado.guardada) R.string.hoy_guardada else R.string.hoy_solo_hoy))
+            Parrafo(
+                stringResource(
+                    when {
+                        estado.guardada -> R.string.hoy_guardada
+                        estado.manana != null -> R.string.hoy_solo_manana
+                        else -> R.string.hoy_solo_hoy
+                    },
+                ),
+            )
         }
         if (estado.paraRestaurar) {
             BotonSecundario(
@@ -483,8 +515,9 @@ private fun Encabezado(estado: HoyEstado, pasado: LocalDate?) {
                 stringResource(
                     when {
                         pasado != null -> R.string.hoy_lo_que_hiciste
-                        estado.terminadaHoy == null -> R.string.hoy_saludo
-                        else -> R.string.hoy_proxima
+                        estado.manana != null -> R.string.hoy_manana
+                        estado.terminadaHoy != null -> R.string.hoy_lo_que_hiciste_hoy
+                        else -> R.string.hoy_saludo
                     },
                 ),
                 Modifier.weight(1f),
@@ -507,7 +540,8 @@ private fun Encabezado(estado: HoyEstado, pasado: LocalDate?) {
         }
         Text(
             when {
-                pasado != null -> textoFecha(pasado).replaceFirstChar { it.titlecase(IDIOMA) }
+                pasado != null || estado.terminadaHoy != null ->
+                    textoFecha(pasado ?: estado.hoy).replaceFirstChar { it.titlecase(IDIOMA) }
                 estado.grupos != null -> nombresDe(estado.grupos)
                 else -> estado.rutina
             },

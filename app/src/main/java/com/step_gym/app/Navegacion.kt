@@ -62,7 +62,8 @@ private object Rutas {
     const val COLOR = "color"
     const val INICIO = "inicio"
     const val PLAN = "plan?${PlanViewModel.NIVEL}={${PlanViewModel.NIVEL}}"
-    const val ELEGIR = "elegir?${ElegirViewModel.DIA}={${ElegirViewModel.DIA}}"
+    const val ELEGIR = "elegir?${ElegirViewModel.DIA}={${ElegirViewModel.DIA}}" +
+        "&${ElegirViewModel.MANANA}={${ElegirViewModel.MANANA}}"
     const val PROGRESO = "progreso"
     const val MEDIR = "medir"
     const val AJUSTES = "ajustes"
@@ -74,6 +75,7 @@ private object Rutas {
 
     fun plan(nivel: Int) = "plan?${PlanViewModel.NIVEL}=$nivel"
     fun elegirDia(rutinaId: String) = "elegir?${ElegirViewModel.DIA}=$rutinaId"
+    fun elegirPara(manana: Boolean) = if (manana) "elegir?${ElegirViewModel.MANANA}=si" else "elegir"
     fun resumen(sesionId: String) = "resumen/$sesionId"
     fun ejercicio(id: String) = "ejercicio/$id"
 }
@@ -96,7 +98,7 @@ fun Navegacion() {
                 alEntrenar = { control.abrir(Rutas.ENTRENAMIENTO) },
                 alVerResumen = { control.abrir(Rutas.resumen(it)) },
                 alVerEjercicio = { control.abrir(Rutas.ejercicio(it)) },
-                alElegirMusculo = { control.abrir("elegir") },
+                alElegirMusculo = { control.abrir(Rutas.elegirPara(it)) },
                 alSubirNivel = { control.abrir(Rutas.plan(PlanElegido.EN_PROGRESO)) },
                 alFaltarPlan = { control.reemplazarPor(Rutas.INICIO, Rutas.HOY) },
             )
@@ -159,7 +161,8 @@ fun Navegacion() {
                 alBorrarTodo = { control.navigate(Rutas.HOY) { popUpTo(Rutas.HOY) { inclusive = true } } },
             )
         }
-        composable(Rutas.ELEGIR, listOf(navArgument(ElegirViewModel.DIA) { nullable = true })) { entrada ->
+        val argumentos = listOf(ElegirViewModel.DIA, ElegirViewModel.MANANA).map { navArgument(it) { nullable = true } }
+        composable(Rutas.ELEGIR, argumentos) { entrada ->
             // Vuelve a Hoy, o al plan si estaba armando un día.
             ElegirPantalla(
                 alVolver = { control.cerrar(entrada) },

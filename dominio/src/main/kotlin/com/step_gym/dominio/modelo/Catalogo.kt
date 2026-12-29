@@ -1,5 +1,7 @@
 package com.step_gym.dominio.modelo
 
+import java.time.LocalDate
+
 enum class Musculo { CUADRICEPS, GLUTEOS, FEMORALES, PANTORRILLAS, ABDOMEN, PECHO, ESPALDA, HOMBROS, BICEPS, TRICEPS }
 
 /** Partes del cuerpo entre las que elige la persona. */
@@ -80,6 +82,9 @@ val Rutina.ids get() = ejercicios.map { it.ejercicioId }
 
 /** Cambios a la rutina [rutinaId] del plan. Valen mientras haya [hechas] entrenamientos terminados. */
 data class EdicionRutina(val rutinaId: String, val hechas: Int, val ejercicios: List<String>)
+
+/** Lo que la persona dejó armado para [fecha]. Si ese día no entrena, vale para la próxima vez. */
+data class RutinaPlanificada(val fecha: LocalDate, val rutinaId: String, val ejercicios: List<String>)
 
 class Catalogo(val ejercicios: List<Ejercicio>, val rutinas: List<Rutina>, val planes: List<Plan>) {
     private val porId = ejercicios.associateBy { it.id }

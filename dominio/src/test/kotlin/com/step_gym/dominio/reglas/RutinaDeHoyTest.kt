@@ -12,13 +12,17 @@ import com.step_gym.dominio.modelo.Objetivo
 import com.step_gym.dominio.modelo.Plan
 import com.step_gym.dominio.modelo.PlanElegido
 import com.step_gym.dominio.modelo.Rutina
+import com.step_gym.dominio.modelo.RutinaPlanificada
 import com.step_gym.dominio.modelo.Zona
 import com.step_gym.dominio.modelo.ids
+import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+
+private val PLAN = PlanElegido(Objetivo.PONERME_EN_FORMA, ModoPlan.POR_MUSCULO, 5)
 
 class RutinaDeHoyTest {
     private val ejercicios = listOf(
@@ -90,17 +94,48 @@ class RutinaDeHoyTest {
         assertEquals("solo_pecho", completo.con(listOf("p1", "p2", "b2"), catalogo).id)
     }
 
+    @Test
+    fun `lo planificado espera hasta que se entrena y manda sobre el orden`() {
+        val lunes = LocalDate.of(2026, 12, 28)
+        val martes = RutinaPlanificada(lunes.plusDays(1), "brazos", listOf("b1", "t1"))
+        val planes = listOf(martes)
+        assertNull(planes.vigenteEl(lunes, emptyList()))
+        assertEquals(martes, planes.vigenteEl(lunes.plusDays(1), listOf(lunes)))
+        assertEquals("Faltó: vale después", martes, planes.vigenteEl(lunes.plusDays(4), listOf(lunes)))
+        assertNull(planes.vigenteEl(lunes.plusDays(4), listOf(lunes.plusDays(2), lunes)))
+
+        // No hizo la de espalda, pero planificó brazos.
+        assertEquals(listOf("b1", "t1"), hoy(planificada = martes).ids)
+        assertEquals("brazos", hoy(planificada = martes).rutina.id)
+        // Si cambió de plan, ya no vale.
+        assertEquals("espalda", hoy(planificada = martes.copy(rutinaId = "solo_pecho")).rutina.id)
+    }
+
+    @Test
+    fun `manana toca la que sigue a la de hoy`() {
+        fun manana(hechas: List<String>, entreno: Boolean, planificada: RutinaPlanificada? = null) = rutinaDeManana(
+            catalogo, PLAN, hechas, hoy(hechas = hechas), entreno, EdicionRutina("espalda", 0, listOf("e1")), emptyMap(), planificada,
+        )
+        assertEquals("brazos", manana(emptyList(), entreno = false).rutina.id)
+        assertEquals("brazos", manana(listOf("espalda"), entreno = true).rutina.id)
+        assertEquals(listOf("e1", "e2", "b1"), manana(listOf("brazos"), entreno = true).ids)
+        val planificada = RutinaPlanificada(LocalDate.of(2026, 12, 29), "brazos", listOf("t1", "b2"))
+        assertEquals(listOf("t1", "b2"), manana(emptyList(), entreno = false, planificada).ids)
+    }
+
     private fun hoy(
         edicion: EdicionRutina? = null,
         hechas: List<String> = emptyList(),
         propias: Map<String, List<String>> = emptyMap(),
+        planificada: RutinaPlanificada? = null,
     ) = rutinaDeHoy(
         catalogo,
-        PlanElegido(Objetivo.PONERME_EN_FORMA, ModoPlan.POR_MUSCULO, 5),
+        PLAN,
         hechas,
         null,
         edicion,
         propias,
+        planificada,
     )
 
     private fun rutina(id: String, zona: Zona, vararg ids: String) =

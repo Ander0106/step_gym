@@ -5,6 +5,7 @@ import com.step_gym.dominio.modelo.EdicionRutina
 import com.step_gym.dominio.modelo.ModoApp
 import com.step_gym.dominio.modelo.PlanElegido
 import com.step_gym.dominio.modelo.Recordatorio
+import com.step_gym.dominio.modelo.RutinaPlanificada
 import com.step_gym.dominio.modelo.UnidadPeso
 import kotlinx.coroutines.flow.Flow
 
@@ -31,6 +32,9 @@ interface PreferenciasRepository {
     /** Lo que cambió de la rutina de hoy, solo por esta vez. */
     val edicion: Flow<EdicionRutina?>
 
+    /** Las que dejó armadas para un día, como mucho la pendiente y la de mañana. */
+    val planificadas: Flow<List<RutinaPlanificada>>
+
     /** Ejercicios que guardó en lugar de los del plan, por id de rutina. */
     val propias: Flow<Map<String, List<String>>>
     suspend fun cambiarColor(color: ColorApp)
@@ -38,6 +42,9 @@ interface PreferenciasRepository {
     suspend fun cambiarUnidad(unidad: UnidadPeso)
     suspend fun elegirPlan(plan: PlanElegido)
     suspend fun editarRutina(edicion: EdicionRutina?)
+
+    /** Reemplaza la que hubiera para esa fecha. */
+    suspend fun planificar(rutina: RutinaPlanificada)
 
     /** Con null vuelve a la del plan. */
     suspend fun guardarRutina(rutinaId: String, ejercicios: List<String>?)

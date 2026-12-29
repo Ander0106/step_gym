@@ -14,9 +14,7 @@ import java.time.LocalDate
  * reciente a la más antigua. Un entrenamiento suelto solo avanza el plan si era la zona que tocaba.
  */
 fun proximasRutinas(catalogo: Catalogo, elegido: PlanElegido, hechas: List<String>): List<Rutina> {
-    val ids = catalogo.plan(elegido.modo, elegido.nivel).rutinas
-        // En el modo libre hay una rutina por cada día elegido.
-        .let { if (elegido.modo == ModoPlan.LIBRE) it.take(elegido.dias) else it }
+    val ids = rutinasDelPlan(catalogo, elegido)
     val zonas = ids.map { catalogo.rutina(it)?.zona }
     val inicio = hechas.asReversed().fold(0) { toca, hecha ->
         val zona = catalogo.rutina(hecha)?.zona
@@ -30,6 +28,11 @@ fun proximasRutinas(catalogo: Catalogo, elegido: PlanElegido, hechas: List<Strin
         checkNotNull(catalogo.rutina(ids[(inicio + i) % ids.size])).agrupada(catalogo)
     }
 }
+
+/** Ids en orden. En el modo libre hay una rutina por cada día elegido. */
+internal fun rutinasDelPlan(catalogo: Catalogo, elegido: PlanElegido): List<String> =
+    catalogo.plan(elegido.modo, elegido.nivel).rutinas
+        .let { if (elegido.modo == ModoPlan.LIBRE) it.take(elegido.dias) else it }
 
 /** Días que descansa una zona antes de repetirla, contando el día en que se entrenó. */
 private const val DIAS_DE_DESCANSO = 2L

@@ -145,6 +145,7 @@ Recorrido con TalkBack, cámara con letra grande y llegada real del recordatorio
 | R54 | Armar una rutina propia | En Libre se eligen los ejercicios de cada día, y se conservan. Un día vacío no se puede empezar: Hoy invita a armarlo |
 | R55 | Volver a la lista al completar | Con la última serie, ya guardada, se pregunta si hace una más (hasta 10). Si no, el ejercicio queda completado y se vuelve a Hoy, con el próximo que falta listo para empezar y el descanso en marcha. Tocar uno completado muestra sus series para corregirlas. Cuando no falta ninguno, Hoy ofrece terminar |
 | R56 | Ver días anteriores | En Hoy los días se deslizan por semanas, o se mueven con las flechas, hasta la del primer entrenamiento. Tocar un día pasado muestra lo que se hizo, comparado con la vez anterior. Al volver a la pantalla siempre queda elegido hoy |
+| R57 | Planificar mañana | En Hoy se toca el día siguiente, o "Planificar mañana" al terminar, y se agrega, quita u ordena sin poder empezar. No cambia lo de hoy. Al llegar ese día es la rutina de hoy, aunque se haya faltado a la anterior; si ese día no entrena, queda para la próxima vez. Al terminar hoy se ve lo hecho, no lo que sigue. Más adelante que mañana no se planifica |
 | R46 | Diseño de cristal líquido | Todas las pantallas lo usan, y los textos contrastan en los dos modos y los tres colores |
 
 ## Cambios pedidos por el instructor

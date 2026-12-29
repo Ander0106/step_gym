@@ -54,8 +54,13 @@
     <string name="hoy_continuar">Continuar</string>
     <string name="hoy_hecho">Entrenamiento de hoy completo</string>
     <string name="hoy_ver_resumen">Ver resumen</string>
-    <string name="hoy_otra_vez">Adelantar el siguiente</string>
-    <string name="hoy_proxima">La próxima vez te toca</string>
+    <string name="hoy_planificar">Planificar mañana</string>
+    <string name="hoy_manana">Mañana te toca</string>
+    <string name="hoy_manana_ayuda">Cámbiala como quieras. La empiezas mañana.</string>
+    <string name="hoy_lo_que_hiciste_hoy">Lo que hiciste hoy</string>
+    <string name="hoy_solo_manana">Cambiaste casi todo el músculo que tocaba, así que vale solo para mañana. Tu plan te lo vuelve a poner la próxima vez.</string>
+    <string name="hoy_guardar_texto_manana">Estos cambios valen solo para mañana. Si los guardas, tu día de «%1$s» será siempre así.</string>
+    <string name="hoy_dia_manana">%1$s, mañana</string>
     <string name="hoy_dias_semana">%1$d de %2$d días esta semana</string>
     <string name="hoy_semana_cumplida">Cumpliste tu semana. Ya puedes descansar.</string>
     <string name="hoy_vuelta">Qué bueno que volviste</string>
@@ -81,7 +86,8 @@
     <string name="elegir_elegidos">Vas a agregar</string>
     <string name="elegir_ayuda">Toca + en los ejercicios que quieras sumar.</string>
     <string name="elegir_agregar_hoy">Agregar a la rutina de hoy</string>
-    <string name="elegir_agregar_proxima">Agregar a la próxima rutina</string>
+    <string name="elegir_agregar_manana">Agregar a la rutina de mañana</string>
+    <string name="elegir_marca_manana">Mañana</string>
     <string name="elegir_agregar">Agregar %1$s</string>
     <string name="elegir_quitar">Quitar %1$s</string>
     <string name="elegir_desmarcar">Desmarcar %1$s</string>

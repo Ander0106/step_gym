@@ -92,7 +92,7 @@ private fun Contenido(
                     BotonPrincipal(
                         when {
                             estado.dia != null -> stringResource(R.string.libre_guardar, estado.dia)
-                            estado.paraLaProxima -> stringResource(R.string.elegir_agregar_proxima)
+                            estado.paraManana -> stringResource(R.string.elegir_agregar_manana)
                             else -> stringResource(R.string.elegir_agregar_hoy)
                         },
                         alAgregar,
@@ -134,7 +134,13 @@ private fun Contenido(
                     Modifier.weight(1f).selectableGroup(),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    val marca = stringResource(if (estado.dia == null) R.string.elegir_marca else R.string.libre_marca)
+                    val marca = stringResource(
+                        when {
+                            estado.dia != null -> R.string.libre_marca
+                            estado.paraManana -> R.string.elegir_marca_manana
+                            else -> R.string.elegir_marca
+                        },
+                    )
                     Zona.entries.forEach { zona ->
                         FilaOpcion(
                             stringResource(zona.nombre),

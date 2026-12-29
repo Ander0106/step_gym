@@ -5,8 +5,10 @@ import com.step_gym.dominio.modelo.EdicionRutina
 import com.step_gym.dominio.modelo.EjercicioRutina
 import com.step_gym.dominio.modelo.PlanElegido
 import com.step_gym.dominio.modelo.Rutina
+import com.step_gym.dominio.modelo.RutinaPlanificada
 import com.step_gym.dominio.modelo.Sesion
 import com.step_gym.dominio.modelo.ids
+import java.time.LocalDate
 
 private const val SERIES_AL_AGREGAR = 3
 
@@ -31,7 +33,14 @@ data class RutinaDeHoy(
     val sePuedeGuardar get() = rutina.id == delPlan.id && ids != habitual.ids
 }
 
-/** [hechas] son las rutinas terminadas, de la más reciente a la más antigua. */
+/** La que vale en [fecha]: la última que no pasó de largo un entrenamiento terminado en [fechas]. */
+fun List<RutinaPlanificada>.vigenteEl(fecha: LocalDate, fechas: List<LocalDate>): RutinaPlanificada? =
+    filter { plan -> plan.fecha <= fecha && fechas.none { it >= plan.fecha } }.maxByOrNull { it.fecha }
+
+/**
+ * [hechas] son las rutinas terminadas, de la más reciente a la más antigua.
+ * Con una [planificada] del plan elegido, toca esa y no la que sigue en el orden.
+ */
 fun rutinaDeHoy(
     catalogo: Catalogo,
     plan: PlanElegido?,
@@ -39,20 +48,39 @@ fun rutinaDeHoy(
     sesion: Sesion?,
     edicion: EdicionRutina?,
     propias: Map<String, List<String>>,
+    planificada: RutinaPlanificada? = null,
 ): RutinaDeHoy {
     val deLaSesion = sesion?.let { catalogo.rutina(it.rutinaId) }
-    val delPlan = plan?.let { proximasRutinas(catalogo, it, hechas).first() } ?: deLaSesion ?: catalogo.rutinas.first()
+    val elegida = planificada?.takeIf { plan != null && it.rutinaId in rutinasDelPlan(catalogo, plan) }
+    val delPlan = elegida?.let { catalogo.rutina(it.rutinaId)?.agrupada(catalogo) } ?: plan?.let { proximasRutinas(catalogo, it, hechas).first() } ?: deLaSesion ?: catalogo.rutinas.first()
     val habitual = propias[delPlan.id]?.let { delPlan.con(it, catalogo) } ?: delPlan
     val vigente = edicion?.takeIf { it.rutinaId == delPlan.id && it.hechas == hechas.size }
     val rutina = when {
         sesion != null -> (deLaSesion ?: delPlan).copy(
             ejercicios = sesion.ejercicios.map { EjercicioRutina(it.ejercicioId, it.seriesObjetivo, it.valorObjetivo) },
         )
+        // Un día libre siempre es como la persona lo tiene armado.
+        elegida != null && delPlan.ejercicios.isNotEmpty() -> delPlan.con(elegida.ejercicios, catalogo)
         vigente != null -> delPlan.con(vigente.ejercicios, catalogo)
         else -> habitual
     }
     val fijos = sesion?.ejercicios.orEmpty().filter { it.series.isNotEmpty() }.map { it.ejercicioId }.toSet()
     return RutinaDeHoy(rutina, delPlan, habitual, fijos)
+}
+
+/** La que toca mañana: la planificada o, si no hay, la que sigue a la de [hoy]. */
+fun rutinaDeManana(
+    catalogo: Catalogo,
+    plan: PlanElegido,
+    hechas: List<String>,
+    hoy: RutinaDeHoy,
+    entrenoHoy: Boolean,
+    edicion: EdicionRutina?,
+    propias: Map<String, List<String>>,
+    planificada: RutinaPlanificada?,
+): RutinaDeHoy {
+    val antes = if (entrenoHoy) hechas else listOf(hoy.rutina.id) + hechas
+    return rutinaDeHoy(catalogo, plan, antes, null, edicion, propias, planificada)
 }
 
 /**

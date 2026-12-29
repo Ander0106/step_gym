@@ -15,6 +15,7 @@ import com.step_gym.dominio.modelo.Objetivo
 import com.step_gym.dominio.modelo.Peso
 import com.step_gym.dominio.modelo.PlanElegido
 import com.step_gym.dominio.modelo.UnidadPeso
+import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
@@ -150,6 +151,90 @@ class HoyViewModelTest {
         Unit
     }
 
+    @Test
+    fun `lo planificado para manana se ve manana y no se puede empezar hoy`() = runBlocking {
+        val lunes = reloj.hoy
+        val vm = crear()
+        val deHoy = vm.hasta { true }.paradas.map { it.ejercicio.id }
+
+        // Sin entrenar todavía: planificar mañana no toca lo de hoy.
+        vm.planificarManana()
+        val manana = vm.hasta { it.manana != null }
+        val ids = manana.paradas.map { it.ejercicio.id }
+        assertTrue(ids != deHoy)
+        assertNull(manana.actual)
+        vm.quitar(listOf(ids.first()))
+        val planificada = vm.hasta { it.paradas.size == ids.size - 1 }.paradas.map { it.ejercicio.id }
+        assertEquals(ids.drop(1), planificada)
+        var empezo = false
+        vm.empezar { empezo = true }
+        assertNull(repo.enCurso.first())
+        assertEquals(false, empezo)
+        vm.volverAHoy()
+        assertEquals(deHoy, vm.hasta { it.manana == null }.paradas.map { it.ejercicio.id })
+
+        // Al terminar hoy se ve lo hecho, no lo que sigue.
+        entrenar()
+        val terminado = vm.hasta { it.terminadaHoy != null }
+        assertTrue(terminado.paradas.isEmpty())
+        assertEquals(1, terminado.hechoHoy.single().series)
+
+        // Llega el día: es la de hoy. Si no va, la espera el siguiente.
+        listOf(1L, 2L).forEach { dias ->
+            reloj.hoy = lunes.plusDays(dias)
+            val estado = crear().hasta { true }
+            assertEquals(planificada, estado.paradas.map { it.ejercicio.id })
+            assertEquals(0, estado.actual)
+        }
+    }
+
+    @Test
+    fun `el domingo se planifica el lunes, y hoy y manana no se mezclan`() = runBlocking {
+        val domingo = LocalDate.of(2026, 12, 27)
+        reloj.hoy = domingo.minusDays(1)
+        val sabado = crear()
+        sabado.planificarManana()
+        val ids = sabado.hasta { it.manana != null }.paradas.map { it.ejercicio.id }
+        sabado.quitar(listOf(ids.first()))
+        sabado.hasta { it.paradas.size == ids.size - 1 }
+
+        reloj.hoy = domingo
+        val vm = crear()
+        assertEquals(ids.drop(1), vm.hasta { true }.paradas.map { it.ejercicio.id })
+        assertEquals(domingo.plusDays(1), vm.hasta { true }.semanas.last().first().fecha)
+        vm.planificarManana()
+        val lunes = vm.hasta { it.manana != null }.paradas.map { it.ejercicio.id }
+        vm.quitar(listOf(lunes.last()))
+        vm.hasta { it.paradas.size == lunes.size - 1 }
+        // Cambiar lo de hoy después no toca lo de mañana, ni al revés.
+        vm.volverAHoy()
+        assertEquals(ids.drop(1), vm.hasta { it.manana == null }.paradas.map { it.ejercicio.id })
+        vm.quitar(listOf(ids[1]))
+        vm.hasta { it.paradas.size == ids.size - 2 }
+        vm.planificarManana()
+        assertEquals(lunes.dropLast(1), vm.hasta { it.manana != null }.paradas.map { it.ejercicio.id })
+        vm.restaurar()
+        assertEquals(lunes, vm.hasta { it.paradas.size == lunes.size }.paradas.map { it.ejercicio.id })
+        vm.volverAHoy()
+        assertEquals(ids.drop(2), vm.hasta { it.manana == null }.paradas.map { it.ejercicio.id })
+    }
+
+    @Test
+    fun `en el modo libre se arma manana y queda guardado`() = runBlocking {
+        val plan = PlanElegido(Objetivo.PONERME_EN_FORMA, ModoPlan.LIBRE, 3, PlanElegido.INTERMEDIO)
+        preferencias.plan.value = plan
+        val editor = EditorRutina(repo, catalogo, preferencias, reloj)
+        val dias = catalogo.catalogo().plan(ModoPlan.LIBRE, PlanElegido.INTERMEDIO).rutinas
+        val elegidos = catalogo.catalogo().rutinas.first().ejercicios.take(2).map { it.ejercicioId }
+        editor.cambiar(manana = true) { it + elegidos }
+        assertEquals(elegidos.toSet(), preferencias.propias.value[dias[1]]?.toSet())
+        assertTrue(crear().hasta { true }.paradas.isEmpty())
+
+        // Hoy no fue: mañana toca lo que armó.
+        reloj.hoy = reloj.hoy.plusDays(1)
+        assertEquals(elegidos.toSet(), crear().hasta { true }.paradas.map { it.ejercicio.id }.toSet())
+    }
+
     private suspend fun completar(orden: Int, descanso: Long? = null) {
         val enSesion = checkNotNull(repo.enCurso.first()).ejercicios[orden]
         val conPeso = checkNotNull(catalogo.catalogo().ejercicio(enSesion.ejercicioId)).usaPeso
@@ -168,7 +253,7 @@ class HoyViewModelTest {
         repo.terminar()
     }
 
-    private fun crear() = HoyViewModel(repo, catalogo, preferencias, reloj, EditorRutina(repo, catalogo, preferencias), aviso)
+    private fun crear() = HoyViewModel(repo, catalogo, preferencias, reloj, EditorRutina(repo, catalogo, preferencias, reloj), aviso)
 
     private suspend fun HoyViewModel.hasta(condicion: (HoyEstado) -> Boolean) =
         withTimeout(10_000) { estado.filterNotNull().first(condicion) }

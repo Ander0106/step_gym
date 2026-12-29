@@ -43,15 +43,18 @@ import com.step_gym.app.pantallas.resumen.LineaHecha
 import java.time.LocalDate
 import kotlinx.coroutines.launch
 
-/** Una página por semana, la actual al final. Se desliza, o se mueve con las flechas. [elegido] null es hoy. */
+/** Una página por semana, hasta la de mañana. Se desliza, o se mueve con las flechas. [elegido] null es hoy. */
 @Composable
 internal fun Semanas(semanas: List<List<DiaSemana>>, elegido: LocalDate?, alElegir: (LocalDate) -> Unit) {
     val ultima = semanas.lastIndex
-    val paginas = rememberPagerState(ultima) { semanas.size }
+    val actual = semanas.indexOfFirst { semana -> semana.any { it.esHoy } }.coerceAtLeast(0)
+    val hoy = semanas[actual].first { it.esHoy }.fecha
+    val paginas = rememberPagerState(actual) { semanas.size }
     val alcance = rememberCoroutineScope()
-    // Con hoy elegido siempre se ve la semana actual.
-    LaunchedEffect(elegido == null, ultima) {
-        if (elegido == null) paginas.animateScrollToPage(ultima)
+    // Siempre se ve la semana del día elegido. Mañana puede ser de la siguiente.
+    LaunchedEffect(elegido, actual) {
+        val pagina = semanas.indexOfFirst { semana -> semana.any { it.fecha == (elegido ?: hoy) } }
+        if (pagina >= 0) paginas.animateScrollToPage(pagina)
     }
     fun ir(pagina: Int) {
         alcance.launch { paginas.animateScrollToPage(pagina) }
@@ -66,7 +69,7 @@ internal fun Semanas(semanas: List<List<DiaSemana>>, elegido: LocalDate?, alEleg
                 Spacer(Modifier.size(48.dp))
             }
             Text(
-                if (pagina == ultima) {
+                if (pagina == actual) {
                     stringResource(R.string.hoy_esta_semana)
                 } else {
                     val dias = semanas[pagina]
@@ -91,7 +94,7 @@ internal fun Semanas(semanas: List<List<DiaSemana>>, elegido: LocalDate?, alEleg
             Row(Modifier.fillMaxWidth()) {
                 semanas[pagina].forEachIndexed { i, dia ->
                     val seleccionado = if (elegido == null) dia.esHoy else dia.fecha == elegido
-                    Dia(dia, INICIALES[i], seleccionado, { alElegir(dia.fecha) }, Modifier.weight(1f))
+                    Dia(dia, INICIALES[i], seleccionado, dia.sePuedeVer(hoy), { alElegir(dia.fecha) }, Modifier.weight(1f))
                 }
             }
         }
@@ -99,24 +102,32 @@ internal fun Semanas(semanas: List<List<DiaSemana>>, elegido: LocalDate?, alEleg
 }
 
 @Composable
-private fun Dia(dia: DiaSemana, inicial: String, elegido: Boolean, alElegir: () -> Unit, modifier: Modifier) {
+private fun Dia(
+    dia: DiaSemana,
+    inicial: String,
+    elegido: Boolean,
+    disponible: Boolean,
+    alElegir: () -> Unit,
+    modifier: Modifier,
+) {
     val esquema = MaterialTheme.colorScheme
     val fecha = textoFecha(dia.fecha)
     val leido = when {
         dia.entrenado -> stringResource(R.string.hoy_dia_entrenado, fecha)
         dia.esHoy -> stringResource(R.string.hoy_dia_actual, fecha)
+        dia.futuro && disponible -> stringResource(R.string.hoy_dia_manana, fecha)
         else -> fecha
     }
     val (fondo, texto) = when {
         dia.entrenado -> esquema.tertiary to esquema.onTertiary
         dia.esHoy -> esquema.primary to esquema.onPrimary
-        dia.futuro -> Color.Transparent to esquema.onSurfaceVariant
+        !disponible -> Color.Transparent to esquema.onSurfaceVariant
         else -> Color.Transparent to esquema.onSurface
     }
     Box(
         modifier
             .clip(MaterialTheme.shapes.medium)
-            .selectable(elegido, enabled = !dia.futuro, onClick = alElegir)
+            .selectable(elegido, enabled = disponible, onClick = alElegir)
             .semantics { contentDescription = leido }
             .padding(vertical = 4.dp),
         contentAlignment = Alignment.Center,
@@ -152,7 +163,7 @@ private fun Dia(dia: DiaSemana, inicial: String, elegido: Boolean, alElegir: () 
 
 private val INICIALES = listOf("L", "M", "M", "J", "V", "S", "D")
 
-/** Lo que se hizo en un entrenamiento de otro día. */
+/** Lo que se hizo en un entrenamiento terminado. */
 @Composable
 internal fun Hecho(entrenamiento: EntrenamientoHecho) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {

@@ -9,6 +9,7 @@ import com.step_gym.dominio.modelo.EdicionRutina
 import com.step_gym.dominio.modelo.ModoApp
 import com.step_gym.dominio.modelo.PlanElegido
 import com.step_gym.dominio.modelo.Recordatorio
+import com.step_gym.dominio.modelo.RutinaPlanificada
 import com.step_gym.dominio.modelo.UnidadPeso
 import com.step_gym.dominio.reglas.Descanso
 import java.time.LocalDate
@@ -55,6 +56,11 @@ class PreferenciasFalsas : PreferenciasRepository {
     override val recordatorio = MutableStateFlow<Recordatorio?>(null)
     override val edicion = MutableStateFlow<EdicionRutina?>(null)
     override val propias = MutableStateFlow(emptyMap<String, List<String>>())
+    override val planificadas = MutableStateFlow(emptyList<RutinaPlanificada>())
+    override suspend fun planificar(rutina: RutinaPlanificada) {
+        planificadas.value = planificadas.value.filter { it.fecha != rutina.fecha } + rutina
+    }
+
     override suspend fun editarRutina(edicion: EdicionRutina?) {
         this.edicion.value = edicion
     }
