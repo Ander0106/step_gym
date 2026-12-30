@@ -286,11 +286,7 @@
         <item quantity="many">series</item>
         <item quantity="other">series</item>
     </plurals>
-    <plurals name="resumen_minutos">
-        <item quantity="one">minuto</item>
-        <item quantity="many">minutos</item>
-        <item quantity="other">minutos</item>
-    </plurals>
+    <string name="resumen_minutos">min</string>
     <string name="resumen_hecho">Lo que hiciste</string>
     <string name="resumen_mejoraste">Mejoraste en %1$d</string>
     <string name="resumen_tambien">También hiciste</string>

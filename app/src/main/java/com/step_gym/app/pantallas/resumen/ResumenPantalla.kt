@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -26,8 +25,12 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.step_gym.app.R
@@ -83,42 +86,54 @@ internal fun ContenidoResumen(resumen: ResumenEstado, alVolver: () -> Unit, alSe
     }
 }
 
+/** La figura a la izquierda y, al lado, lo que hizo. Con letra grande va debajo. */
 @Composable
 private fun Festejo(resumen: ResumenEstado) {
-    Column(
-        Modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        FiguraCelebrando(Modifier.fillMaxWidth().height(155.dp))
+    if (letraGrande()) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            FiguraCelebrando(Modifier.size(110.dp, 150.dp))
+            Logro(resumen)
+        }
+    } else {
+        Row(
+            Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            FiguraCelebrando(Modifier.size(110.dp, 150.dp))
+            Logro(resumen, Modifier.weight(1f))
+        }
+    }
+}
+
+@Composable
+private fun Logro(resumen: ResumenEstado, modifier: Modifier = Modifier) {
+    val ejercicios = resumen.lineas.size
+    val datos = listOf(
+        ejercicios to pluralStringResource(R.plurals.resumen_ejercicios, ejercicios),
+        resumen.series to pluralStringResource(R.plurals.resumen_series, resumen.series),
+        resumen.minutos.toInt() to stringResource(R.string.resumen_minutos),
+    )
+    val numero = SpanStyle(color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(
             stringResource(R.string.resumen_titulo),
             Modifier.semantics { heading() },
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.SemiBold,
         )
-        val ejercicios = resumen.lineas.size
-        val minutos = resumen.minutos.toInt()
-        val datos = listOf(
-            ejercicios to pluralStringResource(R.plurals.resumen_ejercicios, ejercicios),
-            resumen.series to pluralStringResource(R.plurals.resumen_series, resumen.series),
-            minutos to pluralStringResource(R.plurals.resumen_minutos, minutos),
+        Text(
+            buildAnnotatedString {
+                datos.forEachIndexed { i, (cantidad, nombre) ->
+                    if (i > 0) append(", ")
+                    withStyle(numero) { append(cantidad.toString()) }
+                    // Si no entra en un renglón, el número baja junto con su nombre.
+                    append("\u00A0" + nombre)
+                }
+            },
+            fontSize = 19.sp,
+            lineHeight = 26.sp,
+            fontWeight = FontWeight.SemiBold,
         )
-        // Con letra grande las tres columnas no caben.
-        if (letraGrande()) {
-            datos.forEach { (numero, nombre) -> Text("$numero $nombre", fontWeight = FontWeight.SemiBold) }
-        } else {
-            Row(Modifier.fillMaxWidth()) {
-                datos.forEach { (numero, nombre) -> Dato(numero, nombre, Modifier.weight(1f)) }
-            }
-        }
-    }
-}
-
-@Composable
-private fun Dato(numero: Int, nombre: String, modifier: Modifier) {
-    Column(modifier.semantics(mergeDescendants = true) {}, horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(numero.toString(), style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.SemiBold)
-        Text(nombre, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
