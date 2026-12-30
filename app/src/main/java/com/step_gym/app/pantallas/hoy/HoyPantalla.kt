@@ -1,5 +1,6 @@
 package com.step_gym.app.pantallas.hoy
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -157,6 +158,9 @@ private fun Contenido(
     alRestaurar: () -> Unit,
 ) {
     var editando by rememberSaveable(estado.manana) { mutableStateOf(false) }
+    // Atrás vuelve un paso: cierra la edición, después el otro día, y solo desde hoy sale de la app.
+    BackHandler(enabled = pasado != null || estado.manana != null, onBack = alVolverAHoy)
+    BackHandler(enabled = editando) { editando = false }
     // El orden que se ve mientras se arrastra. Al soltar se guarda y vuelve en el estado.
     var orden by remember(estado.paradas) { mutableStateOf(estado.paradas) }
     val bloques = orden.bloques()

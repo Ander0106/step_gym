@@ -183,6 +183,30 @@ class EntrenamientoViewModelTest {
     }
 
     @Test
+    fun `al completar un ejercicio no queda descanso, aunque falten otros`() = runBlocking {
+        val vm = crear()
+        vm.hasta { true }
+        repeat(3) {
+            vm.guardarSerie()
+            vm.hasta { estado -> estado.series.size == it + 1 }
+            if (it < 2) assertEquals(reloj.ahora() + 90_000, aviso.hasta)
+            reloj.avanzar(1_000)
+        }
+        withTimeout(5_000) { vm.descanso.first { it == 0 } }
+        assertNull(aviso.hasta)
+        assertNull(repo.enCurso.first()?.descansoHasta)
+
+        // Una más es del mismo ejercicio: descansa. Si se arrepiente y la quita, ya no.
+        vm.moverSeries(1)
+        vm.hasta { !it.completo }
+        withTimeout(5_000) { vm.descanso.first { it == 90 } }
+        vm.moverSeries(-1)
+        vm.hasta { it.completo }
+        withTimeout(5_000) { vm.descanso.first { it == 0 } }
+        assertNull(aviso.hasta)
+    }
+
+    @Test
     fun `la ultima serie de todas no inicia descanso y termina`() = runBlocking {
         val sesion = checkNotNull(repo.enCurso.first())
         val porHacer = sesion.ejercicios.flatMap { e -> (1..e.seriesObjetivo).map { e to it } }.dropLast(1)

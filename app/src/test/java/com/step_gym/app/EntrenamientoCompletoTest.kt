@@ -5,6 +5,7 @@ import android.app.Application
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
@@ -39,6 +40,8 @@ class EntrenamientoCompletoTest {
     @get:Rule
     val regla = createAndroidComposeRule<MainActivity>()
 
+    private val ayuda = "toca «Serie lista». Ahí empieza tu descanso."
+
     @Before
     fun permitirAvisos() {
         val app = ApplicationProvider.getApplicationContext<Application>()
@@ -51,6 +54,8 @@ class EntrenamientoCompletoTest {
         regla.tocar("Empezar")
         regla.esperar("Serie 1 de 3")
 
+        regla.onNodeWithText(ayuda, substring = true).assertIsDisplayed()
+
         // Un peso vacío no se guarda y lo explica.
         regla.escribir("kilos", "")
         regla.tocar("Serie lista")
@@ -62,6 +67,7 @@ class EntrenamientoCompletoTest {
         // La cuenta va en el anillo: al descansar nada se mueve de lugar.
         regla.esperar("Saltar descanso")
         regla.esperar("Descansa")
+        regla.onNodeWithText(ayuda, substring = true).assertDoesNotExist()
         assertEquals(antes, regla.lugarDe("repeticiones"))
         regla.onNodeWithContentDescription("Saltar descanso").performClick()
         regla.waitUntil(5_000) { regla.onAllNodesWithText("Descansa").fetchSemanticsNodes().isEmpty() }

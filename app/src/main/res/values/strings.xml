@@ -200,6 +200,16 @@
     <string name="entreno_error_valor">Escribe un número mayor que 0.</string>
     <string name="entreno_error_guardar">No se pudo guardar la serie. Inténtalo otra vez.</string>
     <string name="entreno_serie_lista">Serie lista</string>
+    <plurals name="entreno_ayuda_repeticiones">
+        <item quantity="one">Haz %1$d repetición y toca «Serie lista». Ahí empieza tu descanso.</item>
+        <item quantity="many">Haz tus %1$d repeticiones y toca «Serie lista». Ahí empieza tu descanso.</item>
+        <item quantity="other">Haz tus %1$d repeticiones y toca «Serie lista». Ahí empieza tu descanso.</item>
+    </plurals>
+    <plurals name="entreno_ayuda_segundos">
+        <item quantity="one">Aguanta %1$d segundo y toca «Serie lista». Ahí empieza tu descanso.</item>
+        <item quantity="many">Aguanta %1$d segundos y toca «Serie lista». Ahí empieza tu descanso.</item>
+        <item quantity="other">Aguanta %1$d segundos y toca «Serie lista». Ahí empieza tu descanso.</item>
+    </plurals>
     <plurals name="otra_serie_titulo">
         <item quantity="one">%1$d serie lista</item>
         <item quantity="many">%1$d series listas</item>

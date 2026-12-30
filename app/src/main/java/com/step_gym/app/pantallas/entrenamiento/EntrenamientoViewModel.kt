@@ -125,11 +125,16 @@ class EntrenamientoViewModel @Inject constructor(
 
     /** Solo cambia este ejercicio y este entrenamiento. */
     fun moverSeries(sentido: Int) {
-        val id = base?.sesion?.actual?.id ?: return
-        viewModelScope.launch { sesiones.moverSeries(id, sentido) }
+        val enSesion = base?.sesion?.actual ?: return
+        if (enSesion.completo && sentido > 0) return otraSerie()
+        val completa = enSesion.series.isNotEmpty() && enSesion.series.size == enSesion.seriesObjetivo + sentido
+        viewModelScope.launch {
+            sesiones.moverSeries(enSesion.id, sentido)
+            if (completa) cambiarDescanso(null)
+        }
     }
 
-    /** Suma una serie al ejercicio recién completado. Si era el último de todos, el descanso empieza ahora. */
+    /** Suma una serie al ejercicio recién completado. El descanso empieza ahora. */
     fun otraSerie() {
         val sesion = base?.sesion ?: return
         viewModelScope.launch {
@@ -163,10 +168,10 @@ class EntrenamientoViewModel @Inject constructor(
             }
             return
         }
-        val ultima = base.sesion.totalSeries + 1 >= base.sesion.ejercicios.sumOf { it.seriesObjetivo }
         val completa = enSesion.series.size + 1 >= enSesion.seriesObjetivo
         guardar {
-            val hasta = if (ultima) null else reloj.ahora() + preferencias.descanso.first() * 1_000L
+            // Entre ejercicios no hay cuenta: no se sabe cuánto tarda en cambiar de máquina.
+            val hasta = if (completa) null else reloj.ahora() + preferencias.descanso.first() * 1_000L
             sesiones.guardarSerie(enSesion.id, enSesion.series.size + 1, peso, valor, hasta)
             avisarA(hasta)
             if (completa) {

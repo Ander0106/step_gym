@@ -34,6 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -48,6 +49,7 @@ import com.step_gym.app.core.diseno.BotonPrincipal
 import com.step_gym.app.core.diseno.BotonSecundario
 import com.step_gym.app.core.diseno.Iconos
 import com.step_gym.app.core.diseno.Parrafo
+import com.step_gym.app.core.diseno.letraGrande
 import com.step_gym.app.pantallas.entrenamiento.EntrenamientoEstado.Entrenando
 import com.step_gym.dominio.modelo.Equipo
 
@@ -190,6 +192,8 @@ private fun Contenido(
                         alMoverValor = viewModel::moverValor,
                     )
                 }
+                // Con letra grande no va abajo: taparía media pantalla.
+                if (letraGrande()) AyudaPrimeraSerie(estado)
                 SeccionSeries(estado, viewModel::corregir, viewModel::moverSeries)
                 FlowRow(
                     Modifier.fillMaxWidth(),
@@ -279,12 +283,32 @@ private fun BarraInferior(
                         }
                     }
                 }
-                !estado.completo ->
+                !estado.completo -> {
+                    if (!letraGrande()) AyudaPrimeraSerie(estado)
                     BotonPrincipal(stringResource(R.string.entreno_serie_lista), alGuardar, icono = Iconos.Check)
+                }
                 else -> BotonPrincipal(stringResource(R.string.entreno_volver_lista), alVolver)
             }
         }
     }
+}
+
+/** Antes de la primera serie de cada entrenamiento: qué hacer y cuándo empieza el descanso. */
+@Composable
+private fun AyudaPrimeraSerie(estado: Entrenando) {
+    if (!estado.sesionVacia) return
+    val meta = estado.valorObjetivo
+    Text(
+        pluralStringResource(
+            if (estado.ejercicio.esTiempo) R.plurals.entreno_ayuda_segundos else R.plurals.entreno_ayuda_repeticiones,
+            meta,
+            meta,
+        ),
+        Modifier.fillMaxWidth(),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.typography.bodyMedium,
+        textAlign = TextAlign.Center,
+    )
 }
 
 @Composable
