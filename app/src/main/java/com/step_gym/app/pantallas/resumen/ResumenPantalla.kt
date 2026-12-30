@@ -91,16 +91,16 @@ internal fun ContenidoResumen(resumen: ResumenEstado, alVolver: () -> Unit, alSe
 private fun Festejo(resumen: ResumenEstado) {
     if (letraGrande()) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            FiguraCelebrando(Modifier.size(110.dp, 150.dp))
+            FiguraCelebrando(Modifier.size(120.dp, 144.dp))
             Logro(resumen)
         }
     } else {
         Row(
             Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            FiguraCelebrando(Modifier.size(110.dp, 150.dp))
+            FiguraCelebrando(Modifier.size(120.dp, 144.dp))
             Logro(resumen, Modifier.weight(1f))
         }
     }

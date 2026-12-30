@@ -161,10 +161,13 @@ class HoyViewModelTest {
         vm.planificarManana()
         val manana = vm.hasta { it.manana != null }
         val ids = manana.paradas.map { it.ejercicio.id }
+        assertNull("Mirarlo no es planificarlo", manana.planificado())
         assertTrue(ids != deHoy)
         assertNull(manana.actual)
         vm.quitar(listOf(ids.first()))
-        val planificada = vm.hasta { it.paradas.size == ids.size - 1 }.paradas.map { it.ejercicio.id }
+        val cambiada = vm.hasta { it.paradas.size == ids.size - 1 }
+        assertEquals(lunes.plusDays(1), cambiada.planificado())
+        val planificada = cambiada.paradas.map { it.ejercicio.id }
         assertEquals(ids.drop(1), planificada)
         var empezo = false
         vm.empezar { empezo = true }
@@ -215,7 +218,9 @@ class HoyViewModelTest {
         vm.planificarManana()
         assertEquals(lunes.dropLast(1), vm.hasta { it.manana != null }.paradas.map { it.ejercicio.id })
         vm.restaurar()
-        assertEquals(lunes, vm.hasta { it.paradas.size == lunes.size }.paradas.map { it.ejercicio.id })
+        val original = vm.hasta { it.paradas.size == lunes.size }
+        assertEquals(lunes, original.paradas.map { it.ejercicio.id })
+        assertNull("Volvió a la original", original.planificado())
         vm.volverAHoy()
         assertEquals(ids.drop(2), vm.hasta { it.manana == null }.paradas.map { it.ejercicio.id })
     }
@@ -253,6 +258,8 @@ class HoyViewModelTest {
         reloj.avanzar(60_000)
         repo.terminar()
     }
+
+    private fun HoyEstado.planificado() = semanas.flatten().singleOrNull { it.planificado }?.fecha
 
     private fun crear() = HoyViewModel(repo, catalogo, preferencias, reloj, EditorRutina(repo, catalogo, preferencias, reloj), aviso)
 

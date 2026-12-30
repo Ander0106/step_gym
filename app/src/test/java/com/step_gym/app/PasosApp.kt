@@ -81,7 +81,7 @@ fun ReglaApp.abrirColor() {
     // Tras cambiar el color se vuelve a Ajustes, que ya puede estar abierto.
     if (onAllNodes(hasText("Color de la app")).fetchSemanticsNodes().isEmpty()) tocar("Ajustes")
     tocar("Color de la app")
-    esperar("Cambia al tocarlo.")
+    esperar("Suaves")
 }
 
 /** En la bienvenida: cada respuesta avanza. Los toques muy seguidos se ignoran. */

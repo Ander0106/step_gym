@@ -73,7 +73,7 @@ class AccesibilidadTest {
         regla.responder("Empezar mi plan")
         regla.esperar("Hola, hoy te toca")
         revisar("Hoy")
-        regla.tocarEnHoy("Editar rutina")
+        regla.tocarEnHoy("Editar")
         revisar("Editar rutina")
         regla.tocarEnHoy("Agregar")
         regla.esperar("¿Qué quieres entrenar?")
@@ -104,7 +104,7 @@ class AccesibilidadTest {
         regla.onNodeWithText("120 s").performScrollTo().performClick()
         regla.waitUntil(5_000) { regla.onAllNodesWithText("150 s").fetchSemanticsNodes().isEmpty() }
         regla.tocarSobreBarra("Color de la app")
-        regla.esperar("Cambia al tocarlo.")
+        regla.esperar("Suaves")
         revisar("Color")
         regla.onNodeWithContentDescription("Volver").performClick()
         regla.esperar("Recordatorios")

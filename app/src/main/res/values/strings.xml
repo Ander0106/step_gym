@@ -34,8 +34,6 @@
         <item quantity="many">%1$d semanas</item>
         <item quantity="other">%1$d semanas</item>
     </plurals>
-    <string name="hoy_esta_semana">Esta semana</string>
-    <string name="hoy_semana_de">%1$s al %2$s</string>
     <string name="hoy_semana_anterior">Semana anterior</string>
     <string name="hoy_semana_siguiente">Semana siguiente</string>
     <string name="hoy_lo_que_hiciste">Lo que hiciste</string>
@@ -44,6 +42,7 @@
     <string name="hoy_dia_total">%1$s, %2$s y %3$d min</string>
     <string name="hoy_dia_entrenado">%1$s, entrenaste</string>
     <string name="hoy_dia_actual">%1$s, hoy</string>
+    <string name="hoy_dia_actual_entrenado">%1$s, hoy, entrenaste</string>
     <string name="hoy_primer_ejercicio">Primer ejercicio</string>
     <string name="hoy_ultima_vez">Última vez: %1$s</string>
     <string name="hoy_sin_registros">Aún sin registros</string>
@@ -64,11 +63,11 @@
     <string name="hoy_solo_manana">Cambiaste casi todo el músculo que tocaba, así que vale solo para mañana. Tu plan te lo vuelve a poner la próxima vez.</string>
     <string name="hoy_guardar_texto_manana">Estos cambios valen solo para mañana. Si los guardas, tu día de «%1$s» será siempre así.</string>
     <string name="hoy_dia_manana">%1$s, mañana</string>
-    <string name="hoy_dias_semana">%1$d de %2$d días esta semana</string>
+    <string name="hoy_dia_planificado">%1$s, mañana, planificado</string>
     <string name="hoy_semana_cumplida">Cumpliste tu semana. Ya puedes descansar.</string>
     <string name="hoy_vuelta">Qué bueno que volviste</string>
     <string name="hoy_vuelta_texto">Pasaron %1$d días. En los ejercicios que ya hiciste te sugerimos empezar con menos peso.</string>
-    <string name="hoy_editar">Editar rutina</string>
+    <string name="hoy_editar">Editar</string>
     <string name="hoy_editar_listo">Listo</string>
     <string name="hoy_mover_ayuda">Mantén presionado un ejercicio y arrástralo para cambiar el orden.</string>
     <string name="hoy_mover_arriba">Mover arriba</string>
@@ -334,10 +333,16 @@
     <string name="modo_oscuro">Oscuro</string>
     <string name="modo_sistema">Automático</string>
     <string name="modo_texto">En automático, la app usa el modo claro u oscuro de tu teléfono.</string>
-    <string name="color_descripcion">Cambia al tocarlo.</string>
+    <string name="color_suaves">Suaves</string>
+    <string name="color_vivos">Vivos</string>
     <string name="color_terracota">Terracota</string>
     <string name="color_azul">Azul</string>
     <string name="color_arena">Arena</string>
+    <string name="color_lavanda">Lavanda</string>
+    <string name="color_electrico">Azul eléctrico</string>
+    <string name="color_violeta">Violeta</string>
+    <string name="color_fucsia">Fucsia</string>
+    <string name="color_lima">Lima</string>
 
     <string name="barra_hoy">Hoy</string>
     <string name="progreso_titulo">Progreso</string>

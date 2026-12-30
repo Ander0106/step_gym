@@ -30,16 +30,16 @@ class CambioDeColorTest {
         regla.elegirPlan()
         regla.abrirColor()
         regla.onNodeWithText("Azul").assertIsSelected()
-        regla.onNodeWithText("Terracota").performClick()
+        regla.onNodeWithText("Fucsia").performScrollTo().performClick()
         regla.waitUntil(10_000) {
-            regla.onAllNodes(hasText("Terracota") and isSelected()).fetchSemanticsNodes().isNotEmpty()
+            regla.onAllNodes(hasText("Fucsia") and isSelected()).fetchSemanticsNodes().isNotEmpty()
         }
         regla.onNodeWithContentDescription("Volver").performClick()
 
         regla.activityRule.scenario.recreate()
         regla.esperar("Ajustes")
         regla.abrirColor()
-        regla.onNodeWithText("Terracota").assertIsSelected()
+        regla.onNodeWithText("Fucsia").assertIsSelected()
     }
 
     @Test

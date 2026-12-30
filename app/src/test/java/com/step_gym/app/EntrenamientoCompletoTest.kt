@@ -3,6 +3,7 @@ package com.step_gym.app
 import android.Manifest
 import android.app.Application
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasContentDescription
@@ -16,6 +17,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeRight
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.step_gym.app.core.textoFecha
@@ -128,7 +130,7 @@ class EntrenamientoCompletoTest {
         regla.irEnHoy(hasText("Lo que hiciste"))
         regla.irEnHoy(hasText("Prensa de piernas"))
         regla.onNodeWithText("Empezar").assertDoesNotExist()
-        regla.onNodeWithText("Editar rutina").assertDoesNotExist()
+        regla.onNodeWithText("Editar").assertDoesNotExist()
 
         // La rutina siguiente se ve en mañana, y se cambia sin poder empezarla.
         regla.tocarEnHoy("Planificar")
@@ -168,7 +170,7 @@ class EntrenamientoCompletoTest {
         regla.esperar("Cuerpo completo A")
         regla.esperar("6 ejercicios")
         regla.tocar("Empezar mi plan")
-        regla.esperar("0 de 5 días esta semana")
+        regla.esperar("Hola, hoy te toca")
 
         // No vuelve a preguntar al abrir, y el cambio se conserva.
         regla.activityRule.scenario.recreate()
@@ -187,7 +189,8 @@ class EntrenamientoCompletoTest {
         regla.tocar("Guardar cambios")
         regla.tocar("Hoy")
         regla.esperar("Piernas y abdomen")
-        regla.esperar("0 de 3 días esta semana")
+        regla.tocar("Ajustes")
+        regla.esperar("Principiante, 3 días")
     }
 
     @Test
@@ -280,21 +283,23 @@ class EntrenamientoCompletoTest {
     @Test
     fun `los dias se deslizan y al salir vuelve a hoy`() {
         regla.elegirPlan()
-        regla.esperar("Esta semana")
-        regla.onNodeWithContentDescription("Semana siguiente").assertDoesNotExist()
-        regla.onNodeWithContentDescription("Semana anterior").performClick()
+        regla.esperar(", hoy")
+        regla.onNode(hasContentDescription(", hoy", substring = true)).performTouchInput { swipeRight(0f, width * 5f) }
         val dia = textoFecha(LocalDate.now().minusWeeks(1))
         regla.waitUntil(5_000) { regla.onAllNodes(hasContentDescription(dia)).fetchSemanticsNodes().isNotEmpty() }
         regla.waitForIdle()
         regla.onNodeWithContentDescription(dia).performClick()
         regla.esperar("Ese día no registraste ningún entrenamiento.")
-        regla.onNodeWithText("Editar rutina").assertDoesNotExist()
+        regla.onNodeWithText("Editar").assertDoesNotExist()
         regla.tocar("Volver a hoy")
         regla.esperar("Hola, hoy te toca")
-        regla.esperar("Esta semana")
+        regla.esperar(", hoy")
 
         // Si se va a otra pantalla mirando otro día, al volver está en hoy.
-        regla.onNodeWithContentDescription("Semana anterior").performClick()
+        // Con TalkBack, desde las acciones del día.
+        val acciones = regla.onNode(hasContentDescription(", hoy", substring = true))
+            .fetchSemanticsNode().config[SemanticsActions.CustomActions]
+        regla.runOnUiThread { acciones.first { it.label == "Semana anterior" }.action() }
         regla.waitUntil(5_000) { regla.onAllNodes(hasContentDescription(dia)).fetchSemanticsNodes().isNotEmpty() }
         regla.waitForIdle()
         regla.onNodeWithContentDescription(dia).performClick()
@@ -304,7 +309,7 @@ class EntrenamientoCompletoTest {
         regla.waitForIdle()
         regla.tocar("Hoy")
         regla.esperar("Hola, hoy te toca")
-        regla.esperar("Esta semana")
+        regla.esperar(", hoy")
     }
 
     private fun esperarTarjeta(titulo: String, ejercicio: String) = regla.waitUntil(5_000) {
@@ -369,7 +374,7 @@ class EntrenamientoCompletoTest {
     fun `edita la rutina, la guarda y con series no se quita`() {
         regla.elegirPlan()
         regla.esperar("Prensa de piernas")
-        regla.tocarEnHoy("Editar rutina")
+        regla.tocarEnHoy("Editar")
         regla.tocarEnHoy(hasContentDescription("Quitar Prensa de piernas"))
         regla.tocarEnHoy("Guardar para siempre")
         regla.esperar("Esta es tu versión guardada")
@@ -384,7 +389,7 @@ class EntrenamientoCompletoTest {
         guardarSerie("Serie 1: 20 kg × 12")
         regla.onNodeWithContentDescription("Volver").performClick()
         regla.esperar("Continuar")
-        regla.tocarEnHoy("Editar rutina")
+        regla.tocarEnHoy("Editar")
         regla.esperar("Ya tiene series: no se quita")
         regla.onNodeWithContentDescription("Quitar Prensa de piernas").assertDoesNotExist()
         regla.tocarEnHoy(hasContentDescription("Quitar Extensión de piernas"))
@@ -399,7 +404,7 @@ class EntrenamientoCompletoTest {
         regla.onNodeWithText("Brazos").performScrollTo().performClick()
         tocarBoton("Agregar Curl de bíceps con mancuernas")
         regla.tocar("Agregar a la rutina de hoy")
-        regla.tocarEnHoy("Editar rutina")
+        regla.tocarEnHoy("Editar")
         regla.tocarEnHoy("Quitar todos")
         // La lista se acorta al quitarlos: se toca cuando ya está quieta.
         esperarSinQuitar("Prensa de piernas")

@@ -19,7 +19,7 @@ Una app que le dice al principiante **qué hacer hoy, cómo hacerlo y con cuánt
 - Sin IA: reglas claras y explicables.
 - Sin cuenta ni servidor al inicio. Los datos viven en el teléfono.
 - Funciona sin internet.
-- Modo claro, oscuro o automático (inicial: sigue al teléfono). Color a elección: azul (inicial), terracota o arena. El fondo no cambia con el color.
+- Modo claro, oscuro o automático (inicial: sigue al teléfono). Color a elección entre ocho, suaves y vivos; el inicial es azul. El fondo no cambia con el color.
 - Letra: Figtree, incluida en la app (licencia libre OFL).
 - Verde = avance, amarillo = aviso, rojo = error. No cambian con el color elegido.
 

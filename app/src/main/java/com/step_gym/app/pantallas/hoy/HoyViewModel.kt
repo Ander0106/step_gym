@@ -43,7 +43,13 @@ import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-data class DiaSemana(val fecha: LocalDate, val entrenado: Boolean, val esHoy: Boolean, val futuro: Boolean = false)
+data class DiaSemana(
+    val fecha: LocalDate,
+    val entrenado: Boolean,
+    val esHoy: Boolean,
+    val futuro: Boolean = false,
+    val planificado: Boolean = false,
+)
 
 /** Solo se puede planificar el día siguiente. */
 internal fun DiaSemana.sePuedeVer(hoy: LocalDate) = fecha <= hoy.plusDays(1)
@@ -223,11 +229,14 @@ class HoyViewModel @Inject constructor(
     }
 
     /** Al menos la anterior y la actual, para que siempre se pueda deslizar. */
-    private fun semanasHasta(hoy: LocalDate, fechas: Set<LocalDate>): List<List<DiaSemana>> {
+    private fun semanasHasta(hoy: LocalDate, fechas: Set<LocalDate>, planificada: Boolean): List<List<DiaSemana>> {
+        val manana = hoy.plusDays(1)
         val actual = lunesDe(hoy)
         val primera = minOf(actual.minusWeeks(1), fechas.minOrNull()?.let(::lunesDe) ?: actual)
-        return generateSequence(primera) { it.plusWeeks(1) }.takeWhile { it <= hoy.plusDays(1) }.map { lunes ->
-            (0L..6L).map(lunes::plusDays).map { DiaSemana(it, it in fechas, it == hoy, it > hoy) }
+        return generateSequence(primera) { it.plusWeeks(1) }.takeWhile { it <= manana }.map { lunes ->
+            (0L..6L).map(lunes::plusDays).map {
+                DiaSemana(it, it in fechas, it == hoy, it > hoy, planificada && it == manana)
+            }
         }.toList()
     }
 
@@ -295,7 +304,7 @@ class HoyViewModel @Inject constructor(
             guardada = sesion == null && deHoy.editada && rutina.id == deHoy.delPlan.id && !deHoy.sePuedeGuardar,
             diasHechos = fechas.count { lunesDe(it) == lunesDe(hoy) },
             diasPlan = plan?.dias,
-            semanas = semanasHasta(hoy, fechas),
+            semanas = semanasHasta(hoy, fechas, mananaPlanificada),
             semanasSeguidas = semanasSeguidas(fechas, hoy),
             paradas = deHoy.ids.mapIndexedNotNull { i, id ->
                 catalogo.ejercicio(id)?.let {

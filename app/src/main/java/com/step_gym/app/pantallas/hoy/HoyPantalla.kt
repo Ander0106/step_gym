@@ -42,6 +42,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -218,34 +219,31 @@ private fun Contenido(
                     itemVerticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    if (estado.manana != null) {
-                        Text(
-                            stringResource(R.string.hoy_manana_ayuda),
-                            Modifier.weight(1f),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            style = MaterialTheme.typography.bodyMedium,
-                        )
-                    } else estado.diasPlan?.let { dias ->
-                        val cumplida = estado.diasHechos >= dias
-                        Text(
-                            if (cumplida) {
-                                stringResource(R.string.hoy_semana_cumplida)
-                            } else {
-                                stringResource(R.string.hoy_dias_semana, estado.diasHechos, dias)
-                            },
-                            Modifier.weight(1f),
-                            color = if (cumplida) {
-                                MaterialTheme.colorScheme.tertiary
-                            } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant
-                            },
-                            style = MaterialTheme.typography.bodyMedium,
-                        )
-                    }
-                    BotonSecundario(stringResource(R.string.hoy_agregar), alElegirMusculo)
-                    BotonSecundario(
+                    val cantidad = estado.paradas.size
+                    Text(
+                        if (cantidad == 0) "" else "$cantidad ${pluralStringResource(R.plurals.resumen_ejercicios, cantidad)}",
+                        Modifier.weight(1f).semantics { heading() },
+                        fontWeight = FontWeight.SemiBold,
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    AccionTexto(Iconos.Mas, stringResource(R.string.hoy_agregar), alElegirMusculo)
+                    AccionTexto(
+                        if (editando) Iconos.Check else Iconos.Lapiz,
                         stringResource(if (editando) R.string.hoy_editar_listo else R.string.hoy_editar),
-                        { editando = !editando },
+                    ) { editando = !editando }
+                }
+                val dias = estado.diasPlan
+                if (estado.manana != null) {
+                    Text(
+                        stringResource(R.string.hoy_manana_ayuda),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                } else if (estado.terminadaHoy == null && dias != null && estado.diasHechos >= dias) {
+                    Text(
+                        stringResource(R.string.hoy_semana_cumplida),
+                        color = MaterialTheme.colorScheme.tertiary,
+                        style = MaterialTheme.typography.bodyMedium,
                     )
                 }
                 if (editando) {
@@ -408,6 +406,19 @@ private fun Contenido(
                 }
             }
         }
+    }
+}
+
+/** Acción secundaria, sin fondo: no compite con "Empezar". */
+@Composable
+private fun AccionTexto(icono: ImageVector, texto: String, alTocar: () -> Unit) {
+    TextButton(
+        alTocar,
+        Modifier.heightIn(min = 48.dp),
+        contentPadding = PaddingValues(horizontal = 6.dp),
+    ) {
+        Icon(icono, contentDescription = null, Modifier.size(18.dp))
+        Text(texto, Modifier.padding(start = 6.dp), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
     }
 }
 

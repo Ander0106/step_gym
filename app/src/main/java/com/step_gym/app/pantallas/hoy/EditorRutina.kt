@@ -30,6 +30,8 @@ data class Dia(
     val plan: PlanElegido?,
     /** Null si no hay plan. */
     val manana: RutinaDeHoy?,
+    /** La persona cambió lo de mañana, y no volvió a dejar la original. */
+    val mananaPlanificada: Boolean,
     /** La que había dejado armada para hoy, o para un día en que no entrenó. */
     val planificada: RutinaPlanificada?,
 )
@@ -58,12 +60,14 @@ class EditorRutina @Inject constructor(
             // Un entrenamiento que quedó abierto de antes no es el que planificó.
             ?.takeIf { sesion == null || sesion.fecha >= it.fecha }
         val hoy = rutinaDeHoy(catalogo, plan, hechas, sesion, edicion, propias, planificada)
+        val deManana = planificadas.find { otra -> otra.fecha == fecha.plusDays(1) }
         val manana = plan?.let {
             val entrenoHoy = sesion == null && terminadas.any { hecha -> hecha.fecha == fecha }
-            val deManana = planificadas.find { otra -> otra.fecha == fecha.plusDays(1) }
             rutinaDeManana(catalogo, it, hechas, hoy, entrenoHoy, edicion, propias, deManana)
         }
-        Dia(hoy, sesion, terminadas, plan, manana, planificada)
+        val cambiada = deManana != null && manana != null &&
+            deManana.rutinaId == manana.delPlan.id && deManana.ejercicios != manana.delPlan.ids
+        Dia(hoy, sesion, terminadas, plan, manana, cambiada, planificada)
     }
 
     /** No quita los que tienen series ni deja la rutina vacía. */

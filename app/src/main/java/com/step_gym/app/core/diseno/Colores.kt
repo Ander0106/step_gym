@@ -35,6 +35,26 @@ private fun tonoDe(color: ColorApp, oscuro: Boolean): Tono = if (oscuro) {
             Color(0xFFE0D0B4), Color(0xFF262010), listOf(Color(0xFFE9DCC3), Color(0xFFCFBC96)), Color(0xFF262010),
             Ropa(Color(0xFFEDE3CF), Color(0xFF7F9A88)),
         )
+        ColorApp.LAVANDA -> Tono(
+            Color(0xFFC6BCE6), Color(0xFF1E1833), listOf(Color(0xFFD3CAEF), Color(0xFFADA0D6)), Color(0xFF1E1833),
+            Ropa(Color(0xFFC2B7E0), Color(0xFFDDDCEB)),
+        )
+        ColorApp.ELECTRICO -> Tono(
+            Color(0xFF7DB4FF), Color(0xFF04183A), listOf(Color(0xFF5C9DFF), Color(0xFF3D83F5)), Color(0xFF04142F),
+            Ropa(Color(0xFF6FA0E8), Color(0xFFDBE5EC)),
+        )
+        ColorApp.VIOLETA -> Tono(
+            Color(0xFFBFA0FF), Color(0xFF1D0B42), listOf(Color(0xFFA67CFF), Color(0xFF9163F7)), Color(0xFF14062F),
+            Ropa(Color(0xFFA58AE0), Color(0xFFE3DDF0)),
+        )
+        ColorApp.FUCSIA -> Tono(
+            Color(0xFFFF92C8), Color(0xFF3B0620), listOf(Color(0xFFFF6DB4), Color(0xFFF04E9E)), Color(0xFF32041B),
+            Ropa(Color(0xFFE58BB6), Color(0xFFEADFE6)),
+        )
+        ColorApp.LIMA -> Tono(
+            Color(0xFFD2F04A), Color(0xFF1F2600), listOf(Color(0xFFD9F64F), Color(0xFFBFDF2C)), Color(0xFF1F2600),
+            Ropa(Color(0xFFC6DB63), Color(0xFF8FA08A)),
+        )
     }
 } else {
     when (color) {
@@ -49,6 +69,26 @@ private fun tonoDe(color: ColorApp, oscuro: Boolean): Tono = if (oscuro) {
         ColorApp.ARENA -> Tono(
             Color(0xFF6B5B2C), Color.White, listOf(Color(0xFFEBE0C9), Color(0xFFD9C8A4)), Color(0xFF33290F),
             Ropa(Color(0xFF7C9484), Color(0xFF5A5240)),
+        )
+        ColorApp.LAVANDA -> Tono(
+            Color(0xFF5F5290), Color.White, listOf(Color(0xFFDAD3F0), Color(0xFFBFB4E2)), Color(0xFF271F45),
+            Ropa(Color(0xFF8F83BD), Color(0xFF4F5373)),
+        )
+        ColorApp.ELECTRICO -> Tono(
+            Color(0xFF1853C4), Color.White, listOf(Color(0xFF2F6FE8), Color(0xFF1F5AD0)), Color.White,
+            Ropa(Color(0xFF4C7BD0), Color(0xFF3F4F66)),
+        )
+        ColorApp.VIOLETA -> Tono(
+            Color(0xFF6A35CF), Color.White, listOf(Color(0xFF7F4AE6), Color(0xFF6A35CF)), Color.White,
+            Ropa(Color(0xFF7D62C4), Color(0xFF4A4768)),
+        )
+        ColorApp.FUCSIA -> Tono(
+            Color(0xFFAD1467), Color.White, listOf(Color(0xFFD0247F), Color(0xFFB5176B)), Color.White,
+            Ropa(Color(0xFFC25A90), Color(0xFF5A4753)),
+        )
+        ColorApp.LIMA -> Tono(
+            Color(0xFF4F6000), Color.White, listOf(Color(0xFFD3EE4A), Color(0xFFBBD92C)), Color(0xFF1F2600),
+            Ropa(Color(0xFF93A83E), Color(0xFF4F5A48)),
         )
     }
 }

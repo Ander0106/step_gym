@@ -19,7 +19,7 @@ Las etapas siguientes están en [plan.md](plan.md); sus requisitos se escriben a
 | R8 | Terminar o cancelar | Está en el menú ⋯ del entrenamiento, separado del resto. Terminar guarda y muestra el resumen; cancelar pide confirmación |
 | R9 | Ver el resumen | Muestra ejercicios, series y duración, primero lo que mejoró con la vez anterior y después el resto. "Listo" queda siempre a la vista. Si todo es nuevo, una sola frase dice que la próxima vez se verá el avance |
 | R10 | Ver cómo se hace | Muestra dibujo, pasos, ajustes y errores sin perder el entrenamiento |
-| R11 | Elegir el color | Azul (inicial), terracota o arena; cambia al tocarlo, en modo claro y oscuro, y se conserva |
+| R11 | Elegir el color | Ocho colores: suaves (azul, el inicial, terracota, arena y lavanda) y vivos (azul eléctrico, violeta, fucsia y lima). Cambia al tocarlo, con una muestra de Hoy arriba, en modo claro y oscuro, y se conserva. Verde, naranja y rojo no se ofrecen: ya significan hecho, músculo trabajado y borrar |
 
 ## Cómo debe comportarse
 
@@ -79,7 +79,7 @@ Vuelta tras una pausa, niveles, planes, peso corporal y fotos. Tampoco se puede 
 | R22 | Elegir el plan | Cuerpo completo o un músculo por día, de 2 a 5 días, con vista previa de lo que viene |
 | R23 | Cambiar el plan | Desde Mi plan, en Ajustes, sin perder registros. Nivel, modo y días se eligen igual, con una sola línea de ayuda: la del nivel. "Guardar cambios" aparece solo si lo elegido es distinto de lo guardado |
 | R24 | Seguir el orden | Hoy muestra la rutina que sigue a la última hecha, aunque se falte un día |
-| R25 | Ver el avance semanal | Hoy muestra cuántos días lleva de los que eligió |
+| R25 | Ver el avance semanal | Hoy marca con ✓ los días entrenados de la semana y avisa al cumplirla. Al terminar dice cuántos lleva de los que eligió |
 | R26 | Volver tras una pausa | Hoy lo avisa y el peso aparece ya rebajado, con el motivo |
 | R27 | Elegir músculo | Seis zonas con su rutina; dice si cuenta para el plan y si la zona necesita descanso |
 | R28 | Nivel inicial | Sale de dos preguntas, no de que la persona se clasifique |
@@ -135,7 +135,7 @@ Recorrido con TalkBack, cámara con letra grande y llegada real del recordatorio
 | Id | Requisito | Se cumple cuando |
 |---|---|---|
 | R45 | Elegir el modo | En Ajustes, en una hoja que sube desde abajo: claro, oscuro o automático; cambia al instante y se conserva |
-| R47 | Editar la rutina de hoy | "Agregar" y "Editar rutina" siempre se ven arriba en Hoy, uno al lado del otro, antes de empezar o con el entrenamiento abierto. No se quita uno con series ni el último |
+| R47 | Editar la rutina de hoy | "Agregar" y "Editar" siempre se ven arriba en Hoy, como texto y en el mismo renglón que la cantidad de ejercicios, antes de empezar o con el entrenamiento abierto. No se quita uno con series ni el último |
 | R48 | Sumar ejercicios de cualquier músculo | Se eligen con + y se juntan abajo por músculo; "Agregar a la rutina de hoy" vuelve a Hoy sin empezar. En verde, los músculos de hoy. Brazos y piernas se dividen por músculo. Avisa lo hecho hoy o ayer. Los de un nivel más alto solo se consultan |
 | R49 | Guardar la rutina editada | Los cambios valen hasta terminar ese entrenamiento, o para siempre si se guardan. Se puede volver a la original. Si queda menos de la mitad del músculo del día, no se guarda ni avanza el plan |
 | R50 | Ver la rutina agrupada | En Hoy cada músculo es un bloque con su nombre, un dibujo de cerca del músculo pintado y sus ejercicios adentro |
@@ -144,7 +144,7 @@ Recorrido con TalkBack, cámara con letra grande y llegada real del recordatorio
 | R53 | Nivel intermedio | Se elige en Mi plan o en la bienvenida, con 2 a 6 días y dos modos: Grupos musculares y Libre |
 | R54 | Armar una rutina propia | En Libre se eligen los ejercicios de cada día, y se conservan. Un día vacío no se puede empezar: Hoy invita a armarlo |
 | R55 | Volver a la lista al completar | Con la última serie, ya guardada, sube una hoja desde abajo con "Volver a la lista" y, como texto, "Hacer una más" (hasta 10). Al volver, el ejercicio queda completado y se vuelve a Hoy, con el próximo que falta listo para empezar y el descanso en marcha. Tocar uno completado muestra sus series para corregirlas. Cuando no falta ninguno, Hoy ofrece terminar |
-| R56 | Ver días anteriores | En Hoy los días se deslizan por semanas, o se mueven con las flechas, hasta la del primer entrenamiento. Tocar un día pasado muestra qué músculos se entrenaron y cada ejercicio en un renglón, con su peso y repeticiones, y en qué cambió con la vez anterior si cambió. Al volver a la pantalla siempre queda elegido hoy |
+| R56 | Ver días anteriores | En Hoy los días se deslizan por semanas, o con TalkBack se mueven con las acciones "Semana anterior" y "Semana siguiente", hasta la del primer entrenamiento. Se lee "Hoy" sobre el día actual, y una pastilla de color marca el que se mira. Los días que faltan van apagados; mañana va en negrita y con un punto solo si se planificó. Tocar un día pasado muestra qué músculos se entrenaron y cada ejercicio en un renglón, con su peso y repeticiones, y en qué cambió con la vez anterior si cambió. Al volver a la pantalla siempre queda elegido hoy |
 | R57 | Planificar mañana | En Hoy se toca el día siguiente, o "Planificar" al terminar, junto a lo que toca mañana, y se agrega, quita u ordena sin poder empezar. No cambia lo de hoy. Al llegar ese día es la rutina de hoy, aunque se haya faltado a la anterior; si ese día no entrena, queda para la próxima vez. Al terminar hoy se ve lo hecho, no lo que sigue. Más adelante que mañana no se planifica |
 | R46 | Diseño de cristal líquido | Todas las pantallas lo usan, y los textos contrastan en los dos modos y los tres colores |
 
