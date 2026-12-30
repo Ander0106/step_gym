@@ -74,7 +74,7 @@ Vuelta tras una pausa, niveles, planes, peso corporal y fotos. Tampoco se puede 
 
 | Id | Requisito | Se cumple cuando |
 |---|---|---|
-| R20 | Bienvenida | La primera vez pide objetivo, experiencia, cuidado de la salud y plan. Tocar una respuesta avanza y una línea arriba muestra cuánto falta. Después no vuelve a aparecer |
+| R20 | Bienvenida | La primera vez muestra el logo con el nombre y pide objetivo, experiencia, cuidado de la salud y plan. Tocar una respuesta avanza y una línea arriba muestra cuánto falta. Después no vuelve a aparecer |
 | R21 | Aviso de salud | Si la persona marca un riesgo, recomienda consultar antes, y se lee antes de seguir. La respuesta no se guarda |
 | R22 | Elegir el plan | Cuerpo completo o un músculo por día, de 2 a 5 días, con vista previa de lo que viene |
 | R23 | Cambiar el plan | Desde Mi plan, en Ajustes, sin perder registros. Nivel, modo y días se eligen igual, con una sola línea de ayuda: la del nivel. "Guardar cambios" aparece solo si lo elegido es distinto de lo guardado |

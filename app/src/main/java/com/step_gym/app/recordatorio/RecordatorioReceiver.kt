@@ -67,7 +67,7 @@ class RecordatorioReceiver : BroadcastReceiver() {
             PendingIntent.FLAG_IMMUTABLE,
         )
         val notificacion = NotificationCompat.Builder(context, CANAL)
-            .setSmallIcon(R.drawable.ic_descanso)
+            .setSmallIcon(R.drawable.ic_aviso)
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setContentTitle(context.getString(R.string.recordatorio_aviso))
             .setContentText(context.getString(R.string.recordatorio_aviso_texto))

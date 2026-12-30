@@ -58,6 +58,7 @@ class ProgresoAppTest {
         regla.esperar("¿Borrar todos tus datos?")
         regla.onNode(hasText("Borrar todo") and hasClickAction()).performClick()
         regla.esperar("¿Qué te gustaría lograr?")
+        regla.onNodeWithText("Step_Gym").assertExists()
 
         // Empieza de cero.
         regla.elegirPlan()

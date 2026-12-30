@@ -59,6 +59,7 @@ import com.step_gym.app.core.diseno.BotonPrincipal
 import com.step_gym.app.core.diseno.BotonSecundario
 import com.step_gym.app.core.diseno.ColorAviso
 import com.step_gym.app.core.diseno.Iconos
+import com.step_gym.app.core.diseno.Logo
 import com.step_gym.app.core.diseno.Opciones
 import com.step_gym.app.core.diseno.Tarjeta
 import com.step_gym.app.core.diseno.cristalOpcion
@@ -164,6 +165,7 @@ private fun CabeceraPaso(paso: Paso, alVolver: (() -> Unit)?) {
 private fun PasoObjetivo(elegido: Objetivo?, alElegir: (Objetivo) -> Unit) {
     Scaffold(topBar = { CabeceraPaso(Paso.OBJETIVO, alVolver = null) }) { margen ->
         Column(Modifier.fillMaxSize().padding(margen).verticalScroll(rememberScrollState()).padding(18.dp)) {
+            Logo(Modifier.align(Alignment.CenterHorizontally).padding(bottom = 12.dp))
             FiguraCelebrando(Modifier.fillMaxWidth().height(170.dp))
             Column(Modifier.padding(top = 18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 TituloPaso(stringResource(R.string.inicio_objetivo))

@@ -150,7 +150,7 @@ Catálogo completo y revisado, recordatorios, accesibilidad, y prueba con 10 a 1
 - Guía para el entrenador: página «Revisión del entrenador». Sus respuestas traen el id de cada ejercicio; con ellas se corrige `catalogo.json` y se completa `revisadoPor`.
 
 ### Etapa 6. Publicación
-Nombre definitivo, ícono, política de privacidad y ficha de Google Play.
+Nombre definitivo, política de privacidad y ficha de Google Play. El ícono está listo: `docs/logo/icono-512.png` para la ficha y `docs/logo/logo.svg` para ampliarlo.
 Los requisitos de Google Play sobre apps de salud y pruebas previas cambian: hay que revisarlos al llegar aquí.
 
 ## 8. Riesgos

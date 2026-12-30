@@ -113,7 +113,7 @@ class DescansoService : Service() {
         .build()
 
     private fun base(canal: String) = NotificationCompat.Builder(this, canal)
-        .setSmallIcon(R.drawable.ic_descanso)
+        .setSmallIcon(R.drawable.ic_aviso)
         .setCategory(NotificationCompat.CATEGORY_WORKOUT)
         .setContentIntent(
             PendingIntent.getActivity(
