@@ -67,6 +67,9 @@ data class Parada(
     val fija: Boolean,
 )
 
+/** [grupos] solo si dicen mejor que [rutina] lo que se trabaja. */
+data class Sigue(val rutina: String, val grupos: List<Grupo>?)
+
 data class HoyEstado(
     /** Fecha de mañana si se está planificando ese día. Null si es hoy. */
     val manana: LocalDate?,
@@ -95,6 +98,8 @@ data class HoyEstado(
     /** Último entrenamiento terminado hoy, si no hay otro en curso. Entonces no hay [paradas]. */
     val terminadaHoy: String?,
     val hechoHoy: List<EntrenamientoHecho>,
+    /** Lo que toca mañana, si ya terminó hoy. */
+    val sigue: Sigue?,
     /** Días sin entrenar, si alcanzan para bajar el peso. */
     val pausa: Int?,
     val proponerNivel: Boolean,
@@ -256,6 +261,7 @@ class HoyViewModel @Inject constructor(
             actual = null,
             terminadaHoy = terminada,
             hechoHoy = hechoEl(fecha, terminadas).entrenamientos,
+            sigue = manana?.let { armar(it, fecha.plusDays(1)) }?.let { Sigue(it.rutina, it.grupos) },
         )
     }
 
@@ -301,6 +307,7 @@ class HoyViewModel @Inject constructor(
             porTerminar = false,
             terminadaHoy = null,
             hechoHoy = emptyList(),
+            sigue = null,
             pausa = null,
             proponerNivel = false,
         )

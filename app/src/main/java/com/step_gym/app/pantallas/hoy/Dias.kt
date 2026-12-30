@@ -2,18 +2,21 @@ package com.step_gym.app.pantallas.hoy
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -24,22 +27,25 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.step_gym.app.R
+import com.step_gym.app.core.diseno.Bloque
 import com.step_gym.app.core.diseno.BotonIcono
 import com.step_gym.app.core.diseno.Iconos
-import com.step_gym.app.core.diseno.Tarjeta
-import com.step_gym.app.core.diseno.Titulo
+import com.step_gym.app.core.diseno.letraGrande
 import com.step_gym.app.core.textoFecha
 import com.step_gym.app.core.textoFechaCorta
 import com.step_gym.app.pantallas.elegir.nombresDe
-import com.step_gym.app.pantallas.resumen.LineaHecha
+import com.step_gym.app.pantallas.resumen.LineasHechas
+import com.step_gym.app.pantallas.resumen.textoCantidadSeries
+import com.step_gym.app.pantallas.resumen.textoTotal
 import java.time.LocalDate
 import kotlinx.coroutines.launch
 
@@ -165,27 +171,66 @@ private val INICIALES = listOf("L", "M", "M", "J", "V", "S", "D")
 
 /** Lo que se hizo en un entrenamiento terminado. */
 @Composable
-internal fun Hecho(entrenamiento: EntrenamientoHecho) {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        val ejercicios = entrenamiento.lineas.size
-        Column {
-            Titulo(nombresDe(entrenamiento.grupos))
-            Text(
-                stringResource(
-                    R.string.hoy_dia_total,
-                    "$ejercicios ${pluralStringResource(R.plurals.resumen_ejercicios, ejercicios)}",
-                    "${entrenamiento.series} ${pluralStringResource(R.plurals.resumen_series, entrenamiento.series)}",
-                    entrenamiento.minutos,
-                ),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyMedium,
+internal fun Hecho(entrenamiento: EntrenamientoHecho, titulo: String, conTotal: Boolean) {
+    val lineas = entrenamiento.lineas
+    val total = if (conTotal) textoTotal(lineas.size, entrenamiento.series, entrenamiento.minutos) else null
+    LineasHechas(titulo, lineas, total)
+}
+
+/** Lo que se puede hacer cuando hoy ya está completo. */
+@Composable
+internal fun OpcionesAlTerminar(
+    entrenamiento: EntrenamientoHecho,
+    sigue: Sigue?,
+    alVerResumen: () -> Unit,
+    alPlanificar: () -> Unit,
+) {
+    val esquema = MaterialTheme.colorScheme
+    Bloque {
+        FilaAccion(
+            Iconos.Check,
+            esquema.tertiary,
+            stringResource(R.string.hoy_series_en, textoCantidadSeries(entrenamiento.series), entrenamiento.minutos),
+            stringResource(R.string.hoy_resumen),
+            alVerResumen,
+        )
+        if (sigue != null) {
+            HorizontalDivider(color = esquema.outlineVariant)
+            val toca = sigue.grupos?.let { nombresDe(it) } ?: sigue.rutina
+            FilaAccion(
+                Iconos.Lapiz,
+                esquema.primary,
+                stringResource(R.string.hoy_manana_sigue, toca.replaceFirstChar { it.lowercase() }),
+                stringResource(R.string.hoy_planificar),
+                alPlanificar,
             )
         }
-        entrenamiento.lineas.forEach { LineaHecha(it) }
     }
 }
 
 @Composable
-internal fun DiaSinEntrenar() {
-    Tarjeta { Text(stringResource(R.string.hoy_dia_vacio)) }
+private fun FilaAccion(icono: ImageVector, tinte: Color, texto: String, accion: String, alTocar: () -> Unit) {
+    val suave = MaterialTheme.colorScheme.onSurfaceVariant
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clickable(role = Role.Button, onClick = alTocar)
+            .heightIn(min = 52.dp)
+            .padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Icon(icono, contentDescription = null, Modifier.size(20.dp), tint = tinte)
+        // Con letra grande la acción va debajo.
+        if (letraGrande()) {
+            Column(Modifier.weight(1f)) {
+                Text(texto)
+                Text(accion, color = suave)
+            }
+        } else {
+            Text(texto, Modifier.weight(1f))
+            Text(accion, color = suave, style = MaterialTheme.typography.bodyMedium)
+        }
+        Icon(Iconos.Siguiente, contentDescription = null, Modifier.size(18.dp), tint = suave)
+    }
 }

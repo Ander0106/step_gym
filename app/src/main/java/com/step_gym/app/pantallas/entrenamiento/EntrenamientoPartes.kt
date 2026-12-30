@@ -1,54 +1,87 @@
 package com.step_gym.app.pantallas.entrenamiento
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.step_gym.app.R
 import com.step_gym.app.core.LocalUnidad
 import com.step_gym.app.core.diseno.BotonPaso
-import com.step_gym.app.core.diseno.CampoNumero
+import com.step_gym.app.core.diseno.CAPSULA
+import com.step_gym.app.core.diseno.FilaNumero
+import com.step_gym.app.core.diseno.Iconos
 import com.step_gym.app.core.diseno.Parrafo
 import com.step_gym.app.core.diseno.Tarjeta
 import com.step_gym.app.core.diseno.figura.FiguraEjercicio
+import com.step_gym.app.core.diseno.fondoGrupo
+import com.step_gym.app.core.textoSerie
 import com.step_gym.app.pantallas.entrenamiento.EntrenamientoEstado.Entrenando
 import com.step_gym.dominio.modelo.ConteoPeso
 import com.step_gym.dominio.modelo.UnidadPeso
+import kotlinx.coroutines.flow.StateFlow
 
-/** Un arco por serie: verde la hecha, del color elegido la que toca. */
+/**
+ * Un arco por serie: verde la hecha, del color elegido la que toca. Al descansar, la cuenta ocupa el lugar del
+ * dibujo: así nada de la pantalla se mueve.
+ */
 @Composable
-internal fun Anillo(estado: Entrenando, modifier: Modifier = Modifier) {
+internal fun Anillo(
+    estado: Entrenando,
+    descanso: StateFlow<Int>,
+    alAlargar: () -> Unit,
+    alSaltar: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val esquema = MaterialTheme.colorScheme
-    val lado = if (LocalConfiguration.current.screenHeightDp < 700) 150.dp else 204.dp
+    val segundos by descanso.collectAsStateWithLifecycle()
+    val lado = if (LocalConfiguration.current.screenHeightDp < 700) 172.dp else 208.dp
     // Con letra grande el texto no cabe dentro del anillo y va debajo.
     val letraGrande = LocalDensity.current.fontScale > 1.3f
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
@@ -73,73 +106,162 @@ internal fun Anillo(estado: Entrenando, modifier: Modifier = Modifier) {
                     )
                 }
             }
-            Column(Modifier.padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                FiguraEjercicio(
-                    estado.ejercicio.id,
-                    Modifier.fillMaxWidth().height(lado * 0.52f),
-                    animada = true,
-                    musculo = estado.ejercicio.musculos.first(),
-                )
-                if (!letraGrande) TextoSerie(estado)
+            when {
+                segundos == 0 -> Column(
+                    Modifier.padding(horizontal = 24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    FiguraEjercicio(
+                        estado.ejercicio.id,
+                        Modifier.fillMaxWidth().height(lado * 0.52f),
+                        animada = true,
+                        musculo = estado.ejercicio.musculos.first(),
+                    )
+                    if (!letraGrande) TextoSerie(estado, descansando = false)
+                }
+                letraGrande -> Cuenta(segundos, MaterialTheme.typography.headlineLarge)
+                else -> Column(Modifier.padding(top = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Cuenta(segundos, MaterialTheme.typography.displayMedium)
+                    TextoSerie(estado, descansando = true)
+                    OpcionesDescanso(alAlargar, alSaltar)
+                }
             }
         }
-        if (letraGrande) TextoSerie(estado)
+        if (letraGrande) {
+            TextoSerie(estado, descansando = segundos > 0)
+            if (segundos > 0) OpcionesDescanso(alAlargar, alSaltar)
+        }
     }
 }
 
 @Composable
-private fun TextoSerie(estado: Entrenando) {
+private fun Cuenta(segundos: Int, letra: TextStyle) {
+    val leido = stringResource(R.string.descanso_restante, segundos)
     Text(
-        when {
-            estado.corrigiendo != null ->
-                stringResource(R.string.entreno_corrigiendo, estado.corrigiendo)
-            estado.completo -> stringResource(R.string.entreno_series_listas, estado.series.size)
-            else -> stringResource(R.string.entreno_serie, estado.numeroSerie, estado.seriesObjetivo)
+        "%d:%02d".format(segundos / 60, segundos % 60),
+        Modifier.clearAndSetSemantics { contentDescription = leido },
+        fontWeight = FontWeight.SemiBold,
+        maxLines = 1,
+        softWrap = false,
+        style = letra,
+    )
+}
+
+@Composable
+private fun OpcionesDescanso(alAlargar: () -> Unit, alSaltar: () -> Unit) {
+    Row {
+        listOf(
+            Triple(R.string.descanso_mas, R.string.descanso_mas_leer, alAlargar),
+            Triple(R.string.descanso_saltar, R.string.descanso_saltar_leer, alSaltar),
+        ).forEach { (texto, leer, accion) ->
+            val leido = stringResource(leer)
+            TextButton(
+                accion,
+                Modifier.semantics { contentDescription = leido },
+                contentPadding = PaddingValues(horizontal = 12.dp),
+            ) { Text(stringResource(texto)) }
+        }
+    }
+}
+
+@Composable
+private fun TextoSerie(estado: Entrenando, descansando: Boolean) {
+    val serie = when {
+        estado.corrigiendo != null -> stringResource(R.string.entreno_corrigiendo, estado.corrigiendo)
+        estado.completo -> pluralStringResource(R.plurals.otra_serie_titulo, estado.series.size, estado.series.size)
+        else -> stringResource(R.string.entreno_serie, estado.numeroSerie, estado.seriesObjetivo)
+    }
+    val soloDescansa = descansando && estado.corrigiendo == null && !estado.completo
+    Text(
+        // La ficha marcada ya muestra cuál sigue. Con TalkBack se dice.
+        if (soloDescansa) stringResource(R.string.descanso_ahora) else serie,
+        Modifier.semantics {
+            liveRegion = LiveRegionMode.Polite
+            if (soloDescansa) contentDescription = serie
         },
-        Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         fontWeight = FontWeight.Bold,
         style = MaterialTheme.typography.bodyMedium,
     )
 }
 
-/** Cuántas series hacer de este ejercicio. */
+/** Cuántas series son: − y + a los costados, como en kilos y repeticiones, y las fichas en el medio. */
 @Composable
-internal fun CantidadSeries(estado: Entrenando, alMover: (Int) -> Unit, modifier: Modifier = Modifier) {
-    val nombre = stringResource(R.string.entreno_series)
+internal fun SeccionSeries(estado: Entrenando, alCorregir: (numero: Int) -> Unit, alMover: (Int) -> Unit) {
     val total = estado.seriesObjetivo
-    val leido = pluralStringResource(R.plurals.entreno_cantidad_series, total, total)
-    Row(
-        modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Text(
-            nombre.replaceFirstChar(Char::uppercase),
-            Modifier.weight(1f).clearAndSetSemantics {},
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(stringResource(R.string.entreno_series), style = MaterialTheme.typography.bodyMedium)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            val boton = Modifier.widthIn(min = 48.dp)
+            // Al llegar al tope se apagan, sin moverse de lugar. No se quita una serie ya hecha.
+            BotonPaso("−", stringResource(R.string.entreno_quitar_serie), boton, total > estado.seriesPosibles.first) {
+                alMover(-1)
+            }
+            FichasSeries(estado, alCorregir, Modifier.weight(1f))
+            BotonPaso("+", stringResource(R.string.entreno_sumar_serie), boton, total < estado.seriesPosibles.last) {
+                alMover(1)
+            }
+        }
+    }
+}
+
+/** Una ficha por serie. Tocar una hecha la corrige. */
+@Composable
+private fun FichasSeries(estado: Entrenando, alCorregir: (numero: Int) -> Unit, modifier: Modifier) {
+    val esquema = MaterialTheme.colorScheme
+    FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally)) {
+        estado.series.forEach { serie ->
+            val medicion = estado.ejercicio.medicion
+            val leido = stringResource(R.string.entreno_serie_hecha, serie.numero, textoSerie(serie, medicion))
+            val peso = serie.peso?.en(LocalUnidad.current)?.texto()
+            Ficha(
+                marcada = estado.corrigiendo == serie.numero,
+                fondo = esquema.tertiary.copy(alpha = 0.24f).compositeOver(esquema.background),
+                modifier = Modifier
+                    .clip(CAPSULA)
+                    .clickable(
+                        onClickLabel = stringResource(R.string.entreno_corregir),
+                        role = Role.Button,
+                    ) { alCorregir(serie.numero) }
+                    .clearAndSetSemantics {
+                        contentDescription = leido
+                        role = Role.Button
+                        onClick { alCorregir(serie.numero); true }
+                    },
+            ) {
+                // Sin peso queda un solo número: el visto lo distingue de las que faltan.
+                if (peso == null) Icon(Iconos.Check, contentDescription = null, Modifier.size(16.dp))
+                Text(
+                    if (peso == null) textoSerie(serie, medicion) else stringResource(R.string.serie_corta, peso, serie.valor),
+                    style = MaterialTheme.typography.labelLarge,
+                )
+            }
+        }
+        (estado.numeroSerie..estado.seriesObjetivo).forEach { numero ->
+            Ficha(
+                marcada = numero == estado.numeroSerie && estado.corrigiendo == null,
+                fondo = fondoGrupo(esquema),
+                // El anillo ya dice qué serie toca.
+                modifier = Modifier.clearAndSetSemantics {},
+            ) { Text(numero.toString(), style = MaterialTheme.typography.labelLarge) }
+        }
+    }
+}
+
+/** Se ve de 38 y responde en 48. */
+@Composable
+private fun Ficha(marcada: Boolean, fondo: Color, modifier: Modifier, contenido: @Composable RowScope.() -> Unit) {
+    Box(modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp), contentAlignment = Alignment.Center) {
+        val borde = if (marcada) MaterialTheme.colorScheme.primary else Color.Transparent
+        Row(
+            Modifier
+                .background(fondo, CAPSULA)
+                .border(2.dp, borde, CAPSULA)
+                .sizeIn(minWidth = 38.dp, minHeight = 38.dp)
+                .padding(horizontal = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
+            content = contenido,
         )
-        BotonPaso(
-            "−",
-            stringResource(R.string.entreno_bajar, nombre),
-            Modifier.widthIn(min = 56.dp),
-            activo = total > estado.seriesPosibles.first,
-        ) { alMover(-1) }
-        Text(
-            total.toString(),
-            Modifier.widthIn(min = 40.dp).semantics {
-                contentDescription = leido
-                liveRegion = LiveRegionMode.Polite
-            },
-            fontWeight = FontWeight.SemiBold,
-            style = MaterialTheme.typography.headlineSmall,
-            textAlign = TextAlign.Center,
-        )
-        BotonPaso(
-            "+",
-            stringResource(R.string.entreno_subir, nombre),
-            Modifier.widthIn(min = 56.dp),
-            activo = total < estado.seriesPosibles.last,
-        ) { alMover(1) }
     }
 }
 
@@ -150,30 +272,29 @@ internal fun CamposSerie(
     alEscribirValor: (String) -> Unit,
     alMoverPeso: (Int) -> Unit,
     alMoverValor: (Int) -> Unit,
-    alMoverSeries: (Int) -> Unit,
 ) {
     val ejercicio = estado.ejercicio
     val enLibras = LocalUnidad.current == UnidadPeso.LB
     val porMano = ejercicio.conteoPeso == ConteoPeso.POR_MANO
-    val peso: @Composable (Modifier) -> Unit = {
-        CampoNumero(
-            etiqueta = stringResource(
-                when {
-                    enLibras && porMano -> R.string.entreno_libras_mano
-                    enLibras -> R.string.entreno_libras
-                    porMano -> R.string.entreno_kilos_mano
-                    else -> R.string.entreno_kilos
-                },
-            ),
-            texto = estado.peso,
-            alEscribir = alEscribirPeso,
-            alMover = alMoverPeso,
-            teclado = KeyboardType.Decimal,
-            modifier = it,
-        )
-    }
-    val valor: @Composable (Modifier) -> Unit = {
-        CampoNumero(
+    Tarjeta(margen = 14.dp) {
+        if (ejercicio.usaPeso) {
+            FilaNumero(
+                etiqueta = stringResource(
+                    when {
+                        enLibras && porMano -> R.string.entreno_libras_mano
+                        enLibras -> R.string.entreno_libras
+                        porMano -> R.string.entreno_kilos_mano
+                        else -> R.string.entreno_kilos
+                    },
+                ),
+                texto = estado.peso,
+                alEscribir = alEscribirPeso,
+                alMover = alMoverPeso,
+                teclado = KeyboardType.Decimal,
+            )
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        }
+        FilaNumero(
             etiqueta = stringResource(
                 if (ejercicio.esTiempo) R.string.entreno_segundos else R.string.entreno_repeticiones,
             ),
@@ -181,24 +302,8 @@ internal fun CamposSerie(
             alEscribir = alEscribirValor,
             alMover = alMoverValor,
             teclado = KeyboardType.Number,
-            modifier = it,
+            detalle = stringResource(R.string.entreno_meta, estado.valorObjetivo),
         )
-    }
-    Tarjeta {
-        when {
-            !ejercicio.usaPeso -> valor(Modifier.fillMaxWidth())
-            // Con letra grande las dos columnas no caben una al lado de la otra.
-            LocalDensity.current.fontScale > 1.3f -> Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                peso(Modifier.fillMaxWidth())
-                valor(Modifier.fillMaxWidth())
-            }
-            else -> Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                peso(Modifier.weight(1f))
-                valor(Modifier.weight(1f))
-            }
-        }
-        // Al corregir se cambia una serie, no cuántas son.
-        if (estado.corrigiendo == null) CantidadSeries(estado, alMoverSeries, Modifier.padding(top = 14.dp))
         estado.error?.let {
             Parrafo(
                 stringResource(

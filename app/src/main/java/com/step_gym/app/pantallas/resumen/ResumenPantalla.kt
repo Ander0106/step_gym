@@ -2,7 +2,6 @@ package com.step_gym.app.pantallas.resumen
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,11 +11,10 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -24,27 +22,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.step_gym.app.R
 import com.step_gym.app.core.diseno.BotonPrincipal
-import com.step_gym.app.core.diseno.Iconos
-import com.step_gym.app.core.diseno.Titulo
-import com.step_gym.app.core.diseno.cristalTarjeta
 import com.step_gym.app.core.diseno.figura.FiguraCelebrando
-import com.step_gym.app.core.diseno.figura.FiguraEjercicio
-import com.step_gym.app.core.textoPeso
-import com.step_gym.app.core.textoSeries
-import com.step_gym.dominio.reglas.Comparacion
+import com.step_gym.app.core.diseno.letraGrande
 
 @Composable
 fun ResumenPantalla(
@@ -54,17 +43,41 @@ fun ResumenPantalla(
 ) {
     val estado by viewModel.estado.collectAsStateWithLifecycle()
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        estado?.let { resumen ->
-            Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding()) {
-                Festejo(resumen)
-                Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Titulo(stringResource(R.string.resumen_hecho))
-                    resumen.lineas.forEach { LineaHecha(it) }
-                    BotonPrincipal(stringResource(R.string.listo), alVolver, Modifier.padding(top = 8.dp))
-                    TextButton({ viewModel.seguir(alSeguir) }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-                        Text(stringResource(R.string.resumen_seguir))
-                    }
+        estado?.let { ContenidoResumen(it, alVolver) { viewModel.seguir(alSeguir) } }
+    }
+}
+
+/** Primero lo que mejoró. "Listo" queda fijo abajo. */
+@Composable
+internal fun ContenidoResumen(resumen: ResumenEstado, alVolver: () -> Unit, alSeguir: () -> Unit) {
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
+        bottomBar = {
+            Column(Modifier.navigationBarsPadding().padding(start = 18.dp, top = 10.dp, end = 18.dp)) {
+                BotonPrincipal(stringResource(R.string.listo), alVolver)
+                TextButton(alSeguir, Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                    Text(stringResource(R.string.resumen_seguir))
                 }
+            }
+        },
+    ) { margen ->
+        Column(
+            Modifier
+                .fillMaxSize()
+                .padding(margen)
+                .verticalScroll(rememberScrollState())
+                .padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(18.dp),
+        ) {
+            Festejo(resumen)
+            if (resumen.todoNuevo) Text(stringResource(R.string.resumen_primera_vez))
+            val mejores = resumen.mejores
+            if (mejores.isNotEmpty()) {
+                LineasHechas(stringResource(R.string.resumen_mejoraste, mejores.size), mejores)
+            }
+            if (resumen.otras.isNotEmpty()) {
+                val titulo = if (mejores.isEmpty()) R.string.resumen_hecho else R.string.resumen_tambien
+                LineasHechas(stringResource(titulo), resumen.otras)
             }
         }
     }
@@ -73,94 +86,39 @@ fun ResumenPantalla(
 @Composable
 private fun Festejo(resumen: ResumenEstado) {
     Column(
-        Modifier
-            .fillMaxWidth()
-            .statusBarsPadding()
-            .padding(18.dp),
+        Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        FiguraCelebrando(Modifier.fillMaxWidth().height(170.dp))
+        FiguraCelebrando(Modifier.fillMaxWidth().height(155.dp))
         Text(
             stringResource(R.string.resumen_titulo),
             Modifier.semantics { heading() },
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.SemiBold,
         )
-        Row(Modifier.fillMaxWidth()) {
-            val ejercicios = resumen.lineas.size
-            Dato(ejercicios.toString(), pluralStringResource(R.plurals.resumen_ejercicios, ejercicios), Modifier.weight(1f))
-            Dato(
-                resumen.series.toString(),
-                pluralStringResource(R.plurals.resumen_series, resumen.series),
-                Modifier.weight(1f),
-            )
-            Dato(resumen.minutos.toString(), stringResource(R.string.resumen_minutos), Modifier.weight(1f))
-        }
-    }
-}
-
-@Composable
-private fun Dato(numero: String, nombre: String, modifier: Modifier) {
-    Column(modifier.semantics(mergeDescendants = true) {}, horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(numero, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
-        Text(
-            nombre,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodyMedium,
-            textAlign = TextAlign.Center,
+        val ejercicios = resumen.lineas.size
+        val minutos = resumen.minutos.toInt()
+        val datos = listOf(
+            ejercicios to pluralStringResource(R.plurals.resumen_ejercicios, ejercicios),
+            resumen.series to pluralStringResource(R.plurals.resumen_series, resumen.series),
+            minutos to pluralStringResource(R.plurals.resumen_minutos, minutos),
         )
-    }
-}
-
-@Composable
-internal fun LineaHecha(linea: LineaResumen) {
-    val esquema = MaterialTheme.colorScheme
-    val mejoro = when (val c = linea.comparacion) {
-        is Comparacion.CambioPeso -> c.subio
-        is Comparacion.CambioValor -> c.subio
-        else -> false
-    }
-    Surface(Modifier.cristalTarjeta(), color = Color.Transparent, contentColor = esquema.onSurface) {
-        Row(
-            Modifier.fillMaxWidth().padding(10.dp).semantics(mergeDescendants = true) {},
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Box(
-                Modifier.size(74.dp, 56.dp).clip(MaterialTheme.shapes.medium).background(esquema.surfaceVariant),
-            ) { FiguraEjercicio(linea.ejercicio.id, Modifier.fillMaxSize().padding(4.dp)) }
-            Column(Modifier.weight(1f)) {
-                Text(linea.ejercicio.nombre, fontWeight = FontWeight.Bold)
-                Text(
-                    textoComparacion(linea.comparacion, linea.ejercicio.esTiempo),
-                    color = if (mejoro) esquema.tertiary else esquema.onSurface,
-                )
-                Text(
-                    textoSeries(linea.series, linea.ejercicio.medicion),
-                    color = esquema.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodyMedium,
-                )
+        // Con letra grande las tres columnas no caben.
+        if (letraGrande()) {
+            datos.forEach { (numero, nombre) -> Text("$numero $nombre", fontWeight = FontWeight.SemiBold) }
+        } else {
+            Row(Modifier.fillMaxWidth()) {
+                datos.forEach { (numero, nombre) -> Dato(numero, nombre, Modifier.weight(1f)) }
             }
-            if (mejoro) Icon(Iconos.Subio, contentDescription = null, tint = esquema.tertiary)
         }
     }
 }
 
 @Composable
-private fun textoComparacion(c: Comparacion, esTiempo: Boolean): String = when (c) {
-    Comparacion.PrimeraVez -> stringResource(R.string.resumen_primera_vez)
-    Comparacion.Igual -> stringResource(R.string.resumen_igual)
-    is Comparacion.CambioPeso ->
-        stringResource(if (c.subio) R.string.resumen_subio else R.string.resumen_bajo, textoPeso(c.diferencia))
-    is Comparacion.CambioValor -> pluralStringResource(
-        when {
-            esTiempo && c.subio -> R.plurals.resumen_mas_segundos
-            esTiempo -> R.plurals.resumen_menos_segundos
-            c.subio -> R.plurals.resumen_mas_repeticiones
-            else -> R.plurals.resumen_menos_repeticiones
-        },
-        c.diferencia,
-        c.diferencia,
-    )
+private fun Dato(numero: Int, nombre: String, modifier: Modifier) {
+    Column(modifier.semantics(mergeDescendants = true) {}, horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(numero.toString(), style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.SemiBold)
+        Text(nombre, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
 }

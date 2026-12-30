@@ -5,8 +5,13 @@ import com.step_gym.dominio.contrato.AvisoRecordatorio
 import com.step_gym.dominio.contrato.PreferenciasRepository
 import com.step_gym.dominio.contrato.Reloj
 import com.step_gym.dominio.modelo.ColorApp
+import com.step_gym.dominio.modelo.ConteoPeso
 import com.step_gym.dominio.modelo.EdicionRutina
+import com.step_gym.dominio.modelo.Ejercicio
+import com.step_gym.dominio.modelo.Equipo
+import com.step_gym.dominio.modelo.Medicion
 import com.step_gym.dominio.modelo.ModoApp
+import com.step_gym.dominio.modelo.Musculo
 import com.step_gym.dominio.modelo.PlanElegido
 import com.step_gym.dominio.modelo.Recordatorio
 import com.step_gym.dominio.modelo.RutinaPlanificada
@@ -101,3 +106,23 @@ class PreferenciasFalsas : PreferenciasRepository {
         this.recordatorio.value = recordatorio
     }
 }
+
+fun ejercicioDePrueba(nombre: String, id: String = "prensa_piernas") = Ejercicio(
+    id = id,
+    nombre = nombre,
+    nivelMinimo = 1,
+    musculos = listOf(Musculo.entries.first()),
+    equipo = Equipo.entries.first(),
+    medicion = Medicion.entries.first(),
+    conteoPeso = ConteoPeso.entries.first(),
+    pesoInicial = null,
+    pasoPeso = null,
+    valorInicial = 12,
+    valorObjetivo = 12,
+    ajustes = "Acerca el asiento.",
+    pasos = listOf("Apoya la espalda.", "Empuja."),
+    errores = listOf("Despegar la cadera."),
+    alternativas = emptyList(),
+    fuentes = emptyList(),
+    revisadoPor = null,
+)

@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -69,6 +70,7 @@ import com.step_gym.app.core.diseno.cristalTarjeta
 import com.step_gym.app.core.diseno.figura.FiguraEjercicio
 import com.step_gym.app.core.diseno.figura.FiguraMusculo
 import com.step_gym.app.core.diseno.fondoGrupo
+import com.step_gym.app.core.diseno.letraGrande
 import com.step_gym.app.core.textoFecha
 import com.step_gym.app.core.textoSeries
 import com.step_gym.app.pantallas.elegir.nombre
@@ -201,7 +203,7 @@ private fun Contenido(
     ) {
         item {
             Column(Modifier.padding(horizontal = MARGEN_GRUPO), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                Encabezado(estado, pasado?.fecha)
+                Encabezado(estado, pasado)
                 Semanas(estado.semanas, pasado?.fecha ?: estado.manana) {
                     editando = false
                     alElegirDia(it)
@@ -211,7 +213,7 @@ private fun Contenido(
                 }
                 if (pasado != null) return@Column
                 // Con letra grande el botón baja a la línea siguiente.
-                FlowRow(
+                if (estado.terminadaHoy == null) FlowRow(
                     Modifier.fillMaxWidth(),
                     itemVerticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -240,13 +242,11 @@ private fun Contenido(
                             style = MaterialTheme.typography.bodyMedium,
                         )
                     }
-                    if (estado.terminadaHoy == null) {
-                        BotonSecundario(stringResource(R.string.hoy_agregar), alElegirMusculo)
-                        BotonSecundario(
-                            stringResource(if (editando) R.string.hoy_editar_listo else R.string.hoy_editar),
-                            { editando = !editando },
-                        )
-                    }
+                    BotonSecundario(stringResource(R.string.hoy_agregar), alElegirMusculo)
+                    BotonSecundario(
+                        stringResource(if (editando) R.string.hoy_editar_listo else R.string.hoy_editar),
+                        { editando = !editando },
+                    )
                 }
                 if (editando) {
                     Text(
@@ -277,32 +277,18 @@ private fun Contenido(
                         )
                     }
                 }
-                estado.terminadaHoy?.let { id ->
-                    Tarjeta {
-                        Titulo(stringResource(R.string.hoy_hecho))
-                        BotonPrincipal(
-                            stringResource(R.string.hoy_ver_resumen),
-                            { alVerResumen(id) },
-                            Modifier.padding(vertical = 10.dp),
-                        )
-                        BotonSecundario(stringResource(R.string.hoy_planificar), alPlanificar, Modifier.fillMaxWidth())
-                    }
+                estado.hechoHoy.find { it.id == estado.terminadaHoy }?.let {
+                    OpcionesAlTerminar(it, estado.sigue, { alVerResumen(it.id) }, alPlanificar)
                 }
             }
         }
         if (pasado != null) {
-            if (pasado.entrenamientos.isEmpty()) {
-                item { Box(Modifier.padding(MARGEN_GRUPO, 18.dp, MARGEN_GRUPO, 0.dp)) { DiaSinEntrenar() } }
-            }
-            items(pasado.entrenamientos, key = { it.id }) {
-                Box(Modifier.padding(MARGEN_GRUPO, 18.dp, MARGEN_GRUPO, 0.dp)) { Hecho(it) }
-            }
+            hechos(pasado.entrenamientos, conTotal = true)
             return@LazyColumn
         }
         if (estado.terminadaHoy != null) {
-            items(estado.hechoHoy, key = { it.id }) {
-                Box(Modifier.padding(MARGEN_GRUPO, 18.dp, MARGEN_GRUPO, 0.dp)) { Hecho(it) }
-            }
+            // Si fue uno solo, sus series y minutos ya están arriba.
+            hechos(estado.hechoHoy, conTotal = estado.hechoHoy.size > 1)
             return@LazyColumn
         }
         if (estado.paradas.isEmpty()) {
@@ -425,6 +411,16 @@ private fun Contenido(
     }
 }
 
+/** Si hubo más de un entrenamiento, cada uno lleva como título lo que trabajó. */
+private fun LazyListScope.hechos(entrenamientos: List<EntrenamientoHecho>, conTotal: Boolean) {
+    items(entrenamientos, key = { it.id }) {
+        Box(Modifier.padding(MARGEN_GRUPO, 18.dp, MARGEN_GRUPO, 0.dp)) {
+            val titulo = if (entrenamientos.size > 1) nombresDe(it.grupos) else stringResource(R.string.hoy_lo_que_hiciste)
+            Hecho(it, titulo, conTotal)
+        }
+    }
+}
+
 /** Los ejercicios seguidos del mismo músculo. */
 private fun List<Parada>.bloques(): List<List<Parada>> = fold(emptyList()) { bloques, parada ->
     val ultimo = bloques.lastOrNull()
@@ -508,45 +504,77 @@ private fun CabeceraGrupo(nombre: String, grupo: Grupo, cantidad: Int, alQuitar:
 }
 
 @Composable
-private fun Encabezado(estado: HoyEstado, pasado: LocalDate?) {
+private fun Encabezado(estado: HoyEstado, pasado: DiaPasado?) {
+    val hechos = pasado?.entrenamientos ?: estado.hechoHoy
+    if (pasado != null || estado.terminadaHoy != null) {
+        EncabezadoHecho(estado, pasado?.fecha, hechos.flatMap { it.grupos }.distinct())
+        return
+    }
     Column {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                stringResource(
-                    when {
-                        pasado != null -> R.string.hoy_lo_que_hiciste
-                        estado.manana != null -> R.string.hoy_manana
-                        estado.terminadaHoy != null -> R.string.hoy_lo_que_hiciste_hoy
-                        else -> R.string.hoy_saludo
-                    },
-                ),
+                stringResource(if (estado.manana != null) R.string.hoy_manana else R.string.hoy_saludo),
                 Modifier.weight(1f),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            if (estado.semanasSeguidas > 0) {
-                Row(
-                    Modifier.cristalTarjeta(CircleShape).padding(horizontal = 12.dp, vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(Iconos.Racha, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
-                    Text(
-                        pluralStringResource(R.plurals.hoy_racha, estado.semanasSeguidas, estado.semanasSeguidas),
-                        Modifier.padding(start = 6.dp),
-                        color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                }
+            Racha(estado.semanasSeguidas)
+        }
+        TituloDia(if (estado.grupos != null) nombresDe(estado.grupos) else estado.rutina)
+    }
+}
+
+/** Lo que se entrenó y, debajo, cómo va la semana o de qué día es. [pasado] null es hoy. */
+@Composable
+private fun EncabezadoHecho(estado: HoyEstado, pasado: LocalDate?, grupos: List<Grupo>) {
+    val fecha = textoFecha(pasado ?: estado.hoy).replaceFirstChar { it.titlecase(IDIOMA) }
+    val titulo = if (grupos.isEmpty()) fecha else nombresDe(grupos)
+    val dias = estado.diasPlan
+    val detalle = when {
+        pasado != null -> if (grupos.isEmpty()) stringResource(R.string.hoy_dia_vacio) else fecha
+        dias == null -> stringResource(R.string.hoy_completo)
+        estado.diasHechos >= dias -> stringResource(R.string.hoy_semana_cumplida)
+        else -> stringResource(R.string.hoy_completo_dias, estado.diasHechos, dias)
+    }
+    Column {
+        // Con letra grande el título necesita todo el ancho.
+        if (letraGrande()) {
+            Racha(estado.semanasSeguidas)
+            TituloDia(titulo)
+        } else {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TituloDia(titulo, Modifier.weight(1f))
+                Racha(estado.semanasSeguidas)
             }
         }
         Text(
-            when {
-                pasado != null || estado.terminadaHoy != null ->
-                    textoFecha(pasado ?: estado.hoy).replaceFirstChar { it.titlecase(IDIOMA) }
-                estado.grupos != null -> nombresDe(estado.grupos)
-                else -> estado.rutina
-            },
-            Modifier.semantics { heading() },
-            style = MaterialTheme.typography.headlineMedium,
+            detalle,
+            color = if (pasado == null) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun TituloDia(texto: String, modifier: Modifier = Modifier) {
+    Text(
+        texto,
+        modifier.semantics { heading() },
+        style = MaterialTheme.typography.headlineMedium,
+        fontWeight = FontWeight.SemiBold,
+    )
+}
+
+@Composable
+private fun Racha(semanas: Int) {
+    if (semanas == 0) return
+    Row(
+        Modifier.cristalTarjeta(CircleShape).padding(horizontal = 12.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(Iconos.Racha, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
+        Text(
+            pluralStringResource(R.plurals.hoy_racha, semanas, semanas),
+            Modifier.padding(start = 6.dp),
+            color = MaterialTheme.colorScheme.primary,
             fontWeight = FontWeight.SemiBold,
         )
     }

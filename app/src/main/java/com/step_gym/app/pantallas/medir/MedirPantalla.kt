@@ -7,6 +7,7 @@ import android.net.Uri
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
@@ -14,12 +15,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -34,25 +33,24 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.step_gym.app.R
 import com.step_gym.app.core.LocalUnidad
+import com.step_gym.app.core.diseno.Bloque
 import com.step_gym.app.core.diseno.BotonPrincipal
-import com.step_gym.app.core.diseno.BotonSecundario
+import com.step_gym.app.core.diseno.Cabecera
 import com.step_gym.app.core.diseno.CampoNumero
+import com.step_gym.app.core.diseno.FilaBloque
 import com.step_gym.app.core.diseno.Iconos
-import com.step_gym.app.core.diseno.Parrafo
-import com.step_gym.app.core.diseno.Tarjeta
-import com.step_gym.app.core.diseno.Titulo
 import com.step_gym.app.core.privado.FotoPrivada
 import com.step_gym.app.core.textoFecha
 import com.step_gym.app.core.textoPeso
@@ -81,11 +79,7 @@ fun MedirPantalla(alVolver: () -> Unit, viewModel: MedirViewModel = hiltViewMode
 private fun Contenido(estado: MedirEstado, viewModel: MedirViewModel, alVolver: () -> Unit, alAbrirCamara: () -> Unit) {
     val suave = MaterialTheme.colorScheme.onSurfaceVariant
     Scaffold(
-        topBar = {
-            IconButton(alVolver, Modifier.statusBarsPadding().padding(horizontal = 8.dp).size(48.dp)) {
-                Icon(Iconos.Cerrar, contentDescription = stringResource(R.string.volver))
-            }
-        },
+        topBar = { Cabecera(stringResource(R.string.medir_titulo), alVolver, Iconos.Cerrar) },
         bottomBar = {
             BotonPrincipal(
                 stringResource(R.string.guardar),
@@ -99,17 +93,10 @@ private fun Contenido(estado: MedirEstado, viewModel: MedirViewModel, alVolver: 
                 .fillMaxSize()
                 .padding(margen)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 18.dp)
-                .padding(bottom = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+                .padding(horizontal = 18.dp, vertical = 28.dp),
+            verticalArrangement = Arrangement.spacedBy(28.dp),
         ) {
-            Text(
-                stringResource(R.string.medir_titulo),
-                Modifier.semantics { heading() },
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.SemiBold,
-            )
-            Tarjeta {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 CampoNumero(
                     etiqueta = stringResource(
                         if (LocalUnidad.current == UnidadPeso.LB) R.string.medir_libras else R.string.medir_kilos,
@@ -118,20 +105,29 @@ private fun Contenido(estado: MedirEstado, viewModel: MedirViewModel, alVolver: 
                     alEscribir = viewModel::escribir,
                     alMover = viewModel::mover,
                     teclado = KeyboardType.Decimal,
-                    modifier = Modifier.fillMaxWidth(),
+                    pista = stringResource(R.string.medir_pista),
+                    activo = estado.peso.isNotEmpty() || estado.anterior != null,
                 )
-                estado.anterior?.let { anterior ->
+                val anterior = estado.anterior
+                val nota = when {
+                    anterior != null ->
+                        stringResource(R.string.medir_anterior, textoPeso(anterior.peso!!), textoFecha(anterior.fecha))
+                    estado.peso.isEmpty() -> stringResource(R.string.medir_toca)
+                    else -> null
+                }
+                nota?.let {
                     Text(
-                        stringResource(R.string.medir_anterior, textoPeso(anterior.peso!!), textoFecha(anterior.fecha)),
-                        Modifier.padding(top = 10.dp),
+                        it,
+                        Modifier.fillMaxWidth(),
                         color = suave,
                         style = MaterialTheme.typography.bodyMedium,
+                        textAlign = TextAlign.Center,
                     )
                 }
             }
             SeccionFoto(estado, alAbrirCamara) { viewModel.ponerFoto(null) }
             estado.error?.let {
-                Parrafo(
+                Text(
                     stringResource(
                         when (it) {
                             ErrorMedir.VACIO -> R.string.medir_error_vacio
@@ -155,31 +151,38 @@ private fun SeccionFoto(estado: MedirEstado, alAbrirCamara: () -> Unit, alQuitar
         negado = !permitido
         if (permitido) alAbrirCamara()
     }
-    Tarjeta {
-        Titulo(stringResource(R.string.medir_foto))
-        Parrafo(
-            stringResource(R.string.medir_foto_privada),
-            Modifier.padding(vertical = 6.dp),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+    val abrir = {
+        val permiso = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA)
+        if (permiso == PackageManager.PERMISSION_GRANTED) alAbrirCamara() else pedir.launch(Manifest.permission.CAMERA)
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         estado.fotoNueva?.let {
             FotoPrivada(
                 it,
                 stringResource(R.string.medir_foto_nueva),
                 Modifier.fillMaxWidth().aspectRatio(3f / 4f).clip(MaterialTheme.shapes.large),
             )
-            TextButton(alQuitar) { Text(stringResource(R.string.medir_quitar)) }
         }
-        BotonSecundario(
-            stringResource(if (estado.fotoNueva == null) R.string.medir_tomar else R.string.medir_repetir),
-            {
-                val permiso = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA)
-                if (permiso == PackageManager.PERMISSION_GRANTED) alAbrirCamara() else pedir.launch(Manifest.permission.CAMERA)
-            },
-            Modifier.fillMaxWidth(),
-        )
+        Bloque {
+            FilaBloque(
+                stringResource(if (estado.fotoNueva == null) R.string.medir_agregar else R.string.medir_repetir),
+                null,
+                Modifier.clickable(role = Role.Button, onClick = abrir),
+                detalle = stringResource(R.string.medir_foto_privada),
+                inicio = { Icon(Iconos.Camara, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
+            )
+            if (estado.fotoNueva != null) {
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                FilaBloque(
+                    stringResource(R.string.medir_quitar),
+                    null,
+                    Modifier.clickable(role = Role.Button, onClick = alQuitar),
+                    giro = null,
+                )
+            }
+        }
         if (negado) {
-            Parrafo(stringResource(R.string.medir_sin_permiso), Modifier.padding(top = 10.dp))
+            Text(stringResource(R.string.medir_sin_permiso))
             TextButton({
                 val ajustes = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
                 context.startActivity(ajustes.setData(Uri.fromParts("package", context.packageName, null)))

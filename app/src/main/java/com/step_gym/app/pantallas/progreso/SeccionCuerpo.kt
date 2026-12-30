@@ -30,6 +30,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -40,14 +41,15 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.step_gym.app.R
 import com.step_gym.app.core.LocalUnidad
+import com.step_gym.app.core.diseno.Bloque
 import com.step_gym.app.core.diseno.BotonIcono
 import com.step_gym.app.core.diseno.BotonSecundario
 import com.step_gym.app.core.diseno.ColorAviso
+import com.step_gym.app.core.diseno.FilaBloque
 import com.step_gym.app.core.diseno.GraficoLinea
 import com.step_gym.app.core.diseno.Iconos
 import com.step_gym.app.core.diseno.Parrafo
 import com.step_gym.app.core.diseno.Tarjeta
-import com.step_gym.app.core.diseno.Titulo
 import com.step_gym.app.core.privado.FotoPrivada
 import com.step_gym.app.core.privado.FotosBloqueadas
 import com.step_gym.app.core.textoFecha
@@ -87,31 +89,44 @@ internal fun SeccionCuerpo(
             enJuego = foto.id
         }
     }
-    Tarjeta {
-        Titulo(stringResource(R.string.progreso_cuerpo))
-        if (fotos.isNotEmpty() || estado.fotosBloqueadas) Suave(stringResource(R.string.progreso_fotos_privadas))
-        when {
-            estado.fotosBloqueadas -> FotosBloqueadas(alDesbloquear)
-            fotos.isEmpty() -> Suave(stringResource(R.string.progreso_sin_fotos), Modifier.padding(top = 6.dp))
-            else -> Comparar(pareja, otra, elegir, alMedir, sePuedeElegir = fotos.size > 2)
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Encabezado(stringResource(R.string.progreso_cuerpo))
+        Bloque {
+            FilaBloque(
+                stringResource(R.string.progreso_medir),
+                null,
+                Modifier.clickable(role = Role.Button, onClick = alMedir),
+                detalle = stringResource(R.string.progreso_sin_fotos),
+                giro = null,
+                inicio = { Icon(Iconos.Camara, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
+                fin = { Icon(Iconos.Mas, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
+            )
         }
-        if (estado.sePuedenOcultar) {
-            if (alOcultar == null) {
-                Parrafo(stringResource(R.string.fotos_sin_bloqueo), Modifier.padding(top = 8.dp), color = ColorAviso)
-            } else {
-                BotonSecundario(
-                    stringResource(R.string.fotos_ocultar),
-                    alOcultar,
-                    Modifier.fillMaxWidth().padding(top = 10.dp),
-                )
+        if (fotos.isEmpty() && pesos.isEmpty() && !estado.fotosBloqueadas) return@Column
+        Tarjeta {
+            if (fotos.isNotEmpty() || estado.fotosBloqueadas) Suave(stringResource(R.string.progreso_fotos_privadas))
+            when {
+                estado.fotosBloqueadas -> FotosBloqueadas(alDesbloquear)
+                fotos.isNotEmpty() -> Comparar(pareja, otra, elegir, alMedir, sePuedeElegir = fotos.size > 2)
             }
-        }
-        UltimoPeso(pesos, Modifier.padding(top = 12.dp))
-        if (pesos.size > 1) GraficoPeso(pesos)
-        val registros = (fotos + pesos).distinctBy { it.id }
-            .sortedWith(compareByDescending<MedicionCorporal> { it.fecha }.thenByDescending { it.registradaEn })
-        if (registros.isNotEmpty()) {
-            Historial(registros, fotos, pareja, elegir, alBorrarPeso, alBorrarFoto)
+            if (estado.sePuedenOcultar) {
+                if (alOcultar == null) {
+                    Parrafo(stringResource(R.string.fotos_sin_bloqueo), Modifier.padding(top = 8.dp), color = ColorAviso)
+                } else {
+                    BotonSecundario(
+                        stringResource(R.string.fotos_ocultar),
+                        alOcultar,
+                        Modifier.fillMaxWidth().padding(top = 10.dp),
+                    )
+                }
+            }
+            UltimoPeso(pesos, Modifier.padding(top = 12.dp))
+            if (pesos.size > 1) GraficoPeso(pesos)
+            val registros = (fotos + pesos).distinctBy { it.id }
+                .sortedWith(compareByDescending<MedicionCorporal> { it.fecha }.thenByDescending { it.registradaEn })
+            if (registros.isNotEmpty()) {
+                Historial(registros, fotos, pareja, elegir, alBorrarPeso, alBorrarFoto)
+            }
         }
     }
 }
@@ -185,10 +200,7 @@ private fun UltimoPeso(pesos: List<MedicionCorporal>, modifier: Modifier = Modif
     Column(modifier) {
         val ultimo = pesos.lastOrNull()
         val peso = ultimo?.peso
-        if (peso == null) {
-            Parrafo(stringResource(R.string.progreso_sin_peso))
-            return@Column
-        }
+        if (peso == null) return@Column
         Suave(stringResource(R.string.progreso_peso))
         Text(
             textoPeso(peso.en(LocalUnidad.current)),

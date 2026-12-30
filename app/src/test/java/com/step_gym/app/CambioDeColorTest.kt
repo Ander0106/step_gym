@@ -2,8 +2,10 @@ package com.step_gym.app
 
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -32,7 +34,7 @@ class CambioDeColorTest {
         regla.waitUntil(10_000) {
             regla.onAllNodes(hasText("Terracota") and isSelected()).fetchSemanticsNodes().isNotEmpty()
         }
-        regla.onNodeWithText("Listo").performScrollTo().performClick()
+        regla.onNodeWithContentDescription("Volver").performClick()
 
         regla.activityRule.scenario.recreate()
         regla.esperar("Ajustes")
@@ -45,23 +47,26 @@ class CambioDeColorTest {
         regla.elegirPlan()
         regla.tocar("Ajustes")
         regla.esperar("Automático")
-        regla.onNodeWithText("Automático").assertIsSelected()
         // El teléfono de prueba está en modo claro.
         assertTrue(iconosOscuros())
-        regla.elegirModo("Oscuro")
+        regla.elegirModo("Oscuro", antes = "Automático")
         assertFalse(iconosOscuros())
 
         regla.activityRule.scenario.recreate()
-        regla.esperar("Automático")
-        regla.onNodeWithText("Oscuro").assertIsSelected()
+        regla.esperar("Oscuro")
         assertFalse(iconosOscuros())
-        regla.elegirModo("Claro")
+        regla.elegirModo("Claro", antes = "Oscuro")
         assertTrue(iconosOscuros())
     }
 
-    private fun ReglaApp.elegirModo(nombre: String) {
-        onNodeWithText(nombre).performScrollTo().performClick()
-        waitUntil(10_000) { onAllNodes(hasText(nombre) and isSelected()).fetchSemanticsNodes().isNotEmpty() }
+    /** Se abre desde su fila; al elegir se cierra y la fila muestra el nuevo. */
+    private fun ReglaApp.elegirModo(nombre: String, antes: String) {
+        tocar("Modo")
+        esperar("En automático, la app usa")
+        onNode(hasText(antes) and isSelectable()).assertIsSelected()
+        onNode(hasText(nombre) and isSelectable()).performScrollTo().performClick()
+        waitUntil(10_000) { onAllNodes(hasText(nombre) and isSelectable()).fetchSemanticsNodes().isEmpty() }
+        waitUntil(10_000) { onAllNodes(hasText("Modo") and hasText(nombre)).fetchSemanticsNodes().isNotEmpty() }
         waitForIdle()
     }
 

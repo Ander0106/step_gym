@@ -41,11 +41,11 @@ class AtrasTest {
         deslizar(0.8f) { dispatchOnBackProgressed(it) }
         regla.runOnUiThread { regla.activity.onBackPressedDispatcher.onBackPressed() }
         regla.waitForIdle()
-        regla.onNodeWithText("Elige tu color").assertDoesNotExist()
+        regla.onNodeWithText("Cambia al tocarlo.").assertDoesNotExist()
         regla.onNodeWithText("Mis datos").assertExists()
     }
 
-    private fun lugar() = regla.onNodeWithText("Elige tu color").fetchSemanticsNode().boundsInWindow
+    private fun lugar() = regla.onNodeWithText("Cambia al tocarlo.").fetchSemanticsNode().boundsInWindow
 
     private fun deslizar(avance: Float, paso: OnBackPressedDispatcher.(BackEventCompat) -> Unit) {
         regla.runOnUiThread {

@@ -5,6 +5,7 @@ import android.app.AlarmManager
 import android.app.Application
 import android.app.NotificationManager
 import android.content.Intent
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -39,7 +40,7 @@ class RecordatorioAppTest {
         regla.tocar("Ajustes")
         regla.tocar("Recordatorios")
         regla.onNodeWithText("Recordarme entrenar").performClick()
-        regla.esperar("Hora: ")
+        regla.esperar("Hora")
         regla.waitUntil(10_000) { alarmas.size == 1 }
         avisar()
         regla.waitUntil(10_000) { avisos.size() == 1 }
@@ -48,6 +49,9 @@ class RecordatorioAppTest {
 
         app.getSystemService<NotificationManager>()!!.cancelAll()
         regla.onNodeWithContentDescription("Volver").performClick()
+        // Ajustes muestra la hora elegida en lugar de "No".
+        regla.esperar("Recordatorios")
+        regla.waitUntil(5_000) { regla.onAllNodes(hasText("No")).fetchSemanticsNodes().isEmpty() }
         regla.tocar("Hoy")
         regla.tocar("Empezar")
         regla.esperar("Serie 1")

@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -18,7 +17,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -34,25 +32,22 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.DialogProperties
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.step_gym.app.R
+import com.step_gym.app.core.diseno.BotonIcono
 import com.step_gym.app.core.diseno.BotonPrincipal
 import com.step_gym.app.core.diseno.BotonSecundario
 import com.step_gym.app.core.diseno.Iconos
 import com.step_gym.app.core.diseno.Parrafo
-import com.step_gym.app.core.diseno.Tarjeta
-import com.step_gym.app.core.textoSerie
 import com.step_gym.app.pantallas.entrenamiento.EntrenamientoEstado.Entrenando
 import com.step_gym.dominio.modelo.Equipo
 
@@ -66,7 +61,6 @@ fun EntrenamientoPantalla(
     viewModel: EntrenamientoViewModel = hiltViewModel(),
 ) {
     val estado by viewModel.estado.collectAsStateWithLifecycle()
-    val descanso by viewModel.descanso.collectAsStateWithLifecycle()
     val salir by rememberUpdatedState(alSalir)
     val terminar by rememberUpdatedState(alTerminar)
     var ofrecerOtra by rememberSaveable { mutableStateOf(false) }
@@ -86,9 +80,9 @@ fun EntrenamientoPantalla(
     PedirNotificaciones()
 
     (estado as? Entrenando)?.let {
-        Contenido(it, descanso, viewModel, alSalir, alVerEjercicio)
+        Contenido(it, viewModel, alSalir, alVerEjercicio)
         if (ofrecerOtra) {
-            DialogoOtraSerie(
+            HojaOtraSerie(
                 hechas = it.series.size,
                 alSumar = {
                     ofrecerOtra = false
@@ -101,20 +95,6 @@ fun EntrenamientoPantalla(
             )
         }
     }
-}
-
-/** Las series ya están guardadas: cualquiera de las dos respuestas las conserva. */
-@Composable
-private fun DialogoOtraSerie(hechas: Int, alSumar: () -> Unit, alVolver: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = alVolver,
-        title = { Text(stringResource(R.string.otra_serie_titulo)) },
-        text = { Parrafo(pluralStringResource(R.plurals.otra_serie_texto, hechas, hechas)) },
-        confirmButton = { TextButton(alSumar) { Text(stringResource(R.string.otra_serie_si)) } },
-        dismissButton = { TextButton(alVolver) { Text(stringResource(R.string.otra_serie_no)) } },
-        // Un segundo toque en "Serie lista" cae afuera: no debe responder por la persona.
-        properties = DialogProperties(dismissOnClickOutside = false),
-    )
 }
 
 /** Para avisar el fin del descanso con la pantalla apagada. Sin el permiso, el teléfono solo vibra. */
@@ -134,12 +114,12 @@ private fun PedirNotificaciones() {
 @Composable
 private fun Contenido(
     estado: Entrenando,
-    descanso: Int,
     viewModel: EntrenamientoViewModel,
     alSalir: () -> Unit,
     alVerEjercicio: (String) -> Unit,
 ) {
     var dialogo by rememberSaveable { mutableStateOf<Dialogo?>(null) }
+    var menu by rememberSaveable { mutableStateOf(false) }
     val foco = LocalFocusManager.current
 
     Scaffold(
@@ -148,31 +128,25 @@ private fun Contenido(
                 Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                TextButton(onClick = alSalir, Modifier.heightIn(min = 48.dp)) {
-                    Text(stringResource(R.string.entreno_salir))
-                }
+                val color = MaterialTheme.colorScheme.onSurface
+                BotonIcono(Iconos.Volver, stringResource(R.string.volver), color, alSalir)
                 Text(
                     stringResource(R.string.entreno_posicion, estado.posicion, estado.totalEjercicios),
                     Modifier.weight(1f),
                     textAlign = TextAlign.Center,
                 )
-                TextButton(onClick = { dialogo = Dialogo.TERMINAR }, Modifier.heightIn(min = 48.dp)) {
-                    Text(stringResource(R.string.entreno_terminar))
-                }
+                BotonIcono(Iconos.Opciones, stringResource(R.string.entreno_mas_opciones), color) { menu = true }
             }
         },
         bottomBar = {
             BarraInferior(
                 estado = estado,
-                descanso = descanso,
                 alGuardar = {
                     foco.clearFocus()
                     viewModel.guardarSerie()
                 },
                 alCancelar = viewModel::dejarDeCorregir,
                 alVolver = alSalir,
-                alAlargar = viewModel::alargarDescanso,
-                alSaltar = viewModel::saltarDescanso,
             )
         },
     ) { margen ->
@@ -192,10 +166,17 @@ private fun Contenido(
                     .padding(bottom = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Anillo(estado, Modifier.align(Alignment.CenterHorizontally))
+                Anillo(
+                    estado,
+                    viewModel.descanso,
+                    viewModel::alargarDescanso,
+                    viewModel::saltarDescanso,
+                    Modifier.align(Alignment.CenterHorizontally),
+                )
                 Text(
                     estado.ejercicio.nombre,
                     Modifier.fillMaxWidth().semantics { heading() },
+                    fontWeight = FontWeight.SemiBold,
                     style = MaterialTheme.typography.headlineSmall,
                     textAlign = TextAlign.Center,
                 )
@@ -207,51 +188,33 @@ private fun Contenido(
                         alEscribirValor = viewModel::escribirValor,
                         alMoverPeso = viewModel::moverPeso,
                         alMoverValor = viewModel::moverValor,
-                        alMoverSeries = viewModel::moverSeries,
                     )
-                } else {
-                    // También al completar, por si quiere hacer una más.
-                    Tarjeta { CantidadSeries(estado, viewModel::moverSeries) }
                 }
-                SeriesHechas(estado, viewModel::corregir)
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                SeccionSeries(estado, viewModel::corregir, viewModel::moverSeries)
+                FlowRow(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
+                ) {
+                    TextButton({ alVerEjercicio(estado.ejercicio.id) }) { Text(stringResource(R.string.entreno_como)) }
                     if (estado.opciones.isNotEmpty()) {
                         val sinEquipo = estado.ejercicio.equipo == Equipo.NINGUNO
-                        BotonSecundario(
-                            stringResource(if (sinEquipo) R.string.opciones_otra else R.string.opciones_ocupada),
-                            { dialogo = Dialogo.OPCIONES },
-                            Modifier.weight(1f),
-                        )
-                    }
-                    BotonSecundario(
-                        stringResource(if (estado.nota == null) R.string.nota else R.string.nota_editar),
-                        { dialogo = Dialogo.NOTA },
-                        Modifier.weight(1f),
-                    )
-                }
-                BotonSecundario(
-                    stringResource(R.string.entreno_como),
-                    { alVerEjercicio(estado.ejercicio.id) },
-                    Modifier.fillMaxWidth(),
-                )
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    if (estado.posicion > 1) {
-                        BotonSecundario(
-                            stringResource(R.string.entreno_anterior),
-                            { viewModel.mover(-1) },
-                            Modifier.weight(1f),
-                        )
-                    }
-                    if (!estado.completo && estado.siguiente != null) {
-                        BotonSecundario(
-                            stringResource(R.string.entreno_pasar),
-                            { viewModel.mover(1) },
-                            Modifier.weight(1f),
-                        )
+                        TextButton({ dialogo = Dialogo.OPCIONES }) {
+                            Text(stringResource(if (sinEquipo) R.string.opciones_otra else R.string.opciones_ocupada))
+                        }
                     }
                 }
             }
         }
+    }
+
+    if (menu) {
+        MenuEntrenamiento(
+            estado = estado,
+            alAnotar = { dialogo = Dialogo.NOTA },
+            alMover = viewModel::mover,
+            alTerminar = { dialogo = Dialogo.TERMINAR },
+            alCerrar = { menu = false },
+        )
     }
 
     when (dialogo) {
@@ -289,89 +252,38 @@ private fun Contenido(
     }
 }
 
-@Composable
-private fun SeriesHechas(estado: Entrenando, alCorregir: (numero: Int) -> Unit) {
-    estado.series.forEach { serie ->
-        Row(
-            Modifier.fillMaxWidth().padding(start = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            Icon(Iconos.Check, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary)
-            Text(
-                stringResource(
-                    R.string.entreno_serie_hecha,
-                    serie.numero,
-                    textoSerie(serie, estado.ejercicio.medicion),
-                ),
-                Modifier.weight(1f),
-            )
-            val leido = stringResource(R.string.entreno_corregir_serie, serie.numero)
-            TextButton({ alCorregir(serie.numero) }, Modifier.heightIn(min = 48.dp)) {
-                Text(
-                    stringResource(
-                        if (estado.corrigiendo == serie.numero) R.string.entreno_corrigiendo_esta else R.string.entreno_corregir,
-                    ),
-                    Modifier.semantics { contentDescription = leido },
-                )
-            }
-        }
-    }
-}
-
 /** Fija abajo: "Serie lista" siempre queda al alcance del pulgar. */
 @Composable
 private fun BarraInferior(
     estado: Entrenando,
-    descanso: Int,
     alGuardar: () -> Unit,
     alCancelar: () -> Unit,
     alVolver: () -> Unit,
-    alAlargar: () -> Unit,
-    alSaltar: () -> Unit,
 ) {
     Surface(color = MaterialTheme.colorScheme.background) {
         Column(
             Modifier.navigationBarsPadding().imePadding().padding(horizontal = 18.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            if (descanso > 0) BarraDescanso(descanso, alAlargar, alSaltar)
             when {
                 estado.corrigiendo != null -> {
-                    BotonSecundario(stringResource(R.string.cancelar), alCancelar, Modifier.fillMaxWidth())
-                    BotonPrincipal(stringResource(R.string.entreno_guardar_cambio), alGuardar, icono = Iconos.Check)
+                    val cancelar = stringResource(R.string.cancelar)
+                    val guardar = stringResource(R.string.entreno_guardar_cambio)
+                    if (LocalDensity.current.fontScale > 1.3f) {
+                        BotonSecundario(cancelar, alCancelar, Modifier.fillMaxWidth())
+                        BotonPrincipal(guardar, alGuardar)
+                    } else {
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            BotonSecundario(cancelar, alCancelar, Modifier.weight(1f))
+                            BotonPrincipal(guardar, alGuardar, Modifier.weight(1.6f))
+                        }
+                    }
                 }
                 !estado.completo ->
                     BotonPrincipal(stringResource(R.string.entreno_serie_lista), alGuardar, icono = Iconos.Check)
                 else -> BotonPrincipal(stringResource(R.string.entreno_volver_lista), alVolver)
             }
         }
-    }
-}
-
-@Composable
-private fun BarraDescanso(segundos: Int, alAlargar: () -> Unit, alSaltar: () -> Unit) {
-    val leido = stringResource(R.string.descanso_restante, segundos)
-    val mas = stringResource(R.string.descanso_mas_leer)
-    // Con letra grande los botones bajan a la línea siguiente.
-    FlowRow(
-        Modifier.fillMaxWidth(),
-        itemVerticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Text(
-            "%d:%02d".format(segundos / 60, segundos % 60),
-            Modifier.weight(1f).clearAndSetSemantics { contentDescription = leido },
-            maxLines = 1,
-            softWrap = false,
-            style = MaterialTheme.typography.headlineMedium,
-        )
-        BotonSecundario(
-            stringResource(R.string.descanso_mas),
-            alAlargar,
-            Modifier.semantics { contentDescription = mas },
-        )
-        BotonSecundario(stringResource(R.string.descanso_saltar), alSaltar)
     }
 }
 

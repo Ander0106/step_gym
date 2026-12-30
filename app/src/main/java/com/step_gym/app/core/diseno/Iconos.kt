@@ -26,6 +26,8 @@ object Iconos {
     val Reloj = icono("reloj", "M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 9v4l2.500 2M9 2h6")
     val Candado = icono("candado", "M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3")
     val Mas = icono("mas", "M12 5v14M5 12h14")
+    val Opciones = icono("opciones", "M5 12h.01M12 12h.01M19 12h.01")
+    val Lapiz = icono("lapiz", "M4 20l1-4L16 5l3 3L8 19z")
     val Menos = icono("menos", "M5 12h14")
     val Cerrar = icono("cerrar", "M6 6l12 12M18 6L6 18")
 

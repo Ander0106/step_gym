@@ -13,30 +13,39 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -44,6 +53,20 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.step_gym.app.R
+import com.step_gym.app.core.diseno.Bloque
+import com.step_gym.app.core.diseno.BotonIcono
+import com.step_gym.app.core.diseno.BotonPrincipal
+import com.step_gym.app.core.diseno.CAPSULA
+import com.step_gym.app.core.diseno.Cabecera
+import com.step_gym.app.core.diseno.FilaBloque
+import com.step_gym.app.core.diseno.FilaInterruptor
+import com.step_gym.app.core.diseno.HojaOpciones
+import com.step_gym.app.core.diseno.Iconos
+import com.step_gym.app.core.diseno.Tarjeta
+import com.step_gym.app.core.diseno.cristalBoton
+import com.step_gym.app.core.diseno.letraGrande
+import kotlinx.coroutines.launch
 
 internal val CAPSULA = RoundedCornerShape(26.dp)
 
@@ -121,29 +144,68 @@ fun BotonIcono(icono: ImageVector, descripcion: String, color: Color, alTocar: (
     IconButton(alTocar, Modifier.size(48.dp)) { Icon(icono, descripcion, Modifier.size(22.dp), tint = color) }
 }
 
-/** Fila que lleva a otra pantalla. */
+/** Arriba de las pantallas que se abren desde otra: volver y el título. */
 @Composable
-fun FilaEnlace(texto: String, alTocar: () -> Unit, inicio: @Composable () -> Unit = {}) {
-    Surface(
-        onClick = alTocar,
-        modifier = Modifier.cristalTarjeta(),
-        color = Color.Transparent,
-        contentColor = MaterialTheme.colorScheme.onSurface,
-        shape = MaterialTheme.shapes.large,
+internal fun Cabecera(
+    titulo: String,
+    alVolver: () -> Unit,
+    icono: ImageVector = Iconos.Volver,
+    activo: Boolean = true,
+) {
+    Row(
+        Modifier.statusBarsPadding().padding(start = 8.dp, end = 18.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Row(
-            Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 16.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
+        IconButton(alVolver, Modifier.size(48.dp), enabled = activo) {
+            Icon(icono, stringResource(R.string.volver), Modifier.size(22.dp))
+        }
+        Titulo(titulo)
+    }
+}
+
+/** Sube desde abajo con las opciones de un ajuste. Al tocar una se aplica y se cierra. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun <T> HojaOpciones(
+    titulo: String,
+    ayuda: String?,
+    opciones: List<Pair<T, String>>,
+    elegida: T?,
+    alElegir: (T) -> Unit,
+    alCerrar: () -> Unit,
+) {
+    val hoja = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val alcance = rememberCoroutineScope()
+    val esquema = MaterialTheme.colorScheme
+    ModalBottomSheet(onDismissRequest = alCerrar, sheetState = hoja, dragHandle = null) {
+        Column(
+            Modifier
+                .verticalScroll(rememberScrollState())
+                .padding(start = 24.dp, top = 22.dp, end = 24.dp, bottom = 12.dp),
         ) {
-            inicio()
-            Text(texto, Modifier.weight(1f))
-            Icon(
-                Iconos.Siguiente,
-                contentDescription = null,
-                Modifier.size(20.dp),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            Titulo(titulo)
+            ayuda?.let {
+                Text(it, Modifier.padding(top = 4.dp), color = esquema.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+            }
+            Column(Modifier.padding(top = 10.dp).selectableGroup()) {
+                opciones.forEach { (valor, texto) ->
+                    val activa = valor == elegida
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .selectable(activa, role = Role.RadioButton) {
+                                alElegir(valor)
+                                alcance.launch { hoja.hide() }.invokeOnCompletion { alCerrar() }
+                            }
+                            .heightIn(min = 52.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(texto, Modifier.weight(1f), fontWeight = if (activa) FontWeight.SemiBold else null)
+                        if (activa) Icon(Iconos.Check, null, Modifier.size(20.dp), tint = esquema.primary)
+                    }
+                }
+            }
         }
     }
 }
@@ -246,3 +308,103 @@ fun <T> Opciones(opciones: List<Pair<T, String>>, elegida: T?, alElegir: (T) -> 
         }
     }
 }
+
+/** Renglones agrupados sobre un fondo suave, sin una tarjeta para cada uno. */
+@Composable
+internal fun Bloque(contenido: @Composable ColumnScope.() -> Unit) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.large)
+            .background(fondoGrupo(MaterialTheme.colorScheme))
+            .padding(horizontal = 14.dp),
+        content = contenido,
+    )
+}
+
+/** Renglón de un [Bloque]. Con letra grande [valor] va debajo. [giro] mueve la flecha; con null no hay. Con [destacado] manda el valor. */
+@Composable
+internal fun FilaBloque(
+    titulo: String,
+    valor: String?,
+    modifier: Modifier = Modifier,
+    detalle: String? = null,
+    giro: Float? = 0f,
+    color: Color = Color.Unspecified,
+    destacado: Boolean = false,
+    inicio: @Composable () -> Unit = {},
+    fin: @Composable () -> Unit = {},
+) {
+    val suave = MaterialTheme.colorScheme.onSurfaceVariant
+    val alLado = valor != null && !letraGrande()
+    val colorValor = if (destacado) MaterialTheme.colorScheme.onSurface else suave
+    val grosor = if (destacado) FontWeight.SemiBold else null
+    Row(
+        modifier
+            .fillMaxWidth()
+            .semantics(mergeDescendants = true) {}
+            .heightIn(min = 52.dp)
+            .padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        inicio()
+        // Sin detalle, el que puede ser largo es el valor.
+        val ancha = !alLado || detalle != null || destacado
+        Column(if (ancha) Modifier.weight(1f) else Modifier) {
+            Text(titulo, color = color, fontWeight = if (color == Color.Unspecified) null else FontWeight.SemiBold)
+            detalle?.let { Text(it, color = suave, style = MaterialTheme.typography.bodyMedium) }
+            if (valor != null && !alLado) Text(valor, color = colorValor, fontWeight = grosor)
+        }
+        if (valor != null && alLado) {
+            Text(
+                valor,
+                if (ancha) Modifier else Modifier.weight(1f),
+                color = colorValor,
+                fontWeight = grosor,
+                textAlign = TextAlign.End,
+            )
+        }
+        fin()
+        if (giro != null) {
+            Icon(Iconos.Siguiente, contentDescription = null, Modifier.size(18.dp).rotate(giro), tint = suave)
+        }
+    }
+}
+
+/** Una sola pieza dividida, de la que se elige una parte. Con letra grande van una debajo de otra. */
+@Composable
+internal fun <T> Segmentos(opciones: List<Pair<T, String>>, elegida: T, alElegir: (T) -> Unit) {
+    if (letraGrande()) {
+        Opciones(opciones, elegida, alElegir)
+        return
+    }
+    val esquema = MaterialTheme.colorScheme
+    Row(Modifier.fillMaxWidth().clip(CAPSULA).background(fondoGrupo(esquema)).selectableGroup()) {
+        opciones.forEach { (valor, texto) ->
+            val activa = valor == elegida
+            Box(
+                Modifier
+                    .weight(1f)
+                    .clip(CAPSULA)
+                    .selectable(activa, role = Role.RadioButton) { alElegir(valor) }
+                    .padding(4.dp)
+                    .then(if (activa) Modifier.background(esquema.primary, CAPSULA) else Modifier)
+                    .heightIn(min = 40.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    texto,
+                    color = if (activa) esquema.onPrimary else esquema.onSurface,
+                    fontWeight = if (activa) FontWeight.SemiBold else FontWeight.Medium,
+                    style = MaterialTheme.typography.labelLarge,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
+    }
+}
+
+/** Desde aquí lo que iba lado a lado pasa a ir uno debajo del otro. */
+@Composable
+internal fun letraGrande() = LocalDensity.current.fontScale > 1.3f

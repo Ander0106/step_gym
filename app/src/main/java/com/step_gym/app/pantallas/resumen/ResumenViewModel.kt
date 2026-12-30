@@ -21,7 +21,21 @@ import kotlinx.coroutines.launch
 
 data class LineaResumen(val ejercicio: Ejercicio, val series: List<Serie>, val comparacion: Comparacion)
 
-data class ResumenEstado(val lineas: List<LineaResumen>, val series: Int, val minutos: Long)
+data class ResumenEstado(val lineas: List<LineaResumen>, val series: Int, val minutos: Long) {
+    val mejores = lineas.filter { it.comparacion.mejoro }
+    val otras = lineas - mejores.toSet()
+
+    /** Todavía no hay nada con qué comparar. */
+    val todoNuevo = lineas.isNotEmpty() && lineas.all { it.comparacion == Comparacion.PrimeraVez }
+}
+
+internal val Comparacion.mejoro: Boolean
+    get() = when (this) {
+        is Comparacion.CambioPeso -> subio
+        is Comparacion.CambioValor -> subio
+        else -> false
+    }
+
 
 /** Los ejercicios con series de [sesion], comparados con la vez anterior a ese día. */
 internal suspend fun SesionRepository.lineasDe(sesion: Sesion, catalogo: Catalogo): List<LineaResumen> =

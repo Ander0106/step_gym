@@ -4,10 +4,13 @@ import android.Manifest
 import android.app.Application
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -18,6 +21,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.step_gym.app.core.textoFecha
 import java.time.Duration
 import java.time.LocalDate
+import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -51,11 +55,33 @@ class EntrenamientoCompletoTest {
         regla.esperar("Usa 0 si es sin peso")
 
         regla.escribir("kilos", "42,5")
+        val antes = regla.lugarDe("repeticiones")
         guardarSerie("Serie 1: 42,5 kg × 12")
+        // La cuenta va en el anillo: al descansar nada se mueve de lugar.
         regla.esperar("Saltar descanso")
+        regla.esperar("Descansa")
+        assertEquals(antes, regla.lugarDe("repeticiones"))
+        regla.onNodeWithContentDescription("Saltar descanso").performClick()
+        regla.waitUntil(5_000) { regla.onAllNodesWithText("Descansa").fetchSemanticsNodes().isEmpty() }
+        assertEquals(antes, regla.lugarDe("repeticiones"))
+
+        // Las series se suman y se quitan a los costados de sus fichas.
+        regla.onNodeWithText("Series").assertExists()
+        regla.onNodeWithContentDescription("Agregar una serie").performScrollTo().performClick()
+        regla.esperar("Serie 2 de 4")
+        regla.onNodeWithContentDescription("Quitar una serie").performScrollTo().performClick()
+        regla.esperar("Serie 2 de 3")
+        // La que ya hizo no se quita: el − se apaga.
+        regla.onNodeWithContentDescription("Quitar una serie").performScrollTo().performClick()
+        regla.esperar("Serie 2 de 2")
+        regla.onNodeWithContentDescription("Quitar una serie").performScrollTo().performClick()
+        regla.esperar("1 serie lista")
+        regla.onNodeWithContentDescription("Quitar una serie").assertIsNotEnabled()
+        repeat(2) { regla.onNodeWithContentDescription("Agregar una serie").performScrollTo().performClick() }
+        regla.esperar("Serie 2 de 3")
 
         // Al volver a abrir, sigue en el mismo ejercicio y con la serie guardada.
-        regla.tocar("Salir")
+        regla.onNodeWithContentDescription("Volver").performClick()
         regla.activityRule.scenario.recreate()
         regla.tocar("Continuar")
         regla.esperar("Serie 2 de 3")
@@ -67,11 +93,16 @@ class EntrenamientoCompletoTest {
         regla.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
         regla.esperar("Serie 3 de 3")
         // Con la última serie pregunta si hace otra. Al decir que no, queda completado y toca el próximo.
-        guardarSerie("¿Haces una serie más?")
-        regla.tocar("Sí, una más")
+        regla.tocar("Serie lista")
+        regla.esperar("Ya están guardadas")
+        // La hoja sube donde estaba el botón: un segundo toque seguido no responde.
+        volverALaLista()
+        regla.esperar("Ya están guardadas")
+        ShadowSystemClock.advanceBy(Duration.ofSeconds(1))
+        regla.tocar("Hacer una más")
         regla.esperar("Serie 4 de 4")
-        guardarSerie("Ya guardamos tus 4 series.")
-        regla.tocar("No, ir a la lista")
+        guardarSerie("Ya están guardadas")
+        volverALaLista()
         regla.esperar("Completado")
         esperarTarjeta("Ejercicio 2 de 6", "Extensión de piernas")
         regla.waitUntil(5_000) { regla.onAllNodesWithText("Serie lista").fetchSemanticsNodes().isEmpty() }
@@ -86,20 +117,21 @@ class EntrenamientoCompletoTest {
         regla.esperar("Ejercicio 2 de 6")
         regla.esperar("Serie 1 de 3")
 
-        regla.tocar("Terminar")
+        regla.tocarEnMenu("Terminar entrenamiento")
         regla.esperar("¿Terminar ahora?")
         regla.tocar("Terminar y guardar")
         regla.esperar("¡Lo lograste!")
-        regla.esperar("Primer registro")
-        regla.onNodeWithText("Listo").performScrollTo().performClick()
-        regla.esperar("Entrenamiento de hoy completo")
-        regla.esperar("Lo que hiciste hoy")
-        regla.esperar("1 de 5 días esta semana")
+        regla.esperar("La próxima vez verás cuánto avanzaste.")
+        regla.tocar("Listo")
+        regla.esperar("Completo, 1 de 5 días")
+        regla.irEnHoy(hasText("4 series en", substring = true))
+        regla.irEnHoy(hasText("Lo que hiciste"))
+        regla.irEnHoy(hasText("Prensa de piernas"))
         regla.onNodeWithText("Empezar").assertDoesNotExist()
         regla.onNodeWithText("Editar rutina").assertDoesNotExist()
 
         // La rutina siguiente se ve en mañana, y se cambia sin poder empezarla.
-        regla.tocarEnHoy("Planificar mañana")
+        regla.tocarEnHoy("Planificar")
         regla.esperar("Mañana te toca")
         regla.irEnHoy(hasText("Press de pecho en máquina"))
         regla.onNodeWithText("Empezar").assertDoesNotExist()
@@ -110,22 +142,31 @@ class EntrenamientoCompletoTest {
         regla.esperar("Mañana te toca")
         regla.irEnHoy(hasText("Jalón en polea"))
         regla.tocarEnHoy("Volver a hoy")
-        regla.esperar("Lo que hiciste hoy")
+        regla.esperar("Completo, 1 de 5 días")
         regla.onNodeWithText("Jalón en polea").assertDoesNotExist()
     }
 
     @Test
     fun `el plan se puede cambiar y avisa si hay un problema de salud`() {
-        regla.tocar("Ganar músculo")
-        regla.tocar("Continuar")
-        regla.tocar("A veces, sin constancia")
-        regla.tocar("Continuar")
-        regla.onNodeWithText("Sí, algo de esto").performScrollTo().performClick()
+        regla.esperar("Paso 1 de 4")
+        regla.responder("Ganar músculo")
+        regla.esperar("Paso 2 de 4")
+        // Un segundo toque seguido no responde la pregunta que acaba de aparecer.
+        regla.tocar("Nada todavía")
+        regla.esperar("Paso 2 de 4")
+        regla.responder("A veces")
+        regla.esperar("Paso 3 de 4")
+        regla.responder("Sí, algo de esto")
         regla.esperar("Consulta primero con un profesional de salud")
-        regla.tocar("Entendido, continuar")
+        // Si se equivocó, atrás vuelve a la pregunta.
+        regla.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+        regla.responder("Sí, algo de esto")
+        regla.responder("Entendido, continuar")
+        regla.esperar("Paso 4 de 4")
+        ShadowSystemClock.advanceBy(Duration.ofSeconds(1))
         regla.esperar("Para ganar músculo")
         regla.esperar("Cuerpo completo A")
-        regla.esperar("18 series")
+        regla.esperar("6 ejercicios")
         regla.tocar("Empezar mi plan")
         regla.esperar("0 de 5 días esta semana")
 
@@ -134,11 +175,16 @@ class EntrenamientoCompletoTest {
         regla.esperar("Cuerpo completo A")
         regla.tocar("Ajustes")
         regla.tocar("Mi plan")
-        regla.esperar("Tu plan de principiante")
+        regla.esperar("para aprender con seguridad")
+        // Sin cambios no hay nada que guardar, y si se deshacen tampoco.
+        regla.onNodeWithText("Guardar cambios").assertDoesNotExist()
+        regla.onNodeWithText("Un músculo por día").performScrollTo().performClick()
+        regla.esperar("Guardar cambios")
+        regla.onNodeWithText("Cuerpo completo").performScrollTo().performClick()
+        regla.waitUntil(5_000) { regla.onAllNodesWithText("Guardar cambios").fetchSemanticsNodes().isEmpty() }
         regla.onNodeWithText("Un músculo por día").performScrollTo().performClick()
         regla.onNodeWithText("3").performScrollTo().performClick()
-        regla.esperar("Con menos de 5 días")
-        regla.tocar("Guardar")
+        regla.tocar("Guardar cambios")
         regla.tocar("Hoy")
         regla.esperar("Piernas y abdomen")
         regla.esperar("0 de 3 días esta semana")
@@ -146,13 +192,15 @@ class EntrenamientoCompletoTest {
 
     @Test
     fun `quien ya entrena empieza en progreso y puede bajar`() {
-        regla.tocar("Continuar")
-        regla.tocar("Seguido, 2 o más veces por semana")
-        regla.onNodeWithText("Sí").performScrollTo().performClick()
-        regla.tocar("Continuar")
-        regla.onNodeWithText("No").performScrollTo().performClick()
-        regla.tocar("Continuar")
+        regla.responder("Ponerme en forma")
+        // Quien entrena seguido contesta una pregunta más antes de avanzar.
+        regla.responder("Seguido")
+        regla.esperar("sin que nadie te ayude?")
+        regla.esperar("Paso 2 de 4")
+        regla.responder("Sí")
+        regla.responder("No, nada de esto")
         regla.esperar("Tu plan en progreso")
+        ShadowSystemClock.advanceBy(Duration.ofSeconds(1))
         regla.tocar("Empezar mi plan")
         regla.esperar("Sentadilla con mancuerna")
 
@@ -160,10 +208,10 @@ class EntrenamientoCompletoTest {
         regla.esperar("Sentadilla con mancuerna")
         regla.tocar("Ajustes")
         regla.tocar("Mi plan")
-        regla.esperar("Tu plan en progreso")
+        regla.esperar("Para quien ya entrena seguido.")
         regla.onNodeWithText("Principiante").performScrollTo().performClick()
-        regla.esperar("Tu plan de principiante")
-        regla.tocar("Guardar")
+        regla.esperar("para aprender con seguridad")
+        regla.tocar("Guardar cambios")
         regla.tocar("Hoy")
         regla.esperar("Prensa de piernas")
     }
@@ -173,25 +221,25 @@ class EntrenamientoCompletoTest {
         regla.elegirPlan()
         regla.tocar("Ajustes")
         regla.tocar("Mi plan")
-        regla.esperar("Tu plan de principiante")
+        regla.esperar("para aprender con seguridad")
         regla.onNodeWithText("Intermedio").performScrollTo().performClick()
-        regla.esperar("Tu plan intermedio")
+        regla.esperar("cerca de un año constante")
         regla.esperar("Espalda y tríceps")
         regla.onNodeWithText("Libre").performScrollTo().performClick()
-        regla.esperar("Armar Día 2")
+        regla.esperar("Todavía vacío")
 
         // Arma el segundo día desde el plan, y lo puede cambiar.
-        regla.onNodeWithText("Armar Día 2").performScrollTo().performClick()
+        regla.onNode(hasText("Día 2") and hasText("Armar")).performScrollTo().performClick()
         regla.esperar("Arma tu Día 2")
         regla.onNodeWithText("Pecho").performScrollTo().performClick()
         tocarBoton("Agregar Press de pecho en máquina")
         regla.tocar("Guardar Día 2")
-        regla.esperar("Editar Día 2")
-        regla.onNodeWithText("Editar Día 2").performScrollTo().performClick()
+        regla.esperar("Editar")
+        regla.onNode(hasText("Día 2") and hasText("Editar")).performScrollTo().performClick()
         regla.esperar("Tu Día 2")
         regla.onNodeWithContentDescription("Volver").performClick()
-        regla.esperar("Editar Día 2")
-        regla.tocar("Guardar")
+        regla.esperar("Editar")
+        regla.tocar("Guardar cambios")
         regla.tocar("Hoy")
 
         // El primero está vacío: se arma desde Hoy y queda guardado.
@@ -239,7 +287,6 @@ class EntrenamientoCompletoTest {
         regla.waitUntil(5_000) { regla.onAllNodes(hasContentDescription(dia)).fetchSemanticsNodes().isNotEmpty() }
         regla.waitForIdle()
         regla.onNodeWithContentDescription(dia).performClick()
-        regla.esperar("Lo que hiciste")
         regla.esperar("Ese día no registraste ningún entrenamiento.")
         regla.onNodeWithText("Editar rutina").assertDoesNotExist()
         regla.tocar("Volver a hoy")
@@ -251,7 +298,7 @@ class EntrenamientoCompletoTest {
         regla.waitUntil(5_000) { regla.onAllNodes(hasContentDescription(dia)).fetchSemanticsNodes().isNotEmpty() }
         regla.waitForIdle()
         regla.onNodeWithContentDescription(dia).performClick()
-        regla.esperar("Lo que hiciste")
+        regla.esperar("Ese día no registraste ningún entrenamiento.")
         regla.tocar("Ajustes")
         regla.esperar("Mi plan")
         regla.waitForIdle()
@@ -335,7 +382,7 @@ class EntrenamientoCompletoTest {
         regla.tocarEnHoy("Empezar")
         regla.esperar("Prensa de piernas")
         guardarSerie("Serie 1: 20 kg × 12")
-        regla.tocar("Salir")
+        regla.onNodeWithContentDescription("Volver").performClick()
         regla.esperar("Continuar")
         regla.tocarEnHoy("Editar rutina")
         regla.esperar("Ya tiene series: no se quita")
@@ -354,17 +401,20 @@ class EntrenamientoCompletoTest {
         regla.tocar("Agregar a la rutina de hoy")
         regla.tocarEnHoy("Editar rutina")
         regla.tocarEnHoy("Quitar todos")
+        // La lista se acorta al quitarlos: se toca cuando ya está quieta.
+        esperarSinQuitar("Prensa de piernas")
         regla.tocarEnHoy(hasContentDescription("Quitar Plancha"))
+        esperarSinQuitar("Plancha")
         regla.tocarEnHoy("Listo")
         regla.tocarEnHoy("Empezar")
         regla.esperar("Curl de bíceps con mancuernas")
         guardarSerie("Serie 1: 3 kg × 12")
-        regla.tocar("Terminar")
+        regla.tocarEnMenu("Terminar entrenamiento")
         regla.tocar("Terminar y guardar")
         regla.esperar("¡Lo lograste!")
-        regla.onNodeWithText("Listo").performScrollTo().performClick()
-        regla.esperar("Entrenamiento de hoy completo")
-        regla.tocarEnHoy("Planificar mañana")
+        regla.tocar("Listo")
+        regla.esperar("Completo, 1 de 5 días")
+        regla.tocarEnHoy("Planificar")
         regla.esperar("Piernas y abdomen")
 
         abrirElegir()
@@ -404,30 +454,32 @@ class EntrenamientoCompletoTest {
 
         regla.escribir("kilos", "400")
         guardarSerie("Serie 1: 400 kg × 12")
-        regla.onNodeWithContentDescription("Corregir serie 1", useUnmergedTree = true).performScrollTo().performClick()
+        regla.onNodeWithContentDescription("Serie 1: 400 kg × 12").performScrollTo().performClick()
         regla.esperar("Corrigiendo serie 1")
         regla.escribir("kilos", "40")
         regla.tocar("Guardar cambio")
         regla.esperar("Serie 1: 40 kg × 12")
         ShadowSystemClock.advanceBy(Duration.ofSeconds(1))
         guardarSerie("Serie 2: 40 kg × 12")
-        guardarSerie("¿Haces una serie más?")
-        regla.tocar("No, ir a la lista")
+        guardarSerie("Ya están guardadas")
+        volverALaLista()
         regla.esperar("Completado")
         regla.waitUntil(5_000) { regla.onAllNodesWithText("Serie lista").fetchSemanticsNodes().isEmpty() }
         regla.tocarEnHoy("Prensa de piernas")
         regla.esperar("3 series listas")
 
-        regla.tocar("Terminar")
+        regla.tocarEnMenu("Terminar entrenamiento")
         regla.tocar("Terminar y guardar")
-        bajar("Faltó algo, seguir entrenando")
+        regla.tocar("Seguir entrenando")
 
         // Vuelve a la lista, con lo hecho y lo que falta.
         esperarTarjeta("Ejercicio 2 de 6", "Extensión de piernas")
 
         // En libras cambia lo que se ve, no lo guardado.
         regla.tocar("Ajustes")
+        regla.tocar("Unidad de peso")
         regla.tocar("Libras")
+        regla.waitUntil(5_000) { regla.onAllNodesWithText("Kilos").fetchSemanticsNodes().isEmpty() }
         regla.tocar("Hoy")
         regla.tocarEnHoy("Prensa de piernas")
         regla.esperar("Serie 1: 88 lb × 12")
@@ -443,11 +495,26 @@ class EntrenamientoCompletoTest {
     fun `sin series ofrece descartar`() {
         regla.elegirPlan()
         regla.tocar("Empezar")
-        regla.tocar("Terminar")
+        regla.tocarEnMenu("Terminar entrenamiento")
         regla.esperar("Todavía no registraste ninguna serie")
         regla.tocar("Descartar")
         regla.tocar("Empezar")
         regla.esperar("Serie 1 de 3")
+    }
+
+    private fun ReglaApp.lugarDe(campo: String) =
+        onNode(hasSetTextAction() and hasContentDescription(campo)).fetchSemanticsNode().positionInRoot
+
+    /** En la hoja. Atrás, la pantalla tiene un botón igual. */
+    private fun volverALaLista() {
+        regla.onAllNodesWithText("Volver a la lista").onLast().performClick()
+        regla.waitForIdle()
+    }
+
+    private fun esperarSinQuitar(ejercicio: String) {
+        val boton = hasContentDescription("Quitar $ejercicio")
+        regla.waitUntil(10_000) { regla.onAllNodes(boton).fetchSemanticsNodes().isEmpty() }
+        regla.waitForIdle()
     }
 
     private fun guardarSerie(esperada: String) {

@@ -1,9 +1,11 @@
 package com.step_gym.app.pantallas.ejercicio
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -12,9 +14,11 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -23,10 +27,15 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -37,12 +46,10 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.step_gym.app.R
 import com.step_gym.app.core.LocalUnidad
-import com.step_gym.app.core.diseno.BotonSecundario
+import com.step_gym.app.core.diseno.Bloque
 import com.step_gym.app.core.diseno.ColorAviso
+import com.step_gym.app.core.diseno.FilaBloque
 import com.step_gym.app.core.diseno.Iconos
-import com.step_gym.app.core.diseno.Parrafo
-import com.step_gym.app.core.diseno.Tarjeta
-import com.step_gym.app.core.diseno.Titulo
 import com.step_gym.app.core.diseno.figura.FiguraEjercicio
 import com.step_gym.app.core.nombre
 import com.step_gym.app.core.textoFechaCorta
@@ -60,34 +67,34 @@ fun EjercicioPantalla(
 ) {
     val estado by viewModel.estado.collectAsStateWithLifecycle()
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        estado?.let { Contenido(it, alVolver, alVerEjercicio) }
+        estado?.let { ContenidoEjercicio(it, alVolver, alVerEjercicio) }
     }
 }
 
 @Composable
-private fun Contenido(estado: EjercicioEstado, alVolver: () -> Unit, alVerEjercicio: (String) -> Unit) {
+internal fun ContenidoEjercicio(estado: EjercicioEstado, alVolver: () -> Unit, alVerEjercicio: (String) -> Unit) {
     val esquema = MaterialTheme.colorScheme
     val navegador = LocalUriHandler.current
     val ejercicio = estado.ejercicio
     val dibujo = stringResource(R.string.ejercicio_dibujo, ejercicio.nombre)
-    Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding()) {
+    Column(Modifier.fillMaxSize().statusBarsPadding()) {
+        IconButton(alVolver, Modifier.padding(start = 8.dp).size(48.dp)) {
+            Icon(Iconos.Volver, contentDescription = stringResource(R.string.volver))
+        }
         Column(
             Modifier
-                .fillMaxWidth()
-                .statusBarsPadding()
-                .padding(start = 8.dp, end = 8.dp, bottom = 16.dp),
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+                .navigationBarsPadding()
+                .padding(horizontal = 18.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            IconButton(alVolver, Modifier.size(48.dp)) {
-                Icon(Iconos.Volver, contentDescription = stringResource(R.string.volver))
-            }
             FiguraEjercicio(
                 ejercicio.id,
                 Modifier.fillMaxWidth().height(200.dp).semantics { contentDescription = dibujo },
                 animada = true,
                 musculo = ejercicio.musculos.first(),
             )
-        }
-        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
             Column {
                 Text(
                     ejercicio.nombre,
@@ -98,31 +105,19 @@ private fun Contenido(estado: EjercicioEstado, alVolver: () -> Unit, alVerEjerci
                 val musculos = ejercicio.musculos.map { stringResource(it.nombre) }.joinToString(", ")
                 Text(stringResource(R.string.ejercicio_trabaja, musculos), color = esquema.onSurfaceVariant)
             }
-            Seccion(stringResource(R.string.ejercicio_historial)) { Historial(ejercicio, estado.historial) }
-            estado.nota?.let { Parrafo(stringResource(R.string.nota_tuya, it)) }
-            Seccion(stringResource(R.string.ejercicio_antes)) { Parrafo(ejercicio.ajustes) }
-            Seccion(stringResource(R.string.ejercicio_pasos)) {
-                ejercicio.pasos.forEachIndexed { i, paso ->
-                    Parrafo(stringResource(R.string.ejercicio_paso, i + 1, paso))
-                }
-            }
-            Tarjeta {
+            Pasos(listOf(ejercicio.ajustes) + ejercicio.pasos)
+            estado.nota?.let { Text(stringResource(R.string.nota_tuya, it)) }
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
                     stringResource(R.string.ejercicio_errores),
-                    Modifier.padding(bottom = 6.dp).semantics { heading() },
+                    Modifier.semantics { heading() },
                     color = ColorAviso,
                     style = MaterialTheme.typography.titleMedium,
                 )
-                ejercicio.errores.forEach { Parrafo("• $it", Modifier.padding(top = 4.dp)) }
+                ejercicio.errores.forEach { Text("• $it") }
             }
-            if (estado.alternativas.isNotEmpty()) {
-                Seccion(stringResource(R.string.ejercicio_otra_opcion)) {
-                    estado.alternativas.forEach {
-                        BotonSecundario(it.nombre, { alVerEjercicio(it.id) }, Modifier.fillMaxWidth())
-                    }
-                }
-            }
-            Column {
+            Extras(estado, alVerEjercicio)
+            Column(Modifier.padding(bottom = 18.dp)) {
                 Text(stringResource(R.string.ejercicio_cuidado), fontWeight = FontWeight.Bold)
                 ejercicio.fuentes.forEach { fuente ->
                     // Falla si el teléfono no tiene navegador.
@@ -131,10 +126,77 @@ private fun Contenido(estado: EjercicioEstado, alVolver: () -> Unit, alVerEjerci
                     }
                 }
                 if (ejercicio.revisadoPor == null) {
-                    Parrafo(stringResource(R.string.ejercicio_sin_revisar), color = esquema.onSurfaceVariant)
+                    Text(stringResource(R.string.ejercicio_sin_revisar), color = esquema.onSurfaceVariant)
                 }
             }
         }
+    }
+}
+
+/** El primero es cómo preparar la máquina o el lugar. */
+@Composable
+private fun Pasos(pasos: List<String>) {
+    Bloque {
+        pasos.forEachIndexed { i, paso ->
+            if (i > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            Row(
+                Modifier.fillMaxWidth().padding(vertical = 11.dp).semantics(mergeDescendants = true) {},
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Text(
+                    "${i + 1}",
+                    Modifier.widthIn(min = 16.dp),
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.Bold,
+                )
+                Text(paso, Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+/** Lo que no hace falta frente a la máquina: cada fila se abre al tocarla. */
+@Composable
+private fun Extras(estado: EjercicioEstado, alVerEjercicio: (String) -> Unit) {
+    val ultima = estado.historial.lastOrNull()
+    val opciones = estado.alternativas
+    if (ultima == null && opciones.isEmpty()) return
+    Bloque {
+        if (ultima != null) {
+            FilaAbrible(
+                stringResource(R.string.ejercicio_ultima_vez),
+                textoSeries(ultima.series, estado.ejercicio.medicion),
+            ) { Historial(estado.ejercicio, estado.historial) }
+        }
+        if (ultima != null && opciones.isNotEmpty()) {
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        }
+        val titulo = stringResource(R.string.ejercicio_otra_opcion)
+        if (opciones.size == 1) {
+            FilaBloque(titulo, opciones.first().nombre, Modifier.clickable(role = Role.Button) { alVerEjercicio(opciones.first().id) })
+        } else if (opciones.isNotEmpty()) {
+            val cuantas = "${opciones.size} ${pluralStringResource(R.plurals.resumen_ejercicios, opciones.size)}"
+            FilaAbrible(titulo, cuantas) {
+                opciones.forEach { opcion ->
+                    FilaBloque(opcion.nombre, null, Modifier.clickable(role = Role.Button) { alVerEjercicio(opcion.id) })
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun FilaAbrible(titulo: String, valor: String, contenido: @Composable ColumnScope.() -> Unit) {
+    var abierta by rememberSaveable { mutableStateOf(false) }
+    val accion = stringResource(if (abierta) R.string.ejercicio_ocultar else R.string.ejercicio_mostrar)
+    val tocar = Modifier.clickable(onClickLabel = accion, role = Role.Button) { abierta = !abierta }
+    FilaBloque(titulo, valor, tocar, giro = if (abierta) -90f else 90f)
+    if (abierta) {
+        Column(
+            Modifier.fillMaxWidth().padding(bottom = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            content = contenido,
+        )
     }
 }
 
@@ -142,10 +204,6 @@ private fun Contenido(estado: EjercicioEstado, alVolver: () -> Unit, alVerEjerci
 @Composable
 private fun Historial(ejercicio: Ejercicio, registros: List<Registro>) {
     val esquema = MaterialTheme.colorScheme
-    if (registros.isEmpty()) {
-        Parrafo(stringResource(R.string.ejercicio_sin_historial), color = esquema.onSurfaceVariant)
-        return
-    }
     val unidad = LocalUnidad.current
     val marcas = registros.map { r ->
         if (ejercicio.usaPeso) {
@@ -186,17 +244,5 @@ private fun Historial(ejercicio: Ejercicio, registros: List<Registro>) {
                 textAlign = TextAlign.End,
             )
         }
-    }
-    Text(
-        stringResource(R.string.hoy_ultima_vez, textoSeries(registros.last().series, ejercicio.medicion)),
-        color = esquema.onSurfaceVariant,
-    )
-}
-
-@Composable
-private fun Seccion(titulo: String, contenido: @Composable () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Titulo(titulo)
-        contenido()
     }
 }

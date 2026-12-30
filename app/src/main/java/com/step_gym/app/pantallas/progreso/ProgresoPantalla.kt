@@ -10,16 +10,15 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -28,8 +27,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -38,13 +39,13 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.step_gym.app.R
-import com.step_gym.app.core.diseno.BotonPrincipal
+import com.step_gym.app.core.diseno.Bloque
+import com.step_gym.app.core.diseno.FilaBloque
 import com.step_gym.app.core.diseno.GraficoBarras
 import com.step_gym.app.core.diseno.Iconos
 import com.step_gym.app.core.diseno.PantallaConBarra
-import com.step_gym.app.core.diseno.Parrafo
-import com.step_gym.app.core.diseno.Tarjeta
-import com.step_gym.app.core.diseno.Titulo
+import com.step_gym.app.core.diseno.figura.FiguraEjercicio
+import com.step_gym.app.core.diseno.letraGrande
 import com.step_gym.app.core.privado.rememberIdentidad
 import com.step_gym.app.core.textoPeso
 import com.step_gym.dominio.modelo.Ejercicio
@@ -76,7 +77,7 @@ fun ProgresoPantalla(
                     // El contenido pasa por detrás de la barra, pero lo último queda por encima.
                     .padding(bottom = margen.calculateBottomPadding())
                     .padding(18.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
+                verticalArrangement = Arrangement.spacedBy(24.dp),
             ) {
                 Text(
                     stringResource(R.string.progreso_titulo),
@@ -84,7 +85,8 @@ fun ProgresoPantalla(
                     style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.SemiBold,
                 )
-                BotonPrincipal(stringResource(R.string.progreso_medir), alMedir)
+                SeccionConstancia(actual)
+                SeccionFuerza(actual.avances)
                 SeccionCuerpo(
                     actual,
                     { identidad.confirmar(viewModel::abrirFotos) },
@@ -93,8 +95,6 @@ fun ProgresoPantalla(
                     viewModel::borrarPeso,
                     viewModel::borrarFoto,
                 )
-                SeccionFuerza(actual.avances)
-                SeccionConstancia(actual)
             }
         }
     }
@@ -102,58 +102,79 @@ fun ProgresoPantalla(
 
 @Composable
 internal fun Suave(texto: String, modifier: Modifier = Modifier) =
-    Parrafo(texto, modifier, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+    Text(
+        texto,
+        modifier,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.typography.bodyMedium,
+    )
 
 @Composable
-private fun SeccionFuerza(avances: List<AvanceEjercicio>) {
-    var elegido by rememberSaveable { mutableStateOf<String?>(null) }
+internal fun Encabezado(texto: String, modifier: Modifier = Modifier) = Text(
+    texto,
+    modifier.semantics { heading() },
+    fontWeight = FontWeight.SemiBold,
+    style = MaterialTheme.typography.titleMedium,
+)
+
+/** Un renglón por ejercicio con su marca de ahora. Al tocar uno que ya se repitió, se abre su gráfico. */
+@Composable
+internal fun SeccionFuerza(avances: List<AvanceEjercicio>) {
+    var abierto by rememberSaveable { mutableStateOf<String?>(null) }
     var todos by rememberSaveable { mutableStateOf(false) }
-    Tarjeta {
-        Titulo(stringResource(R.string.progreso_fuerza))
-        val actual = avances.find { it.ejercicio.id == elegido } ?: avances.firstOrNull()
-        if (actual == null) {
-            Parrafo(stringResource(R.string.progreso_sin_fuerza), Modifier.padding(top = 8.dp))
-            return@Tarjeta
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Encabezado(stringResource(R.string.progreso_fuerza))
+        if (avances.isEmpty()) {
+            Suave(stringResource(R.string.progreso_sin_fuerza))
+            return@Column
         }
-        val resumen = textoAvance(actual)
-        Text(actual.ejercicio.nombre, Modifier.padding(top = 8.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(resumen, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
-        if (actual.puntos.size > 1) {
-            GraficoBarras(
-                actual.puntos.takeLast(BARRAS).map { it.peso?.centesimas ?: it.valor },
-                resumen,
-                Modifier.fillMaxWidth().padding(top = 10.dp).height(110.dp),
-            )
-        }
-        val otros = avances.filter { it != actual }
-        otros.take(if (todos) otros.size else POCOS).forEach { otro ->
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .clickable { elegido = otro.ejercicio.id }
-                    .heightIn(min = 48.dp)
-                    .padding(vertical = 6.dp),
-                verticalArrangement = Arrangement.Center,
-            ) {
-                Text(otro.ejercicio.nombre)
-                Suave(textoAvance(otro))
+        Bloque {
+            avances.take(if (todos) avances.size else POCOS).forEachIndexed { i, avance ->
+                if (i > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                val id = avance.ejercicio.id
+                Avance(avance, abierto == id) { abierto = if (abierto == id) null else id }
             }
-        }
-        if (otros.size > POCOS && !todos) {
-            TextButton({ todos = true }) { Text(stringResource(R.string.progreso_ver_todos)) }
+            if (avances.size > POCOS) {
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                FilaBloque(
+                    stringResource(if (todos) R.string.progreso_ver_menos else R.string.progreso_ver_todos),
+                    null,
+                    Modifier.clickable(role = Role.Button) { todos = !todos },
+                    giro = if (todos) -90f else 90f,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
         }
     }
 }
 
 @Composable
-private fun textoAvance(avance: AvanceEjercicio): String {
-    val primero = textoPunto(avance.puntos.first(), avance.ejercicio)
-    if (avance.puntos.size == 1) return stringResource(R.string.progreso_primer_registro, primero)
-    val ultimo = textoPunto(avance.puntos.last(), avance.ejercicio)
-    return if (primero == ultimo) {
-        stringResource(R.string.progreso_sigue_en, ultimo)
-    } else {
-        stringResource(R.string.progreso_de_a, primero, ultimo)
+private fun Avance(avance: AvanceEjercicio, abierto: Boolean, alTocar: () -> Unit) {
+    val ejercicio = avance.ejercicio
+    val seRepitio = avance.puntos.size > 1
+    val primero = textoPunto(avance.puntos.first(), ejercicio)
+    val ultimo = textoPunto(avance.puntos.last(), ejercicio)
+    val cambio = if (primero == ultimo) null else stringResource(R.string.progreso_de_a, primero, ultimo)
+    val accion = stringResource(if (abierto) R.string.ejercicio_ocultar else R.string.ejercicio_mostrar)
+    FilaBloque(
+        ejercicio.nombre,
+        ultimo,
+        if (seRepitio) Modifier.clickable(onClickLabel = accion, role = Role.Button, onClick = alTocar) else Modifier,
+        detalle = cambio,
+        giro = if (!seRepitio) null else if (abierto) -90f else 90f,
+        destacado = true,
+        inicio = {
+            Box(Modifier.size(42.dp).clip(CircleShape).background(MaterialTheme.colorScheme.background)) {
+                FiguraEjercicio(ejercicio.id, Modifier.fillMaxSize().padding(5.dp))
+            }
+        },
+    )
+    if (abierto && seRepitio) {
+        GraficoBarras(
+            avance.puntos.takeLast(BARRAS).map { it.peso?.centesimas ?: it.valor },
+            cambio ?: stringResource(R.string.progreso_sigue_en, ultimo),
+            Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 14.dp).height(110.dp),
+        )
     }
 }
 
@@ -165,15 +186,25 @@ private fun textoPunto(punto: Punto, ejercicio: Ejercicio): String = punto.peso?
 private fun SeccionConstancia(estado: ProgresoEstado) {
     val esquema = MaterialTheme.colorScheme
     val hechos = estado.dias.count { it.entrenado }
-    Tarjeta {
-        Titulo(stringResource(R.string.progreso_constancia))
-        Text(pluralStringResource(R.plurals.progreso_dias, hechos, hechos), Modifier.padding(top = 4.dp))
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        val titulo = stringResource(R.string.progreso_constancia)
+        val dias = pluralStringResource(R.plurals.progreso_dias, hechos, hechos)
+        // Con letra grande no entran uno al lado del otro.
+        if (letraGrande()) {
+            Encabezado(titulo)
+            Suave(dias)
+        } else {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Encabezado(titulo, Modifier.weight(1f))
+                Suave(dias)
+            }
+        }
         if (estado.semanasSeguidas > 1) {
-            Suave(stringResource(R.string.progreso_seguidas, estado.semanasSeguidas))
+            Text(stringResource(R.string.progreso_seguidas, estado.semanasSeguidas), color = esquema.tertiary)
         }
         // El resumen de arriba ya lo dice: leer 28 círculos uno por uno no ayuda.
         Column(
-            Modifier.padding(top = 10.dp).clearAndSetSemantics {},
+            Modifier.padding(top = 4.dp).clearAndSetSemantics {},
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             estado.dias.chunked(7).forEach { semana ->
@@ -198,4 +229,4 @@ private fun SeccionConstancia(estado: ProgresoEstado) {
 }
 
 private const val BARRAS = 8
-private const val POCOS = 4
+private const val POCOS = 3

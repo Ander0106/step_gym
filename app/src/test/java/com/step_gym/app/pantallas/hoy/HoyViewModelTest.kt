@@ -178,6 +178,7 @@ class HoyViewModelTest {
         val terminado = vm.hasta { it.terminadaHoy != null }
         assertTrue(terminado.paradas.isEmpty())
         assertEquals(1, terminado.hechoHoy.single().series)
+        assertEquals(manana.rutina, terminado.sigue?.rutina)
 
         // Llega el día: es la de hoy. Si no va, la espera el siguiente.
         listOf(1L, 2L).forEach { dias ->

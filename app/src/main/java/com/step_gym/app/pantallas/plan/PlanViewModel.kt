@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.step_gym.dominio.contrato.CatalogoRepository
 import com.step_gym.dominio.contrato.PreferenciasRepository
 import com.step_gym.dominio.contrato.SesionRepository
+import com.step_gym.dominio.modelo.Catalogo
 import com.step_gym.dominio.modelo.Grupo
 import com.step_gym.dominio.modelo.ModoPlan
 import com.step_gym.dominio.modelo.Objetivo
@@ -26,19 +27,17 @@ import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-/** [ejercicioId] es el primero de la rutina: su dibujo la representa. Null si todavía está vacía. */
+/** El dibujo del primero de los [grupos] representa al día. */
 data class DiaPlan(
     val rutina: String,
-    val ejercicioId: String?,
+    val grupos: List<Grupo>,
     val ejercicios: Int,
-    val series: Int,
-    /** Solo si la arma la persona. */
-    val libre: DiaLibre? = null,
+    /** Id de la rutina, solo si la arma la persona. */
+    val libre: String? = null,
 )
 
-data class DiaLibre(val id: String, val grupos: List<Grupo>)
-
-data class PlanEstado(val elegido: PlanElegido, val dias: List<DiaPlan>)
+/** [cambio]: lo elegido no es lo que está guardado. */
+data class PlanEstado(val elegido: PlanElegido, val dias: List<DiaPlan>, val cambio: Boolean)
 
 /** Lo comparten la bienvenida y "Mi plan". Nada se guarda hasta confirmar, salvo los días libres que arma. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -67,25 +66,29 @@ class PlanViewModel @Inject constructor(
     }
 
     /** Null mientras carga. */
-    val estado: StateFlow<PlanEstado?> = combine(elegido, sesiones.terminadas, preferencias.propias, ::Triple)
-        .mapLatest { (elegido, terminadas, propias) ->
+    val estado: StateFlow<PlanEstado?> = combine(
+        combine(elegido, preferencias.plan, ::Pair),
+        sesiones.terminadas,
+        preferencias.propias,
+        ::Triple,
+    )
+        .mapLatest { (planes, terminadas, propias) ->
+            val (elegido, anterior) = planes
             val catalogo = catalogo.catalogo()
             val dias = if (elegido.modo == ModoPlan.LIBRE) {
                 // Siempre en el mismo orden, para armarlos.
                 catalogo.plan(elegido.modo, elegido.nivel).rutinas.take(elegido.dias).mapNotNull(catalogo::rutina).map {
-                    val rutina = it.con(propias[it.id].orEmpty(), catalogo)
-                    val grupos = rutina.ids.mapNotNull { id -> catalogo.ejercicio(id)?.grupo }.distinct()
-                    rutina.aDia(DiaLibre(it.id, grupos))
+                    it.con(propias[it.id].orEmpty(), catalogo).aDia(catalogo, libre = it.id)
                 }
             } else {
-                proximasRutinas(catalogo, elegido, terminadas.map { it.rutinaId }).map { it.aDia() }
+                proximasRutinas(catalogo, elegido, terminadas.map { it.rutinaId }).map { it.aDia(catalogo) }
             }
-            PlanEstado(elegido, dias)
+            PlanEstado(elegido, dias, cambio = elegido != anterior)
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    private fun Rutina.aDia(libre: DiaLibre? = null) =
-        DiaPlan(nombre, ids.firstOrNull(), ejercicios.size, ejercicios.sumOf { it.series }, libre)
+    private fun Rutina.aDia(catalogo: Catalogo, libre: String? = null) =
+        DiaPlan(nombre, ids.mapNotNull { catalogo.ejercicio(it)?.grupo }.distinct(), ejercicios.size, libre)
 
     fun elegir(objetivo: Objetivo) {
         guardado[OBJETIVO] = objetivo.name

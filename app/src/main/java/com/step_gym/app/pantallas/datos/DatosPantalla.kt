@@ -3,17 +3,15 @@ package com.step_gym.app.pantallas.datos
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -26,7 +24,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -35,13 +33,11 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.step_gym.app.R
-import com.step_gym.app.core.diseno.BotonPrincipal
+import com.step_gym.app.core.diseno.Bloque
+import com.step_gym.app.core.diseno.Cabecera
 import com.step_gym.app.core.diseno.ColorAviso
+import com.step_gym.app.core.diseno.FilaBloque
 import com.step_gym.app.core.diseno.FilaInterruptor
-import com.step_gym.app.core.diseno.Iconos
-import com.step_gym.app.core.diseno.Parrafo
-import com.step_gym.app.core.diseno.Tarjeta
-import com.step_gym.app.core.diseno.Titulo
 import com.step_gym.app.core.privado.rememberIdentidad
 import kotlinx.coroutines.launch
 
@@ -60,44 +56,29 @@ fun DatosPantalla(alVolver: () -> Unit, alBorrarTodo: () -> Unit, viewModel: Dat
     // Salir a la mitad dejaría el archivo incompleto.
     BackHandler(enabled = trabajando) {}
     Scaffold(
-        topBar = {
-            IconButton(
-                alVolver,
-                Modifier.statusBarsPadding().padding(horizontal = 8.dp).size(48.dp),
-                enabled = !trabajando,
-            ) { Icon(Iconos.Volver, contentDescription = stringResource(R.string.volver)) }
-        },
+        topBar = { Cabecera(stringResource(R.string.datos_titulo), alVolver, activo = !trabajando) },
     ) { margen ->
         Column(
             Modifier.fillMaxSize().padding(margen).verticalScroll(rememberScrollState()).padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Text(
-                stringResource(R.string.datos_titulo),
-                Modifier.semantics { heading() },
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.SemiBold,
-            )
-            Parrafo(stringResource(R.string.datos_donde), color = suave)
-            Tarjeta {
-                Titulo(stringResource(R.string.datos_exportar))
-                Parrafo(stringResource(R.string.datos_exportar_texto), Modifier.padding(top = 6.dp), color = suave)
+            Text(stringResource(R.string.datos_donde), color = suave)
+            Subtitulo(stringResource(R.string.datos_exportar))
+            Bloque {
                 FilaInterruptor(stringResource(R.string.datos_con_fotos), conFotos, { conFotos = it })
-                if (conFotos) {
-                    Parrafo(stringResource(R.string.datos_aviso_fotos), Modifier.padding(bottom = 10.dp), color = ColorAviso)
-                }
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 val elegirLugar = { guardarEn.launch(viewModel.nombreArchivo()) }
-                BotonPrincipal(
+                FilaBloque(
                     stringResource(if (trabajando) R.string.datos_trabajando else R.string.datos_exportar_boton),
-                    {
-                        when {
-                            trabajando -> Unit
-                            conFotos && bloqueadas -> identidad.confirmar(elegirLugar)
-                            else -> elegirLugar()
-                        }
+                    null,
+                    Modifier.clickable(enabled = !trabajando, role = Role.Button) {
+                        if (conFotos && bloqueadas) identidad.confirmar(elegirLugar) else elegirLugar()
                     },
+                    color = MaterialTheme.colorScheme.primary,
                 )
             }
+            if (conFotos) Text(stringResource(R.string.datos_aviso_fotos), color = ColorAviso)
+            Text(stringResource(R.string.datos_exportar_texto), color = suave, style = MaterialTheme.typography.bodyMedium)
             val aviso = when (estado) {
                 EstadoDatos.EXPORTADO -> R.string.datos_exportado
                 EstadoDatos.ERROR_EXPORTAR -> R.string.datos_error_exportar
@@ -105,7 +86,7 @@ fun DatosPantalla(alVolver: () -> Unit, alBorrarTodo: () -> Unit, viewModel: Dat
                 else -> null
             }
             aviso?.let {
-                Parrafo(
+                Text(
                     stringResource(it),
                     Modifier.semantics { liveRegion = LiveRegionMode.Assertive },
                     color = if (estado == EstadoDatos.EXPORTADO) {
@@ -115,12 +96,14 @@ fun DatosPantalla(alVolver: () -> Unit, alBorrarTodo: () -> Unit, viewModel: Dat
                     },
                 )
             }
-            Tarjeta {
-                Titulo(stringResource(R.string.datos_borrar))
-                Parrafo(stringResource(R.string.datos_borrar_texto), Modifier.padding(vertical = 6.dp), color = suave)
-                TextButton({ confirmar = true }, enabled = !trabajando) {
-                    Text(stringResource(R.string.datos_borrar_boton), color = MaterialTheme.colorScheme.error)
-                }
+            Subtitulo(stringResource(R.string.datos_borrar), Modifier.padding(top = 14.dp))
+            Bloque {
+                FilaBloque(
+                    stringResource(R.string.datos_borrar_boton),
+                    null,
+                    Modifier.clickable(enabled = !trabajando, role = Role.Button) { confirmar = true },
+                    color = MaterialTheme.colorScheme.error,
+                )
             }
         }
     }
@@ -128,7 +111,7 @@ fun DatosPantalla(alVolver: () -> Unit, alBorrarTodo: () -> Unit, viewModel: Dat
         AlertDialog(
             onDismissRequest = { confirmar = false },
             title = { Text(stringResource(R.string.datos_confirmar)) },
-            text = { Parrafo(stringResource(R.string.datos_confirmar_texto)) },
+            text = { Text(stringResource(R.string.datos_confirmar_texto)) },
             confirmButton = {
                 TextButton({
                     confirmar = false
@@ -139,3 +122,11 @@ fun DatosPantalla(alVolver: () -> Unit, alBorrarTodo: () -> Unit, viewModel: Dat
         )
     }
 }
+
+@Composable
+private fun Subtitulo(texto: String, modifier: Modifier = Modifier) = Text(
+    texto,
+    modifier.semantics { heading() },
+    fontWeight = FontWeight.SemiBold,
+    style = MaterialTheme.typography.titleMedium,
+)

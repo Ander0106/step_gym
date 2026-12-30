@@ -37,6 +37,14 @@ class SeccionCuerpoTest {
     private var ultimo = ""
 
     @Test
+    fun `sin registros solo invita a agregar el primero`() {
+        mostrar()
+        regla.onNodeWithText("Historial").assertDoesNotExist()
+        regla.onNodeWithText("Agrega tu peso o una foto").performClick()
+        assertEquals("medir", ultimo)
+    }
+
+    @Test
     fun `con una foto deja a la vista el lugar para comparar y el historial`() {
         mostrar(medicion(0, 6240))
         regla.onAllNodesWithText("62,4 kg").assertCountEquals(2)
