@@ -11,7 +11,11 @@ import com.step_gym.dominio.contrato.Reloj
 import com.step_gym.dominio.contrato.SesionRepository
 import com.step_gym.dominio.modelo.Ejercicio
 import com.step_gym.dominio.modelo.MedicionCorporal
+import com.step_gym.dominio.modelo.Objetivo
+import com.step_gym.dominio.modelo.PlanElegido
+import com.step_gym.dominio.reglas.AvanceObjetivo
 import com.step_gym.dominio.reglas.Punto
+import com.step_gym.dominio.reglas.avanceHacia
 import com.step_gym.dominio.reglas.avances
 import com.step_gym.dominio.reglas.lunesDe
 import com.step_gym.dominio.reglas.semanasSeguidas
@@ -29,6 +33,8 @@ import kotlinx.coroutines.launch
 data class AvanceEjercicio(val ejercicio: Ejercicio, val puntos: List<Punto>)
 
 data class ProgresoEstado(
+    val objetivo: Objetivo,
+    val avanceObjetivo: AvanceObjetivo,
     /** Primero los ejercicios que más días se hicieron. */
     val avances: List<AvanceEjercicio>,
     /** De la más antigua a la más reciente. */
@@ -49,7 +55,7 @@ class ProgresoViewModel @Inject constructor(
     sesiones: SesionRepository,
     private val mediciones: MedicionRepository,
     private val catalogo: CatalogoRepository,
-    preferencias: PreferenciasRepository,
+    private val preferencias: PreferenciasRepository,
     private val bloqueo: BloqueoFotos,
     private val reloj: Reloj,
 ) : ViewModel() {
@@ -60,9 +66,17 @@ class ProgresoViewModel @Inject constructor(
         avances.mapNotNull { a -> catalogo.ejercicio(a.ejercicioId)?.let { AvanceEjercicio(it, a.puntos) } }
     }
 
+    private val meta = combine(preferencias.objetivo, preferencias.plan, preferencias.unidad, ::Triple)
+
     /** Null mientras carga. */
     val estado: StateFlow<ProgresoEstado?> =
-        combine(avances, mediciones.mediciones, sesiones.terminadas, proteccion) { avances, medidas, terminadas, proteccion ->
+        combine(
+            avances,
+            mediciones.mediciones,
+            sesiones.terminadas,
+            proteccion,
+            meta,
+        ) { avances, medidas, terminadas, proteccion, (objetivo, plan, unidad) ->
             val (activa, abierta) = proteccion
             val bloqueadas = activa && !abierta
             val hoy = reloj.hoy()
@@ -70,6 +84,15 @@ class ProgresoViewModel @Inject constructor(
             val inicio = lunesDe(hoy).minusWeeks(SEMANAS - 1)
             val conFoto = medidas.filter { it.foto != null }.reversed()
             ProgresoEstado(
+                objetivo = objetivo,
+                avanceObjetivo = avanceHacia(
+                    objetivo,
+                    fechas,
+                    plan?.dias ?: PlanElegido.DIAS_INICIAL,
+                    avances.map { it.puntos },
+                    medidas.mapNotNull { m -> m.peso?.let { m.fecha to it.en(unidad) } },
+                    hoy,
+                ),
                 avances = avances,
                 pesos = medidas.filter { it.peso != null }.map { if (bloqueadas) it.copy(foto = null) else it }.reversed(),
                 fotos = if (bloqueadas) emptyList() else conFoto,
@@ -79,6 +102,10 @@ class ProgresoViewModel @Inject constructor(
                 semanasSeguidas = semanasSeguidas(fechas, hoy),
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    fun elegir(objetivo: Objetivo) {
+        viewModelScope.launch { preferencias.cambiarObjetivo(objetivo) }
+    }
 
     fun abrirFotos() = bloqueo.abrir()
 

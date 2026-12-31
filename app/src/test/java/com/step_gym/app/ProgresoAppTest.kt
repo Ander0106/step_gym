@@ -26,6 +26,19 @@ class ProgresoAppTest {
         regla.elegirPlan()
         regla.tocar("Progreso")
         regla.esperar("Aquí verás cuánto avanzas")
+        // La tarjeta sigue el objetivo elegido, y se cambia ahí mismo.
+        regla.esperar("Esta semana vas 0 de 5 días")
+        regla.onNodeWithContentDescription("Cambiar objetivo").performClick()
+        regla.esperar("Tu rutina sigue igual")
+        regla.tocar("Ganar músculo")
+        regla.esperar("Aún es pronto para comparar")
+        regla.waitForIdle()
+        regla.onNodeWithContentDescription("Cambiar objetivo").performClick()
+        regla.esperar("Tu rutina sigue igual")
+        regla.tocar("Bajar de peso")
+        regla.esperar("Anota tu peso para ver tu avance")
+        regla.activityRule.scenario.recreate()
+        regla.esperar("Anota tu peso para ver tu avance")
         regla.tocarSobreBarra("Agrega tu peso o una foto")
         // Sin un peso anterior no hay de dónde sumar o restar.
         regla.esperar("Toca el número para escribirlo.")
@@ -38,6 +51,7 @@ class ProgresoAppTest {
         regla.escribir("peso en kilos", "62,4")
         regla.tocar("Guardar")
         regla.esperar("62,4 kg")
+        regla.esperar("Anota tu peso otra vez")
 
         // Viene activado. Sin PIN ni huella en el teléfono avisa, y no se puede volver a activar.
         regla.tocar("Ajustes")

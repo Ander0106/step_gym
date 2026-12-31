@@ -74,7 +74,7 @@ Vuelta tras una pausa, niveles, planes, peso corporal y fotos. Tampoco se puede 
 
 | Id | Requisito | Se cumple cuando |
 |---|---|---|
-| R20 | Bienvenida | La primera vez muestra el logo con el nombre y pide objetivo, experiencia, cuidado de la salud y plan. Tocar una respuesta avanza y una línea arriba muestra cuánto falta. Después no vuelve a aparecer |
+| R20 | Bienvenida | La primera vez muestra el logo con el nombre y pide objetivo, experiencia, cuidado de la salud y plan. Tocar una respuesta avanza y una línea arriba muestra cuánto falta. Después no vuelve a aparecer. |
 | R21 | Aviso de salud | Si la persona marca un riesgo, recomienda consultar antes, y se lee antes de seguir. La respuesta no se guarda |
 | R22 | Elegir el plan | Cuerpo completo o un músculo por día, de 2 a 5 días, con vista previa de lo que viene |
 | R23 | Cambiar el plan | Desde Mi plan, en Ajustes, sin perder registros. Nivel, modo y días se eligen igual, con una sola línea de ayuda: la del nivel. "Guardar cambios" aparece solo si lo elegido es distinto de lo guardado |
@@ -89,7 +89,7 @@ Vuelta tras una pausa, niveles, planes, peso corporal y fotos. Tampoco se puede 
 
 | Id | Requisito | Se cumple cuando |
 |---|---|---|
-| R30 | Ver el avance | Progreso muestra primero la constancia de 4 semanas y la fuerza: un renglón por ejercicio con su marca de ahora y, si se repitió, su gráfico al tocarlo. Después, el cuerpo: una fila para agregar peso o foto y, con registros, una sola tarjeta con foto, peso, comparación e historial |
+| R30 | Ver el avance | Después de la tarjeta del objetivo (R59), y empezando por lo que le importa a ese objetivo, Progreso muestra la constancia de 4 semanas y la fuerza: un renglón por ejercicio con su marca de ahora y, si se repitió, su gráfico al tocarlo. Después, el cuerpo: una fila para agregar peso o foto y, con registros, una sola tarjeta con foto, peso, comparación e historial |
 | R31 | Registrar el peso | Se escribe o se mueve de a 0,1 kg, si hay uno anterior del que partir; puede haber varios por día; es opcional y no se juzga el cambio |
 | R32 | Tomar una foto privada | Cámara propia con silueta y temporizador; no aparece en la galería |
 | R33 | Comparar fotos | Dos fotos lado a lado, a elección, cada una con su fecha y peso, y la diferencia entre las dos |
@@ -147,6 +147,7 @@ Recorrido con TalkBack, cámara con letra grande y llegada real del recordatorio
 | R56 | Ver días anteriores | En Hoy los días se deslizan por semanas, o con TalkBack se mueven con las acciones "Semana anterior" y "Semana siguiente", hasta la del primer entrenamiento. Se lee "Hoy" sobre el día actual, y una pastilla de color marca el que se mira. Los días que faltan van apagados; mañana va en negrita y con un punto solo si se planificó. Tocar un día pasado muestra qué músculos se entrenaron y cada ejercicio en un renglón, con su peso y repeticiones, y en qué cambió con la vez anterior si cambió. Al volver a la pantalla siempre queda elegido hoy |
 | R57 | Planificar mañana | En Hoy se toca el día siguiente, o "Planificar" al terminar, junto a lo que toca mañana, y se agrega, quita u ordena sin poder empezar. No cambia lo de hoy. Al llegar ese día es la rutina de hoy, aunque se haya faltado a la anterior; si ese día no entrena, queda para la próxima vez. Al terminar hoy se ve lo hecho, no lo que sigue. Más adelante que mañana no se planifica |
 | R58 | Volver un paso en Hoy | Con el gesto de atrás se cierra la edición y, si se mira otro día, se vuelve a hoy. Solo desde hoy se sale de la app, sin aviso: lo anotado ya está guardado |
+| R59 | Ver si se acerca a su objetivo | Arriba en Progreso, una tarjeta lo dice con una frase y solo con lo anotado. Ponerse en forma: cuántas de las últimas 4 semanas terminadas cumplió los días de su plan; la semana en que empezó no se le reclama. Ganar músculo: en cuántos ejercicios subió de peso en 4 semanas; dice "más fuerte", porque la app no mide músculo. Bajar de peso: diferencia entre promedios semanales. Sin datos dice que es pronto o invita a anotar el peso; si no avanza lo dice sin regañar. Se cambia ahí mismo y no toca la rutina ni los pesos |
 | R46 | Diseño de cristal líquido | Todas las pantallas lo usan, y los textos contrastan en los dos modos y los tres colores |
 
 ## Cambios pedidos por el instructor

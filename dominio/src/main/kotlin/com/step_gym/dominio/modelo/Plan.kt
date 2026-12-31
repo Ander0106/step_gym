@@ -1,6 +1,16 @@
 package com.step_gym.dominio.modelo
 
-enum class Objetivo { PONERME_EN_FORMA, GANAR_MUSCULO, BAJAR_DE_PESO, SENTIRME_MEJOR }
+/** Solo decide qué se mira primero en Progreso. No cambia la rutina. */
+enum class Objetivo {
+    PONERME_EN_FORMA, GANAR_MUSCULO, BAJAR_DE_PESO;
+
+    companion object {
+        val INICIAL = PONERME_EN_FORMA
+
+        /** Antes había otro, que no se podía medir: quien lo eligió pasa al inicial. */
+        fun desde(nombre: String?): Objetivo = entries.find { it.name == nombre } ?: INICIAL
+    }
+}
 
 /** Cuánto entrenó en los últimos meses. */
 enum class Constancia { NADA, A_VECES, SEGUIDO }
@@ -13,7 +23,6 @@ data class Plan(val nivel: Int, val modo: ModoPlan, val rutinas: List<String>)
 
 /** Lo que la persona eligió. Se puede cambiar cuando quiera sin tocar su historial. */
 data class PlanElegido(
-    val objetivo: Objetivo,
     val modo: ModoPlan,
     val dias: Int,
     val nivel: Int = PRINCIPIANTE,

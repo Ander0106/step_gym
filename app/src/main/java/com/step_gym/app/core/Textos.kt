@@ -8,6 +8,7 @@ import androidx.compose.ui.res.stringResource
 import com.step_gym.app.R
 import com.step_gym.dominio.modelo.Medicion
 import com.step_gym.dominio.modelo.Musculo
+import com.step_gym.dominio.modelo.Objetivo
 import com.step_gym.dominio.modelo.Peso
 import com.step_gym.dominio.modelo.Serie
 import com.step_gym.dominio.modelo.UnidadPeso
@@ -30,6 +31,13 @@ fun textoHora(ahora: Long): String = Instant.ofEpochMilli(ahora).atZone(ZoneId.s
 fun textoFecha(fecha: LocalDate): String = fecha.format(FECHA)
 
 fun textoFechaCorta(fecha: LocalDate): String = fecha.format(FECHA_CORTA)
+
+val Objetivo.nombre: Int
+    @StringRes get() = when (this) {
+        Objetivo.PONERME_EN_FORMA -> R.string.objetivo_forma
+        Objetivo.GANAR_MUSCULO -> R.string.objetivo_musculo
+        Objetivo.BAJAR_DE_PESO -> R.string.objetivo_peso
+    }
 
 /** Unidad elegida en Ajustes. Lo guardado no se convierte: solo cambia cómo se muestra. */
 val LocalUnidad = staticCompositionLocalOf { UnidadPeso.INICIAL }

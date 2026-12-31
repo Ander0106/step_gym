@@ -5,7 +5,6 @@ import com.step_gym.dominio.modelo.EjercicioRutina
 import com.step_gym.dominio.modelo.ModoPlan
 import com.step_gym.dominio.modelo.ModoPlan.CUERPO_COMPLETO
 import com.step_gym.dominio.modelo.ModoPlan.POR_MUSCULO
-import com.step_gym.dominio.modelo.Objetivo
 import com.step_gym.dominio.modelo.Plan
 import com.step_gym.dominio.modelo.PlanElegido
 import com.step_gym.dominio.modelo.Rutina
@@ -93,5 +92,5 @@ class PlanesTest {
     private fun proximas(modo: ModoPlan, dias: Int, vararg hechas: String) =
         proximasRutinas(catalogo, elegido(modo, dias), hechas.toList()).map { it.id }
 
-    private fun elegido(modo: ModoPlan, dias: Int) = PlanElegido(Objetivo.PONERME_EN_FORMA, modo, dias)
+    private fun elegido(modo: ModoPlan, dias: Int) = PlanElegido(modo, dias)
 }

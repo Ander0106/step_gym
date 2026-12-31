@@ -17,7 +17,7 @@ Rutas en `app/src/main/java/com/step_gym/app/Navegacion.kt`; cada vista está en
 | Elegir ejercicios | `elegir` | Suma ejercicios de cualquier músculo a la rutina de hoy, o arma un día del modo Libre |
 | Bienvenida | `plan` (`InicioPantalla`) | Objetivo, experiencia, salud y plan. Solo la primera vez |
 | Mi plan | `plan` (`PlanPantalla`) | Nivel (principiante, en progreso, intermedio), modo y días; en Libre, armar cada día |
-| Progreso | `progreso` | Constancia, fuerza por ejercicio y cuerpo |
+| Progreso | `progreso` | Tarjeta del objetivo, constancia, fuerza por ejercicio y cuerpo |
 | Medir | `medir` | Peso corporal y foto privada con cámara propia |
 | Ajustes | `ajustes` | Tres grupos de filas con su valor actual: entrenamiento, apariencia y privacidad. Descanso, unidad y modo se eligen en una hoja desde abajo |
 | Color, Recordatorio | `ajustes` | Una pantalla cada uno |

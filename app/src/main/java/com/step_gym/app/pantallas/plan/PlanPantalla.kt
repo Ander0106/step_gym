@@ -39,7 +39,6 @@ import com.step_gym.app.core.diseno.Segmentos
 import com.step_gym.app.core.diseno.figura.FiguraMusculo
 import com.step_gym.app.pantallas.elegir.nombresDe
 import com.step_gym.dominio.modelo.ModoPlan
-import com.step_gym.dominio.modelo.Objetivo
 import com.step_gym.dominio.modelo.PlanElegido
 
 @Composable
@@ -95,15 +94,12 @@ internal fun PlanContenido(
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
             if (bienvenida) {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(
-                        stringResource(elegido.titulo),
-                        Modifier.semantics { heading() },
-                        style = MaterialTheme.typography.headlineMedium,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                    Text(stringResource(elegido.objetivo.consejo), color = suave)
-                }
+                Text(
+                    stringResource(elegido.titulo),
+                    Modifier.semantics { heading() },
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.SemiBold,
+                )
             }
             Seccion(stringResource(R.string.plan_nivel)) {
                 Segmentos(
@@ -205,12 +201,4 @@ private val ModoPlan.nombre: Int
         ModoPlan.POR_MUSCULO -> R.string.plan_por_musculo
         ModoPlan.GRUPOS -> R.string.plan_grupos
         ModoPlan.LIBRE -> R.string.plan_libre
-    }
-
-private val Objetivo.consejo: Int
-    get() = when (this) {
-        Objetivo.PONERME_EN_FORMA -> R.string.consejo_forma
-        Objetivo.GANAR_MUSCULO -> R.string.consejo_musculo
-        Objetivo.BAJAR_DE_PESO -> R.string.consejo_peso
-        Objetivo.SENTIRME_MEJOR -> R.string.consejo_mejor
     }

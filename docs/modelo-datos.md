@@ -85,7 +85,7 @@ LIMIT :limite;   -- 1 la última vez, 2 la sugerencia, 6 el historial
 
 ## Plan elegido (etapa 3)
 
-Objetivo, nivel, modo y días son preferencias y van en DataStore, sin tabla. La próxima rutina no se guarda: se calcula con el `rutina_id` de la última sesión terminada que pertenece al plan o que trabajó la zona que tocaba. También se guarda desde cuántas sesiones se puede volver a proponer el nivel 2. Los planes están en `catalogo.json`, por nivel y modo.
+Objetivo, nivel, modo y días son preferencias y van en DataStore, sin tabla. El objetivo solo se usa en Progreso. La próxima rutina no se guarda: se calcula con el `rutina_id` de la última sesión terminada que pertenece al plan o que trabajó la zona que tocaba. También se guarda desde cuántas sesiones se puede volver a proponer el nivel 2. Los planes están en `catalogo.json`, por nivel y modo.
 
 ## Cambios de la etapa 4 (versión 3 de la base)
 

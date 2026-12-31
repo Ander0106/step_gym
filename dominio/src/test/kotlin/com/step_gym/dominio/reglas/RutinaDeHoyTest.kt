@@ -8,7 +8,6 @@ import com.step_gym.dominio.modelo.Equipo
 import com.step_gym.dominio.modelo.Medicion
 import com.step_gym.dominio.modelo.ModoPlan
 import com.step_gym.dominio.modelo.Musculo
-import com.step_gym.dominio.modelo.Objetivo
 import com.step_gym.dominio.modelo.Plan
 import com.step_gym.dominio.modelo.PlanElegido
 import com.step_gym.dominio.modelo.Rutina
@@ -22,7 +21,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-private val PLAN = PlanElegido(Objetivo.PONERME_EN_FORMA, ModoPlan.POR_MUSCULO, 5)
+private val PLAN = PlanElegido(ModoPlan.POR_MUSCULO, 5)
 
 class RutinaDeHoyTest {
     private val ejercicios = listOf(

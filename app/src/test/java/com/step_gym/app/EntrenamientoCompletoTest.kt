@@ -172,7 +172,6 @@ class EntrenamientoCompletoTest {
         regla.responder("Entendido, continuar")
         regla.esperar("Paso 4 de 4")
         ShadowSystemClock.advanceBy(Duration.ofSeconds(1))
-        regla.esperar("Para ganar músculo")
         regla.esperar("Cuerpo completo A")
         regla.esperar("6 ejercicios")
         regla.tocar("Empezar mi plan")

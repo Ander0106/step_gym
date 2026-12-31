@@ -48,7 +48,6 @@ class PlanViewModel @Inject constructor(
     private val sesiones: SesionRepository,
     private val guardado: SavedStateHandle,
 ) : ViewModel() {
-    private val objetivo = guardado.getStateFlow<String?>(OBJETIVO, null)
     private val modo = guardado.getStateFlow<String?>(MODO, null)
     private val dias = guardado.getStateFlow<Int?>(DIAS, null)
 
@@ -56,9 +55,8 @@ class PlanViewModel @Inject constructor(
     private val nivel = guardado.getStateFlow<String?>(NIVEL, null)
     private var guardando = false
 
-    private val elegido = combine(preferencias.plan, objetivo, modo, dias, nivel) { plan, objetivo, modo, dias, nivel ->
+    private val elegido = combine(preferencias.plan, modo, dias, nivel) { plan, modo, dias, nivel ->
         PlanElegido(
-            objetivo = objetivo?.let(Objetivo::valueOf) ?: plan?.objetivo ?: Objetivo.PONERME_EN_FORMA,
             modo = modo?.let(ModoPlan::valueOf) ?: plan?.modo ?: ModoPlan.CUERPO_COMPLETO,
             dias = dias ?: plan?.dias ?: PlanElegido.DIAS_INICIAL,
             nivel = nivel?.toIntOrNull()?.takeIf { it in PlanElegido.NIVELES } ?: plan?.nivel ?: PlanElegido.PRINCIPIANTE,
@@ -90,8 +88,9 @@ class PlanViewModel @Inject constructor(
     private fun Rutina.aDia(catalogo: Catalogo, libre: String? = null) =
         DiaPlan(nombre, ids.mapNotNull { catalogo.ejercicio(it)?.grupo }.distinct(), ejercicios.size, libre)
 
+    /** Se guarda enseguida: no es parte del plan. */
     fun elegir(objetivo: Objetivo) {
-        guardado[OBJETIVO] = objetivo.name
+        viewModelScope.launch { preferencias.cambiarObjetivo(objetivo) }
     }
 
     fun elegir(modo: ModoPlan) {
@@ -127,7 +126,6 @@ class PlanViewModel @Inject constructor(
 
     companion object {
         const val NIVEL = "nivel"
-        private const val OBJETIVO = "objetivo"
         private const val MODO = "modo"
         private const val DIAS = "dias"
     }

@@ -41,13 +41,14 @@ class PreferenciasDataStoreRepository @Inject constructor(
 
     override val unidad: Flow<UnidadPeso> = datos.map { UnidadPeso.desde(it[UNIDAD]) }.distinctUntilChanged()
 
+    override val objetivo: Flow<Objetivo> = datos.map { Objetivo.desde(it[OBJETIVO]) }.distinctUntilChanged()
+
     override val plan: Flow<PlanElegido?> = datos.map { p ->
         val modo = ModoPlan.entries.find { it.name == p[MODO] }
-        val objetivo = Objetivo.entries.find { it.name == p[OBJETIVO] }
         val dias = p[DIAS]?.takeIf { it in PlanElegido.DIAS }
         // Los planes guardados antes de que hubiera niveles son de principiante.
         val nivel = p[NIVEL]?.takeIf { it in PlanElegido.NIVELES } ?: PlanElegido.PRINCIPIANTE
-        if (modo == null || objetivo == null || dias == null) null else PlanElegido(objetivo, modo, dias, nivel).valido()
+        if (modo == null || dias == null) null else PlanElegido(modo, dias, nivel).valido()
     }.distinctUntilChanged()
 
     override val proponerNivelDesde: Flow<Int> = datos.map { it[PROPONER_DESDE] ?: 0 }.distinctUntilChanged()
@@ -125,9 +126,12 @@ class PreferenciasDataStoreRepository @Inject constructor(
         almacen.edit { it[UNIDAD] = unidad.name }
     }
 
+    override suspend fun cambiarObjetivo(objetivo: Objetivo) {
+        almacen.edit { it[OBJETIVO] = objetivo.name }
+    }
+
     override suspend fun elegirPlan(plan: PlanElegido) {
         almacen.edit {
-            it[OBJETIVO] = plan.objetivo.name
             it[MODO] = plan.modo.name
             it[DIAS] = plan.dias
             it[NIVEL] = plan.nivel

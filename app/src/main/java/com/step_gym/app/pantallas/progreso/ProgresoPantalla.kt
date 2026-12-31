@@ -22,6 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -49,10 +50,13 @@ import com.step_gym.app.core.diseno.letraGrande
 import com.step_gym.app.core.privado.rememberIdentidad
 import com.step_gym.app.core.textoPeso
 import com.step_gym.dominio.modelo.Ejercicio
+import com.step_gym.dominio.modelo.Objetivo
 import com.step_gym.dominio.reglas.Punto
 import com.step_gym.dominio.reglas.avances
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+
+private enum class Parte { CONSTANCIA, FUERZA, CUERPO }
 
 @Composable
 fun ProgresoPantalla(
@@ -85,16 +89,29 @@ fun ProgresoPantalla(
                     style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.SemiBold,
                 )
-                SeccionConstancia(actual)
-                SeccionFuerza(actual.avances)
-                SeccionCuerpo(
-                    actual,
-                    { identidad.confirmar(viewModel::abrirFotos) },
-                    viewModel::ocultarFotos.takeIf { identidad.disponible() },
-                    alMedir,
-                    viewModel::borrarPeso,
-                    viewModel::borrarFoto,
-                )
+                SeccionObjetivo(actual.objetivo, actual.avanceObjetivo, viewModel::elegir, alMedir)
+                // Primero lo que importa para su objetivo.
+                val orden = when (actual.objetivo) {
+                    Objetivo.PONERME_EN_FORMA -> listOf(Parte.CONSTANCIA, Parte.FUERZA, Parte.CUERPO)
+                    Objetivo.GANAR_MUSCULO -> listOf(Parte.FUERZA, Parte.CONSTANCIA, Parte.CUERPO)
+                    Objetivo.BAJAR_DE_PESO -> listOf(Parte.CUERPO, Parte.CONSTANCIA, Parte.FUERZA)
+                }
+                orden.forEach { parte ->
+                    key(parte) {
+                        when (parte) {
+                            Parte.CONSTANCIA -> SeccionConstancia(actual)
+                            Parte.FUERZA -> SeccionFuerza(actual.avances)
+                            Parte.CUERPO -> SeccionCuerpo(
+                                actual,
+                                { identidad.confirmar(viewModel::abrirFotos) },
+                                viewModel::ocultarFotos.takeIf { identidad.disponible() },
+                                alMedir,
+                                viewModel::borrarPeso,
+                                viewModel::borrarFoto,
+                            )
+                        }
+                    }
+                }
             }
         }
     }

@@ -119,10 +119,6 @@
     <string name="inicio_objetivo">¿Qué te gustaría lograr?</string>
     <string name="inicio_paso">Paso %1$d de %2$d</string>
     <string name="inicio_empezar">Empezar mi plan</string>
-    <string name="objetivo_forma">Ponerme en forma</string>
-    <string name="objetivo_musculo">Ganar músculo</string>
-    <string name="objetivo_peso">Bajar de peso</string>
-    <string name="objetivo_mejor">Sentirme mejor</string>
     <string name="salud_pregunta">¿Te pasa algo de esto?</string>
     <string name="salud_1">Problemas del corazón, presión alta o diabetes</string>
     <string name="salud_2">Dolor en el pecho, mareos o falta de aire al moverte</string>
@@ -135,7 +131,7 @@
     <string name="salud_consulta_texto">Pregúntale qué ejercicios puedes hacer antes de tu primer entrenamiento. Cuando empieces, usa pesos ligeros y descansa más entre series: puedes cambiar el descanso en Ajustes.</string>
     <string name="salud_no_reemplaza">Step_Gym no reemplaza a un médico ni a un entrenador. Tu respuesta no se guarda.</string>
     <string name="plan_titulo">Tu plan de principiante</string>
-    <string name="experiencia_titulo">¿Cuánto entrenaste en los últimos meses?</string>
+    <string name="experiencia_titulo">¿Cuánto entrenas?</string>
     <string name="experiencia_nada">Nada todavía</string>
     <string name="experiencia_nada_detalle">O lo dejé hace mucho</string>
     <string name="experiencia_a_veces">A veces</string>
@@ -178,10 +174,6 @@
     <string name="plan_guardar">Guardar cambios</string>
     <string name="plan_se_puede_cambiar">Puedes cambiarlo cuando quieras en Ajustes, sin perder tus registros.</string>
     <string name="plan_sin_revisar">Un entrenador todavía no revisó este plan.</string>
-    <string name="consejo_forma">Para ponerte en forma, lo que más cuenta es venir seguido.</string>
-    <string name="consejo_musculo">Para ganar músculo, sube el peso de a poco cuando la app te lo sugiera.</string>
-    <string name="consejo_peso">La fuerza ayuda a cuidar tu músculo mientras bajas de peso. La comida también cuenta.</string>
-    <string name="consejo_mejor">Para sentirte mejor, elige pesos cómodos y ve a tu ritmo.</string>
 
     <string name="entreno_posicion">Ejercicio %1$d de %2$d</string>
     <string name="entreno_serie">Serie %1$d de %2$d</string>
@@ -396,6 +388,50 @@
     <string name="progreso_peso">Peso corporal</string>
     <string name="progreso_peso_igual">Igual que el %1$s</string>
     <string name="progreso_peso_cambio">%1$s desde el %2$s</string>
+    <string name="objetivo_forma">Ponerme en forma</string>
+    <string name="objetivo_musculo">Ganar músculo</string>
+    <string name="objetivo_peso">Bajar de peso</string>
+    <string name="objetivo_tuyo">Tu objetivo:</string>
+    <string name="objetivo_cambiar">Cambiar</string>
+    <string name="objetivo_cambiar_leer">Cambiar objetivo</string>
+    <string name="objetivo_cambiar_ayuda">Cambia lo que ves primero en Progreso. Tu rutina sigue igual.</string>
+    <plurals name="objetivo_cumplidas">
+        <item quantity="one">Cumpliste tu última semana</item>
+        <item quantity="many">Cumpliste %1$d de tus últimas %2$d semanas</item>
+        <item quantity="other">Cumpliste %1$d de tus últimas %2$d semanas</item>
+    </plurals>
+    <string name="objetivo_dias">%1$d de %2$d</string>
+    <string name="objetivo_esta_semana">Esta semana vas %1$d de %2$d días</string>
+    <string name="objetivo_semana_en_curso">Al terminarla verás si cumpliste tu plan.</string>
+    <string name="objetivo_sin_cumplir">Todavía no completas los días de tu plan</string>
+    <string name="objetivo_plan_alto">Tu plan es de %1$d días por semana. Si es mucho, puedes bajarlo en Mi plan.</string>
+    <string name="objetivo_pronto">Aún es pronto para comparar</string>
+    <string name="objetivo_pronto_fuerza">Cuando repitas tus ejercicios verás si subes de peso.</string>
+    <plurals name="objetivo_mas_fuerte">
+        <item quantity="one">Estás más fuerte: subiste de peso en %1$d ejercicio</item>
+        <item quantity="many">Estás más fuerte: subiste de peso en %1$d de %2$d ejercicios</item>
+        <item quantity="other">Estás más fuerte: subiste de peso en %1$d de %2$d ejercicios</item>
+    </plurals>
+    <string name="objetivo_periodo">En las últimas 4 semanas.</string>
+    <string name="objetivo_sin_subir">Todavía no subes de peso</string>
+    <string name="objetivo_sin_subir_texto">La app te avisa cuándo probar con más. No hay apuro.</string>
+    <string name="objetivo_sin_peso">Anota tu peso para ver tu avance</string>
+    <string name="objetivo_anotar_peso">Anotar mi peso</string>
+    <string name="objetivo_una_vez">Una vez por semana basta.</string>
+    <string name="objetivo_pronto_peso">Anota tu peso otra vez la próxima semana.</string>
+    <plurals name="objetivo_bajaste">
+        <item quantity="one">Bajaste %1$s en %2$d semana</item>
+        <item quantity="many">Bajaste %1$s en %2$d semanas</item>
+        <item quantity="other">Bajaste %1$s en %2$d semanas</item>
+    </plurals>
+    <plurals name="objetivo_subiste">
+        <item quantity="one">Subiste %1$s en %2$d semana</item>
+        <item quantity="many">Subiste %1$s en %2$d semanas</item>
+        <item quantity="other">Subiste %1$s en %2$d semanas</item>
+    </plurals>
+    <string name="objetivo_peso_igual">Tu peso se mantiene</string>
+    <string name="objetivo_promedio">Promedio de cada semana.</string>
+    <string name="objetivo_peso_varia">El peso varía por muchas cosas. Sigue anotando una vez por semana.</string>
     <string name="progreso_constancia">Constancia</string>
     <string name="progreso_seguidas">Llevas %1$d semanas seguidas</string>
     <string name="bloqueo_titulo">Tus fotos están protegidas</string>

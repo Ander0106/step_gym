@@ -3,6 +3,7 @@ package com.step_gym.dominio.contrato
 import com.step_gym.dominio.modelo.ColorApp
 import com.step_gym.dominio.modelo.EdicionRutina
 import com.step_gym.dominio.modelo.ModoApp
+import com.step_gym.dominio.modelo.Objetivo
 import com.step_gym.dominio.modelo.PlanElegido
 import com.step_gym.dominio.modelo.Recordatorio
 import com.step_gym.dominio.modelo.RutinaPlanificada
@@ -13,6 +14,8 @@ interface PreferenciasRepository {
     val color: Flow<ColorApp>
     val modo: Flow<ModoApp>
     val unidad: Flow<UnidadPeso>
+
+    val objetivo: Flow<Objetivo>
 
     /** Null si todavía no eligió un plan. */
     val plan: Flow<PlanElegido?>
@@ -40,6 +43,7 @@ interface PreferenciasRepository {
     suspend fun cambiarColor(color: ColorApp)
     suspend fun cambiarModo(modo: ModoApp)
     suspend fun cambiarUnidad(unidad: UnidadPeso)
+    suspend fun cambiarObjetivo(objetivo: Objetivo)
     suspend fun elegirPlan(plan: PlanElegido)
     suspend fun editarRutina(edicion: EdicionRutina?)
 

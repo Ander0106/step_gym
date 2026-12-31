@@ -19,8 +19,10 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.step_gym.app.core.diseno.Step_GymTheme
 import com.step_gym.app.core.textoFecha
 import com.step_gym.dominio.modelo.MedicionCorporal
+import com.step_gym.dominio.modelo.Objetivo
 import com.step_gym.dominio.modelo.Peso
 import com.step_gym.dominio.modelo.UnidadPeso
+import com.step_gym.dominio.reglas.AvanceObjetivo
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -129,6 +131,8 @@ class SeccionCuerpoTest {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 SeccionCuerpo(
                     ProgresoEstado(
+                        objetivo = Objetivo.INICIAL,
+                        avanceObjetivo = AvanceObjetivo.Fuerza(0, 0),
                         avances = emptyList(),
                         pesos = medidas.filter { it.peso != null },
                         fotos = if (bloqueadas) emptyList() else medidas.toList(),

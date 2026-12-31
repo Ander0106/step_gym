@@ -12,6 +12,7 @@ import com.step_gym.dominio.modelo.Equipo
 import com.step_gym.dominio.modelo.Medicion
 import com.step_gym.dominio.modelo.ModoApp
 import com.step_gym.dominio.modelo.Musculo
+import com.step_gym.dominio.modelo.Objetivo
 import com.step_gym.dominio.modelo.PlanElegido
 import com.step_gym.dominio.modelo.Recordatorio
 import com.step_gym.dominio.modelo.RutinaPlanificada
@@ -54,6 +55,7 @@ class PreferenciasFalsas : PreferenciasRepository {
     override val color = MutableStateFlow(ColorApp.INICIAL)
     override val modo = MutableStateFlow(ModoApp.INICIAL)
     override val unidad = MutableStateFlow(UnidadPeso.INICIAL)
+    override val objetivo = MutableStateFlow(Objetivo.INICIAL)
     override val plan = MutableStateFlow<PlanElegido?>(null)
     override val proponerNivelDesde = MutableStateFlow(0)
     override val bloquearFotos = MutableStateFlow(false)
@@ -84,6 +86,10 @@ class PreferenciasFalsas : PreferenciasRepository {
 
     override suspend fun cambiarUnidad(unidad: UnidadPeso) {
         this.unidad.value = unidad
+    }
+
+    override suspend fun cambiarObjetivo(objetivo: Objetivo) {
+        this.objetivo.value = objetivo
     }
 
     override suspend fun elegirPlan(plan: PlanElegido) {

@@ -64,6 +64,7 @@ import com.step_gym.app.core.diseno.Opciones
 import com.step_gym.app.core.diseno.Tarjeta
 import com.step_gym.app.core.diseno.cristalOpcion
 import com.step_gym.app.core.diseno.figura.FiguraCelebrando
+import com.step_gym.app.core.nombre
 import com.step_gym.dominio.modelo.Constancia
 import com.step_gym.dominio.modelo.Objetivo
 import com.step_gym.dominio.reglas.nivelInicial
@@ -327,11 +328,3 @@ private fun TituloPaso(texto: String) {
 }
 
 private const val ESPERA_PASO = 400L
-
-private val Objetivo.nombre: Int
-    get() = when (this) {
-        Objetivo.PONERME_EN_FORMA -> R.string.objetivo_forma
-        Objetivo.GANAR_MUSCULO -> R.string.objetivo_musculo
-        Objetivo.BAJAR_DE_PESO -> R.string.objetivo_peso
-        Objetivo.SENTIRME_MEJOR -> R.string.objetivo_mejor
-    }

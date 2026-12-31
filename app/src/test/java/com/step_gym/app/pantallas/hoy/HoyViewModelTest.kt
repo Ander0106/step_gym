@@ -11,7 +11,6 @@ import com.step_gym.app.datos.catalogo.CatalogoAssetsRepository
 import com.step_gym.app.datos.db.StepGymDatabase
 import com.step_gym.app.datos.repositorio.SesionRoomRepository
 import com.step_gym.dominio.modelo.ModoPlan
-import com.step_gym.dominio.modelo.Objetivo
 import com.step_gym.dominio.modelo.Peso
 import com.step_gym.dominio.modelo.PlanElegido
 import com.step_gym.dominio.modelo.UnidadPeso
@@ -53,7 +52,7 @@ class HoyViewModelTest {
         base = Room.inMemoryDatabaseBuilder(app, StepGymDatabase::class.java).build()
         catalogo = CatalogoAssetsRepository(app)
         repo = SesionRoomRepository(base.sesionDao(), catalogo, reloj)
-        preferencias.plan.value = PlanElegido(Objetivo.PONERME_EN_FORMA, ModoPlan.POR_MUSCULO, 5)
+        preferencias.plan.value = PlanElegido(ModoPlan.POR_MUSCULO, 5)
     }
 
     @After
@@ -227,7 +226,7 @@ class HoyViewModelTest {
 
     @Test
     fun `en el modo libre se arma manana y queda guardado`() = runBlocking {
-        val plan = PlanElegido(Objetivo.PONERME_EN_FORMA, ModoPlan.LIBRE, 3, PlanElegido.INTERMEDIO)
+        val plan = PlanElegido(ModoPlan.LIBRE, 3, PlanElegido.INTERMEDIO)
         preferencias.plan.value = plan
         val editor = EditorRutina(repo, catalogo, preferencias, reloj)
         val dias = catalogo.catalogo().plan(ModoPlan.LIBRE, PlanElegido.INTERMEDIO).rutinas
