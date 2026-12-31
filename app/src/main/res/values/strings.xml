@@ -85,6 +85,24 @@
     <string name="elegir_marca">Hoy</string>
     <string name="elegir_verde">En verde, lo que ya está en tu rutina.</string>
     <string name="elegir_ejercicios">Ejercicios de %1$s</string>
+    <string name="equipo_barra">Barra</string>
+    <string name="equipo_mancuernas">Mancuernas</string>
+    <string name="equipo_poleas">Poleas</string>
+    <string name="equipo_maquinas">Máquinas</string>
+    <string name="equipo_ninguno">Sin equipo</string>
+    <plurals name="elegir_en_grupo">
+        <item quantity="one">%1$d ejercicio</item>
+        <item quantity="other">%1$d ejercicios</item>
+    </plurals>
+    <string name="elegir_grupo_rutina">%1$d en tu rutina</string>
+    <plurals name="elegir_grupo_elegidos">
+        <item quantity="one">%1$d elegido</item>
+        <item quantity="other">%1$d elegidos</item>
+    </plurals>
+    <string name="elegir_grupo_abrir">ver los ejercicios</string>
+    <string name="elegir_grupo_cerrar">ocultar los ejercicios</string>
+    <string name="elegir_grupo_abierto">Abierto</string>
+    <string name="elegir_grupo_cerrado">Cerrado</string>
     <string name="elegir_elegidos">Vas a agregar</string>
     <string name="elegir_ayuda">Toca + en los ejercicios que quieras sumar.</string>
     <string name="elegir_agregar_hoy">Agregar a la rutina de hoy</string>

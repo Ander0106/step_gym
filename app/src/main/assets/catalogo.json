@@ -3,6 +3,7 @@
     {
       "id": "prensa_piernas",
       "nombre": "Prensa de piernas",
+      "corto": "prensa",
       "nivelMinimo": 1,
       "musculos": [
         "CUADRICEPS",
@@ -37,6 +38,7 @@
     {
       "id": "extension_piernas",
       "nombre": "Extensión de piernas",
+      "corto": "extensión",
       "nivelMinimo": 1,
       "musculos": [
         "CUADRICEPS"
@@ -69,6 +71,7 @@
     {
       "id": "curl_femoral_sentado",
       "nombre": "Curl femoral sentado",
+      "corto": "curl sentado",
       "nivelMinimo": 1,
       "musculos": [
         "FEMORALES"
@@ -103,6 +106,7 @@
     {
       "id": "elevacion_talones",
       "nombre": "Elevación de talones",
+      "corto": "parado",
       "nivelMinimo": 1,
       "musculos": [
         "PANTORRILLAS"
@@ -135,6 +139,7 @@
     {
       "id": "plancha",
       "nombre": "Plancha",
+      "corto": "plancha",
       "nivelMinimo": 1,
       "musculos": [
         "ABDOMEN"
@@ -168,6 +173,7 @@
     {
       "id": "sentadilla_mancuerna",
       "nombre": "Sentadilla con mancuerna",
+      "corto": "sentadilla",
       "nivelMinimo": 1,
       "musculos": [
         "CUADRICEPS",
@@ -201,6 +207,7 @@
     {
       "id": "subida_cajon",
       "nombre": "Subida al cajón",
+      "corto": "subida al cajón",
       "nivelMinimo": 1,
       "musculos": [
         "CUADRICEPS",
@@ -234,6 +241,7 @@
     {
       "id": "peso_muerto_rumano",
       "nombre": "Peso muerto rumano",
+      "corto": "peso muerto",
       "nivelMinimo": 1,
       "musculos": [
         "FEMORALES"
@@ -266,6 +274,7 @@
     {
       "id": "bicho_muerto",
       "nombre": "Bicho muerto",
+      "corto": "bicho muerto",
       "nivelMinimo": 1,
       "musculos": [
         "ABDOMEN"
@@ -299,6 +308,7 @@
     {
       "id": "press_pecho_maquina",
       "nombre": "Press de pecho en máquina",
+      "corto": "press",
       "nivelMinimo": 1,
       "musculos": [
         "PECHO",
@@ -333,6 +343,7 @@
     {
       "id": "press_mancuernas_suelo",
       "nombre": "Press con mancuernas en el suelo",
+      "corto": "en el suelo",
       "nivelMinimo": 1,
       "musculos": [
         "PECHO",
@@ -367,6 +378,7 @@
     {
       "id": "aperturas_maquina",
       "nombre": "Aperturas en máquina",
+      "corto": "aperturas",
       "nivelMinimo": 1,
       "musculos": [
         "PECHO"
@@ -398,8 +410,294 @@
       "revisadoPor": "Instructor, 2026-12"
     },
     {
+      "id": "banca_plana",
+      "nombre": "Press de banca con barra",
+      "corto": "banca plana",
+      "enfoque": "Centro del pecho",
+      "nivelMinimo": 1,
+      "musculos": [
+        "PECHO",
+        "TRICEPS"
+      ],
+      "equipo": "BARRA",
+      "medicion": "PESO_REPETICIONES",
+      "conteoPeso": "TOTAL",
+      "pesoInicial": 2000,
+      "pasoPeso": 250,
+      "valorInicial": 12,
+      "valorObjetivo": 12,
+      "ajustes": "Cuenta también el peso de la barra: la grande pesa unos 20 kg. Empieza con la barra sola. Pide a alguien que te cuide o pon los seguros del soporte.",
+      "pasos": [
+        "Acuéstate con los ojos debajo de la barra y los pies apoyados. Tómala un poco más abierta que los hombros.",
+        "Baja la barra despacio hasta la mitad del pecho.",
+        "Empuja hacia arriba hasta casi estirar los brazos."
+      ],
+      "errores": [
+        "Rebotar la barra en el pecho.",
+        "Tomar la barra sin rodearla con el pulgar."
+      ],
+      "alternativas": [
+        "press_pecho_maquina",
+        "press_banca_mancuernas"
+      ],
+      "fuentes": [
+        "https://health.clevelandclinic.org/bench-press-form"
+      ],
+      "revisadoPor": null
+    },
+    {
+      "id": "banca_inclinada",
+      "nombre": "Press inclinado con barra",
+      "corto": "inclinada",
+      "enfoque": "Parte alta del pecho",
+      "nivelMinimo": 1,
+      "musculos": [
+        "PECHO",
+        "HOMBROS"
+      ],
+      "equipo": "BARRA",
+      "medicion": "PESO_REPETICIONES",
+      "conteoPeso": "TOTAL",
+      "pesoInicial": 2000,
+      "pasoPeso": 250,
+      "valorInicial": 12,
+      "valorObjetivo": 12,
+      "ajustes": "Inclina el respaldo entre 30° y 45°. Cuenta también el peso de la barra y empieza con ella sola. Pide a alguien que te cuide o pon los seguros del soporte.",
+      "pasos": [
+        "Apoya la espalda y los dos pies. Toma la barra un poco más abierta que los hombros.",
+        "Baja la barra despacio hasta la parte alta del pecho.",
+        "Empuja hacia arriba hasta casi estirar los brazos."
+      ],
+      "errores": [
+        "Bajar la barra hacia el cuello.",
+        "Despegar la espalda del banco para empujar."
+      ],
+      "alternativas": [
+        "press_inclinado_mancuernas",
+        "press_pecho_maquina"
+      ],
+      "fuentes": [
+        "https://www.boxrox.com/3-best-barbell-chest-exercises-for-beginners-that-want-jacked-upper-and-lower-pecs/"
+      ],
+      "revisadoPor": null
+    },
+    {
+      "id": "banca_declinada",
+      "nombre": "Press declinado con barra",
+      "corto": "declinada",
+      "enfoque": "Parte baja del pecho",
+      "nivelMinimo": 1,
+      "musculos": [
+        "PECHO",
+        "TRICEPS"
+      ],
+      "equipo": "BARRA",
+      "medicion": "PESO_REPETICIONES",
+      "conteoPeso": "TOTAL",
+      "pesoInicial": 2000,
+      "pasoPeso": 250,
+      "valorInicial": 12,
+      "valorObjetivo": 12,
+      "ajustes": "Traba bien los pies en los rodillos. Cuenta también el peso de la barra y empieza con ella sola. Pide a alguien que te cuide o pon los seguros del soporte.",
+      "pasos": [
+        "Acuéstate despacio, con la cabeza más abajo que la cadera, y toma la barra.",
+        "Baja la barra despacio hasta la parte baja del pecho.",
+        "Empuja hacia arriba hasta casi estirar los brazos."
+      ],
+      "errores": [
+        "Hacerlo sin nadie cerca.",
+        "Levantarte de golpe al terminar: puedes marearte."
+      ],
+      "alternativas": [
+        "press_declinado_mancuernas",
+        "press_pecho_maquina"
+      ],
+      "fuentes": [
+        "https://www.healthline.com/health/decline-bench"
+      ],
+      "revisadoPor": null
+    },
+    {
+      "id": "press_banca_mancuernas",
+      "nombre": "Press plano con mancuernas",
+      "corto": "plano",
+      "enfoque": "Centro del pecho",
+      "nivelMinimo": 1,
+      "musculos": [
+        "PECHO",
+        "TRICEPS"
+      ],
+      "equipo": "MANCUERNAS",
+      "medicion": "PESO_REPETICIONES",
+      "conteoPeso": "POR_MANO",
+      "pesoInicial": 300,
+      "pasoPeso": 100,
+      "valorInicial": 12,
+      "valorObjetivo": 12,
+      "ajustes": "Pon el banco plano. Siéntate con las mancuernas en los muslos y acuéstate llevándolas al pecho.",
+      "pasos": [
+        "Apoya la cabeza, la espalda y los dos pies.",
+        "Empuja las mancuernas hacia arriba, sin chocarlas.",
+        "Baja despacio hasta los costados del pecho."
+      ],
+      "errores": [
+        "Arquear la espalda para empujar.",
+        "Dejar que las muñecas se doblen hacia atrás."
+      ],
+      "alternativas": [
+        "press_mancuernas_suelo",
+        "press_pecho_maquina"
+      ],
+      "fuentes": [
+        "https://www.acefitness.org/resources/everyone/exercise-library/19/chest-press/"
+      ],
+      "revisadoPor": null
+    },
+    {
+      "id": "press_declinado_mancuernas",
+      "nombre": "Press declinado con mancuernas",
+      "corto": "declinado",
+      "enfoque": "Parte baja del pecho",
+      "nivelMinimo": 1,
+      "musculos": [
+        "PECHO",
+        "TRICEPS"
+      ],
+      "equipo": "MANCUERNAS",
+      "medicion": "PESO_REPETICIONES",
+      "conteoPeso": "POR_MANO",
+      "pesoInicial": 300,
+      "pasoPeso": 100,
+      "valorInicial": 12,
+      "valorObjetivo": 12,
+      "ajustes": "Baja un poco el lado de la cabeza y traba los pies en los rodillos. Pide que te alcancen las mancuernas.",
+      "pasos": [
+        "Acuéstate despacio, con las mancuernas pegadas al pecho.",
+        "Empuja las mancuernas hacia arriba, sin chocarlas.",
+        "Baja despacio hasta los costados del pecho."
+      ],
+      "errores": [
+        "Usar mucho peso: es más difícil de controlar.",
+        "Levantarte de golpe al terminar: puedes marearte."
+      ],
+      "alternativas": [
+        "press_banca_mancuernas",
+        "press_pecho_maquina"
+      ],
+      "fuentes": [
+        "https://www.puregym.com/exercises/chest/bench-press/decline-dumbbell-bench-press/"
+      ],
+      "revisadoPor": null
+    },
+    {
+      "id": "cruce_polea_alta",
+      "nombre": "Cruce en polea alta",
+      "corto": "alta",
+      "enfoque": "Parte baja del pecho",
+      "nivelMinimo": 1,
+      "musculos": [
+        "PECHO"
+      ],
+      "equipo": "POLEA",
+      "medicion": "PESO_REPETICIONES",
+      "conteoPeso": "POR_MANO",
+      "pesoInicial": 500,
+      "pasoPeso": 250,
+      "valorInicial": 12,
+      "valorObjetivo": 12,
+      "ajustes": "Pon las dos poleas arriba de todo, con un agarre en cada una. Anota el peso de un solo lado.",
+      "pasos": [
+        "Párate en el medio, con un pie adelante y los codos apenas doblados.",
+        "Lleva las manos hacia abajo y adelante, hasta juntarlas frente a la cadera.",
+        "Vuelve despacio hasta sentir que el pecho se estira."
+      ],
+      "errores": [
+        "Doblar y estirar los codos, como si empujaras.",
+        "Balancear el cuerpo para mover el peso."
+      ],
+      "alternativas": [
+        "cruce_polea_media",
+        "aperturas_maquina"
+      ],
+      "fuentes": [
+        "https://www.origym.co.uk/blog/cable-crossover/"
+      ],
+      "revisadoPor": null
+    },
+    {
+      "id": "cruce_polea_media",
+      "nombre": "Cruce en polea media",
+      "corto": "media",
+      "enfoque": "Centro del pecho",
+      "nivelMinimo": 1,
+      "musculos": [
+        "PECHO"
+      ],
+      "equipo": "POLEA",
+      "medicion": "PESO_REPETICIONES",
+      "conteoPeso": "POR_MANO",
+      "pesoInicial": 500,
+      "pasoPeso": 250,
+      "valorInicial": 12,
+      "valorObjetivo": 12,
+      "ajustes": "Pon las dos poleas a la altura del pecho, con un agarre en cada una. Anota el peso de un solo lado.",
+      "pasos": [
+        "Párate en el medio, con un pie adelante y los codos apenas doblados.",
+        "Lleva las manos hacia adelante, hasta juntarlas frente al pecho.",
+        "Vuelve despacio hasta sentir que el pecho se estira."
+      ],
+      "errores": [
+        "Doblar y estirar los codos, como si empujaras.",
+        "Balancear el cuerpo para mover el peso."
+      ],
+      "alternativas": [
+        "aperturas_maquina",
+        "cruce_polea_alta"
+      ],
+      "fuentes": [
+        "https://www.origym.co.uk/blog/cable-crossover/"
+      ],
+      "revisadoPor": null
+    },
+    {
+      "id": "cruce_polea_baja",
+      "nombre": "Cruce en polea baja",
+      "corto": "baja",
+      "enfoque": "Parte alta del pecho",
+      "nivelMinimo": 1,
+      "musculos": [
+        "PECHO"
+      ],
+      "equipo": "POLEA",
+      "medicion": "PESO_REPETICIONES",
+      "conteoPeso": "POR_MANO",
+      "pesoInicial": 500,
+      "pasoPeso": 250,
+      "valorInicial": 12,
+      "valorObjetivo": 12,
+      "ajustes": "Pon las dos poleas abajo de todo, con un agarre en cada una. Anota el peso de un solo lado.",
+      "pasos": [
+        "Párate en el medio, con un pie adelante y los codos apenas doblados.",
+        "Lleva las manos hacia arriba y adelante, hasta juntarlas a la altura de los hombros.",
+        "Vuelve despacio hasta sentir que el pecho se estira."
+      ],
+      "errores": [
+        "Doblar y estirar los codos, como si empujaras.",
+        "Balancear el cuerpo para mover el peso."
+      ],
+      "alternativas": [
+        "cruce_polea_media",
+        "aperturas_maquina"
+      ],
+      "fuentes": [
+        "https://sweat.com/exercises/low-cable-crossover"
+      ],
+      "revisadoPor": null
+    },
+    {
       "id": "flexiones_inclinadas",
       "nombre": "Flexiones con manos en un banco",
+      "corto": "flexiones en banco",
       "nivelMinimo": 1,
       "musculos": [
         "PECHO",
@@ -434,12 +732,13 @@
     {
       "id": "jalon_polea",
       "nombre": "Jalón en polea",
+      "corto": "jalón",
       "nivelMinimo": 1,
       "musculos": [
         "ESPALDA",
         "BICEPS"
       ],
-      "equipo": "MAQUINA",
+      "equipo": "POLEA",
       "medicion": "PESO_REPETICIONES",
       "conteoPeso": "TOTAL",
       "pesoInicial": 1500,
@@ -458,7 +757,8 @@
       ],
       "alternativas": [
         "remo_mancuerna",
-        "remo_maquina"
+        "remo_maquina",
+        "jalon_polea_parado"
       ],
       "fuentes": [
         "https://www.acefitness.org/resources/everyone/exercise-library/158/seated-lat-pulldown/"
@@ -466,14 +766,86 @@
       "revisadoPor": "Instructor, 2026-12"
     },
     {
-      "id": "remo_sentado_polea",
-      "nombre": "Remo sentado en polea",
+      "id": "jalon_polea_cerrado",
+      "nombre": "Jalón en polea cerrado",
+      "corto": "jalón cerrado",
       "nivelMinimo": 1,
       "musculos": [
         "ESPALDA",
         "BICEPS"
       ],
-      "equipo": "MAQUINA",
+      "equipo": "POLEA",
+      "medicion": "PESO_REPETICIONES",
+      "conteoPeso": "TOTAL",
+      "pesoInicial": 1500,
+      "pasoPeso": 250,
+      "valorInicial": 12,
+      "valorObjetivo": 12,
+      "ajustes": "Engancha el agarre en triángulo y ajusta el rodillo para que tus muslos queden firmes debajo.",
+      "pasos": [
+        "Toma el agarre con las manos juntas y las palmas enfrentadas.",
+        "Lleva los codos hacia abajo, cerca del cuerpo, hasta que el agarre llegue a la parte alta del pecho.",
+        "Deja subir el agarre despacio, hasta casi estirar los brazos."
+      ],
+      "errores": [
+        "Echarse atrás o balancearse para bajar el peso.",
+        "Tirar solo con los brazos, sin llevar los codos abajo."
+      ],
+      "alternativas": [
+        "remo_maquina",
+        "remo_mancuerna",
+        "jalon_polea_parado"
+      ],
+      "fuentes": [
+        "https://www.inspireusafoundation.org/v-grip-lat-pulldowns/"
+      ],
+      "revisadoPor": null
+    },
+    {
+      "id": "jalon_polea_parado",
+      "nombre": "Jalón en polea parado",
+      "corto": "jalón parado",
+      "nivelMinimo": 1,
+      "musculos": [
+        "ESPALDA"
+      ],
+      "equipo": "POLEA",
+      "medicion": "PESO_REPETICIONES",
+      "conteoPeso": "TOTAL",
+      "pesoInicial": 750,
+      "pasoPeso": 250,
+      "valorInicial": 12,
+      "valorObjetivo": 12,
+      "ajustes": "Usa la polea alta donde se hace tríceps, con la barra recta o la soga. Da un paso atrás, para que el cable quede tirante.",
+      "pasos": [
+        "Inclínate un poco hacia adelante, con las rodillas apenas dobladas.",
+        "Con los brazos casi estirados, baja el agarre en arco hasta los muslos.",
+        "Deja subir el agarre despacio, hasta la altura de la cabeza."
+      ],
+      "errores": [
+        "Doblar los codos: así trabaja el tríceps, no la espalda.",
+        "Bajar el peso moviendo todo el cuerpo."
+      ],
+      "alternativas": [
+        "jalon_polea",
+        "remo_mancuerna",
+        "remo_maquina"
+      ],
+      "fuentes": [
+        "https://fitnessvolt.com/cable-straight-arm-pulldown/"
+      ],
+      "revisadoPor": null
+    },
+    {
+      "id": "remo_sentado_polea",
+      "nombre": "Remo sentado en polea",
+      "corto": "remo",
+      "nivelMinimo": 1,
+      "musculos": [
+        "ESPALDA",
+        "BICEPS"
+      ],
+      "equipo": "POLEA",
       "medicion": "PESO_REPETICIONES",
       "conteoPeso": "TOTAL",
       "pesoInicial": 1500,
@@ -502,6 +874,7 @@
     {
       "id": "remo_mancuerna",
       "nombre": "Remo con mancuerna",
+      "corto": "remo",
       "nivelMinimo": 1,
       "musculos": [
         "ESPALDA",
@@ -536,6 +909,7 @@
     {
       "id": "press_hombros_maquina",
       "nombre": "Press de hombros en máquina",
+      "corto": "press",
       "nivelMinimo": 1,
       "musculos": [
         "HOMBROS",
@@ -569,6 +943,7 @@
     {
       "id": "press_hombros_mancuernas",
       "nombre": "Press de hombros con mancuernas",
+      "corto": "press",
       "nivelMinimo": 1,
       "musculos": [
         "HOMBROS",
@@ -602,6 +977,7 @@
     {
       "id": "elevaciones_laterales",
       "nombre": "Elevaciones laterales",
+      "corto": "laterales",
       "nivelMinimo": 1,
       "musculos": [
         "HOMBROS"
@@ -634,12 +1010,13 @@
     {
       "id": "remo_cara",
       "nombre": "Remo a la cara en polea",
+      "corto": "remo a la cara",
       "nivelMinimo": 1,
       "musculos": [
         "HOMBROS",
         "ESPALDA"
       ],
-      "equipo": "MAQUINA",
+      "equipo": "POLEA",
       "medicion": "PESO_REPETICIONES",
       "conteoPeso": "TOTAL",
       "pesoInicial": 500,
@@ -668,6 +1045,7 @@
     {
       "id": "curl_biceps_mancuerna",
       "nombre": "Curl de bíceps con mancuernas",
+      "corto": "curl",
       "nivelMinimo": 1,
       "musculos": [
         "BICEPS"
@@ -703,6 +1081,7 @@
     {
       "id": "curl_martillo",
       "nombre": "Curl martillo",
+      "corto": "martillo",
       "nivelMinimo": 1,
       "musculos": [
         "BICEPS"
@@ -736,6 +1115,7 @@
     {
       "id": "curl_biceps_barra",
       "nombre": "Curl de bíceps con barra",
+      "corto": "curl",
       "nivelMinimo": 1,
       "musculos": [
         "BICEPS"
@@ -769,6 +1149,7 @@
     {
       "id": "curl_banco_inclinado",
       "nombre": "Curl en banco inclinado",
+      "corto": "banco inclinado",
       "nivelMinimo": 1,
       "musculos": [
         "BICEPS"
@@ -802,11 +1183,12 @@
     {
       "id": "extension_triceps_polea",
       "nombre": "Extensión de tríceps en polea",
+      "corto": "barra",
       "nivelMinimo": 1,
       "musculos": [
         "TRICEPS"
       ],
-      "equipo": "MAQUINA",
+      "equipo": "POLEA",
       "medicion": "PESO_REPETICIONES",
       "conteoPeso": "TOTAL",
       "pesoInicial": 750,
@@ -837,11 +1219,12 @@
     {
       "id": "extension_triceps_triangulo",
       "nombre": "Tríceps en polea con triángulo",
+      "corto": "triángulo",
       "nivelMinimo": 1,
       "musculos": [
         "TRICEPS"
       ],
-      "equipo": "MAQUINA",
+      "equipo": "POLEA",
       "medicion": "PESO_REPETICIONES",
       "conteoPeso": "TOTAL",
       "pesoInicial": 750,
@@ -871,11 +1254,12 @@
     {
       "id": "extension_triceps_soga",
       "nombre": "Tríceps en polea con soga",
+      "corto": "soga",
       "nivelMinimo": 1,
       "musculos": [
         "TRICEPS"
       ],
-      "equipo": "MAQUINA",
+      "equipo": "POLEA",
       "medicion": "PESO_REPETICIONES",
       "conteoPeso": "TOTAL",
       "pesoInicial": 750,
@@ -905,6 +1289,7 @@
     {
       "id": "extension_triceps_mancuerna",
       "nombre": "Extensión de tríceps con mancuerna",
+      "corto": "extensión",
       "nivelMinimo": 1,
       "musculos": [
         "TRICEPS"
@@ -938,6 +1323,7 @@
     {
       "id": "puente_gluteos",
       "nombre": "Puente de glúteos",
+      "corto": "puente",
       "nivelMinimo": 1,
       "musculos": [
         "GLUTEOS",
@@ -971,6 +1357,7 @@
     {
       "id": "elevacion_cadera_banco",
       "nombre": "Elevación de cadera en banco",
+      "corto": "elevación de cadera",
       "nivelMinimo": 2,
       "musculos": [
         "GLUTEOS",
@@ -1004,6 +1391,7 @@
     {
       "id": "sentadilla_banco",
       "nombre": "Sentadilla a un banco",
+      "corto": "sentadilla a un banco",
       "nivelMinimo": 1,
       "musculos": [
         "CUADRICEPS",
@@ -1038,6 +1426,7 @@
     {
       "id": "zancada_atras",
       "nombre": "Zancada hacia atrás",
+      "corto": "zancada",
       "nivelMinimo": 2,
       "musculos": [
         "CUADRICEPS",
@@ -1071,6 +1460,7 @@
     {
       "id": "curl_femoral_acostado",
       "nombre": "Curl femoral acostado",
+      "corto": "curl acostado",
       "nivelMinimo": 1,
       "musculos": [
         "FEMORALES"
@@ -1104,6 +1494,7 @@
     {
       "id": "elevacion_talones_sentado",
       "nombre": "Elevación de talones sentado",
+      "corto": "sentado",
       "nivelMinimo": 1,
       "musculos": [
         "PANTORRILLAS"
@@ -1136,6 +1527,7 @@
     {
       "id": "perro_pajaro",
       "nombre": "Perro pájaro",
+      "corto": "perro pájaro",
       "nivelMinimo": 1,
       "musculos": [
         "ABDOMEN",
@@ -1169,6 +1561,7 @@
     {
       "id": "plancha_lateral",
       "nombre": "Plancha lateral con rodillas",
+      "corto": "plancha lateral",
       "nivelMinimo": 1,
       "musculos": [
         "ABDOMEN"
@@ -1201,6 +1594,7 @@
     {
       "id": "encogimiento_abdominal",
       "nombre": "Encogimiento abdominal",
+      "corto": "encogimiento",
       "nivelMinimo": 1,
       "musculos": [
         "ABDOMEN"
@@ -1234,6 +1628,8 @@
     {
       "id": "press_inclinado_mancuernas",
       "nombre": "Press inclinado con mancuernas",
+      "corto": "inclinado",
+      "enfoque": "Parte alta del pecho",
       "nivelMinimo": 1,
       "musculos": [
         "PECHO",
@@ -1268,6 +1664,7 @@
     {
       "id": "flexiones_rodillas",
       "nombre": "Flexiones con rodillas apoyadas",
+      "corto": "con rodillas",
       "nivelMinimo": 1,
       "musculos": [
         "PECHO",
@@ -1301,6 +1698,7 @@
     {
       "id": "remo_maquina",
       "nombre": "Remo en máquina con apoyo",
+      "corto": "remo con apoyo",
       "nivelMinimo": 1,
       "musculos": [
         "ESPALDA",
@@ -1335,6 +1733,7 @@
     {
       "id": "elevaciones_frontales",
       "nombre": "Elevaciones frontales",
+      "corto": "frontales",
       "nivelMinimo": 1,
       "musculos": [
         "HOMBROS"
@@ -1367,6 +1766,7 @@
     {
       "id": "aperturas_inversas",
       "nombre": "Aperturas inversas en máquina",
+      "corto": "aperturas inversas",
       "nivelMinimo": 1,
       "musculos": [
         "HOMBROS",
@@ -1400,11 +1800,12 @@
     {
       "id": "curl_biceps_polea",
       "nombre": "Curl de bíceps en polea",
+      "corto": "curl",
       "nivelMinimo": 1,
       "musculos": [
         "BICEPS"
       ],
-      "equipo": "MAQUINA",
+      "equipo": "POLEA",
       "medicion": "PESO_REPETICIONES",
       "conteoPeso": "TOTAL",
       "pesoInicial": 750,
@@ -1432,6 +1833,7 @@
     {
       "id": "patada_triceps",
       "nombre": "Patada de tríceps",
+      "corto": "patada",
       "nivelMinimo": 1,
       "musculos": [
         "TRICEPS"

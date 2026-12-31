@@ -14,7 +14,7 @@ Rutas en `app/src/main/java/com/step_gym/app/Navegacion.kt`; cada vista está en
 | Entrenamiento | `entrenamiento` | Ejecución: series, peso sugerido, descanso, nota, máquina ocupada y terminar. Con la última serie ofrece una más o volver a Hoy |
 | Resumen | `resumen` | Lo hecho y la diferencia con la vez anterior; permite retomar |
 | Cómo se hace | `ejercicio` | Dibujo, pasos, errores, historial y fuente |
-| Elegir ejercicios | `elegir` | Suma ejercicios de cualquier músculo a la rutina de hoy, o arma un día del modo Libre |
+| Elegir ejercicios | `elegir` | Figura y músculos arriba; abajo, sus ejercicios en grupos por equipo que se abren. Suma los de cualquier músculo a la rutina de hoy, o arma un día del modo Libre |
 | Bienvenida | `plan` (`InicioPantalla`) | Objetivo, experiencia, salud y plan. Solo la primera vez |
 | Mi plan | `plan` (`PlanPantalla`) | Nivel (principiante, en progreso, intermedio), modo y días; en Libre, armar cada día |
 | Progreso | `progreso` | Tarjeta del objetivo, constancia, fuerza por ejercicio y cuerpo |

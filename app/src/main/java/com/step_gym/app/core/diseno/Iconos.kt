@@ -18,6 +18,15 @@ object Iconos {
     val Anterior = icono("anterior", "M15 6l-6 6 6 6", espejo = true)
     val Siguiente = icono("siguiente", "M9 6l6 6-6 6", espejo = true)
 
+    val Abajo = icono("abajo", "M6 9l6 6 6-6")
+    val Arriba = icono("arriba", "M6 15l6-6 6 6")
+
+    val Barra = icono("barra", "M2 12h20M6 7v10M18 7v10M3.500 9.500v5M20.500 9.500v5")
+    val Mancuerna = icono("mancuerna", "M8 12h8M8 7v10M16 7v10M4.500 9.500v5M19.500 9.500v5")
+    val Polea = icono("polea", "M5 21V4h11M16 4v9M12.500 13h7v4h-7z")
+    val Maquina = icono("maquina", "M6 21V4h12v17M9 8h6M9 11.500h6M9 15h6")
+    val SinEquipo = icono("sinEquipo", "M4 18h17M5 15l6-4 8-2M19 9v7M7 7h.01")
+
     val Casa = icono("casa", "M4 11l8-7 8 7v9h-5v-6H9v6H4z")
     val Barras = icono("barras", "M5 20v-6M12 20V4M19 20v-10")
     val Controles = icono("controles", "M4 7h9M17 7h3M15 5v4M4 17h3M11 17h9M9 15v4")

@@ -6,8 +6,8 @@ import com.step_gym.dominio.modelo.Ejercicio
 import com.step_gym.dominio.modelo.EjercicioRutina
 import com.step_gym.dominio.modelo.Equipo
 import com.step_gym.dominio.modelo.Medicion
-import com.step_gym.dominio.modelo.Musculo
 import com.step_gym.dominio.modelo.ModoPlan
+import com.step_gym.dominio.modelo.Musculo
 import com.step_gym.dominio.modelo.Plan
 import com.step_gym.dominio.modelo.Rutina
 import com.step_gym.dominio.modelo.Zona
@@ -37,6 +37,8 @@ private class PlanJson(val nivel: Int, val modo: ModoPlan, val rutinas: List<Str
 private class EjercicioJson(
     val id: String,
     val nombre: String,
+    val corto: String,
+    val enfoque: String? = null,
     val nivelMinimo: Int,
     val musculos: List<Musculo>,
     val equipo: Equipo,
@@ -57,7 +59,7 @@ private class EjercicioJson(
         id = id, nombre = nombre, nivelMinimo = nivelMinimo, musculos = musculos, equipo = equipo,
         medicion = medicion, conteoPeso = conteoPeso, pesoInicial = pesoInicial, pasoPeso = pasoPeso,
         valorInicial = valorInicial, valorObjetivo = valorObjetivo, ajustes = ajustes, pasos = pasos, errores = errores,
-        alternativas = alternativas, fuentes = fuentes, revisadoPor = revisadoPor,
+        alternativas = alternativas, fuentes = fuentes, revisadoPor = revisadoPor, corto = corto, enfoque = enfoque,
     )
 }
 

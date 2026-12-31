@@ -127,6 +127,81 @@ internal val DIBUJOS: Map<String, Dibujo> = mapOf(
         accesorio = Agarre,
         vista = Vista.FRENTE,
     ),
+    "banca_plana" to Dibujo(
+        equipo = "M84 138H168M96 138V178M156 138V178M52 178H210M58 178V72H66",
+        poses = listOf(
+            Pose(150, 121, -90, Hasta(186, 166, 1), Angulos(80, 180)),
+            Pose(150, 121, -90, Hasta(186, 166, 1), Angulos(180, 180)),
+        ),
+        accesorio = BarraDeLado,
+        principal = 1,
+    ),
+    "banca_inclinada" to Dibujo(
+        equipo = "M64 102L104 146H134M112 146V178M90 178H172",
+        poses = listOf(
+            Pose(112, 134, -42, Hasta(146, 166, 1), Hasta(104, 92, -1)),
+            Pose(112, 134, -42, Hasta(146, 166, 1), Hasta(90, 51, -1)),
+        ),
+        accesorio = BarraDeLado,
+        principal = 1,
+    ),
+    "banca_declinada" to Dibujo(
+        equipo = "M84 150L163 119L186 113M102 143V178M158 121V178M84 178H206M182 138H204",
+        poses = listOf(
+            Pose(150, 106, -112, Angulos(100, 14, pie = -14), Hasta(116, 99, -1)),
+            Pose(150, 106, -112, Angulos(100, 14, pie = -14), Hasta(110, 76, -1)),
+        ),
+        accesorio = BarraDeLado,
+        principal = 1,
+    ),
+    "press_banca_mancuernas" to Dibujo(
+        equipo = "M84 138H168M96 138V178M156 138V178M76 178H210",
+        poses = listOf(
+            Pose(150, 121, -90, Hasta(186, 166, 1), Angulos(80, 180)),
+            Pose(150, 121, -90, Hasta(186, 166, 1), Angulos(180, 180)),
+        ),
+        accesorio = Mancuerna,
+        principal = 1,
+    ),
+    "press_declinado_mancuernas" to Dibujo(
+        equipo = "M84 150L163 119L186 113M102 143V178M158 121V178M84 178H206M182 138H204",
+        poses = listOf(
+            Pose(150, 106, -112, Angulos(100, 14, pie = -14), Hasta(116, 99, -1)),
+            Pose(150, 106, -112, Angulos(100, 14, pie = -14), Hasta(110, 76, -1)),
+        ),
+        accesorio = Mancuerna,
+        principal = 1,
+    ),
+    "cruce_polea_alta" to Dibujo(
+        equipo = "M62 178V6M238 178V6M52 178H248",
+        poses = listOf(
+            Pose(150, 98, 0, Angulos(6, 3, pie = 0), Puntos(187, 46, 208, 34)),
+            Pose(150, 98, 0, Angulos(6, 3, pie = 0), Puntos(176, 72, 157, 90)),
+        ),
+        accesorio = Poleas(238, 12),
+        principal = 1,
+        vista = Vista.FRENTE,
+    ),
+    "cruce_polea_media" to Dibujo(
+        equipo = "M62 178V6M238 178V6M52 178H248",
+        poses = listOf(
+            Pose(150, 98, 0, Angulos(6, 3, pie = 0), Puntos(188, 58, 211, 56)),
+            Pose(150, 98, 0, Angulos(6, 3, pie = 0), Puntos(180, 66, 157, 62)),
+        ),
+        accesorio = Poleas(238, 56),
+        principal = 1,
+        vista = Vista.FRENTE,
+    ),
+    "cruce_polea_baja" to Dibujo(
+        equipo = "M62 178V6M238 178V6M52 178H248",
+        poses = listOf(
+            Pose(150, 98, 0, Angulos(6, 3, pie = 0), Puntos(184, 70, 204, 84)),
+            Pose(150, 98, 0, Angulos(6, 3, pie = 0), Puntos(178, 66, 157, 50)),
+        ),
+        accesorio = Poleas(238, 160),
+        principal = 1,
+        vista = Vista.FRENTE,
+    ),
     "flexiones_inclinadas" to Dibujo(
         equipo = "M162 138H236M174 138V178M224 138V178M56 178H244",
         poses = listOf(
@@ -143,6 +218,23 @@ internal val DIBUJOS: Map<String, Dibujo> = mapOf(
         ),
         accesorio = Cable(134, 6),
         principal = 1,
+    ),
+    "jalon_polea_cerrado" to Dibujo(
+        equipo = "M92 146H128M110 146V178M86 178H214M206 178V6H130M206 117H140",
+        poses = listOf(
+            Pose(110, 132, 0, SENTADO, Hasta(129, 42, -1), otroBrazo = Hasta(138, 45, -1)),
+            Pose(110, 132, -10, SENTADO, Hasta(123, 92, -1), otroBrazo = Hasta(132, 89, -1)),
+        ),
+        accesorio = Cable(134, 6, AgarrePolea.TRIANGULO),
+        principal = 1,
+    ),
+    "jalon_polea_parado" to Dibujo(
+        equipo = "M95 178H250M240 178V6H212",
+        poses = listOf(
+            Pose(140, 99, 15, PARADO, Angulos(120, 135), otroBrazo = Angulos(129, 146)),
+            Pose(140, 99, 15, PARADO, Angulos(5, 20), otroBrazo = Angulos(14, 32)),
+        ),
+        accesorio = Cable(212, 6),
     ),
     "remo_sentado_polea" to Dibujo(
         equipo = "M80 160H122M90 160V178M114 160V178M72 178H240M170 118V160M230 178V104",

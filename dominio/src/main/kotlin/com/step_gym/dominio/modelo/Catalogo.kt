@@ -30,7 +30,8 @@ val Musculo.grupo: Grupo
         Zona.ABDOMEN -> Grupo.ABDOMEN
     }
 
-enum class Equipo { MAQUINA, MANCUERNAS, BARRA, NINGUNO }
+/** En el orden en que se muestran los grupos al elegir. */
+enum class Equipo { BARRA, MANCUERNAS, POLEA, MAQUINA, NINGUNO }
 
 enum class Medicion { PESO_REPETICIONES, REPETICIONES, SEGUNDOS }
 
@@ -57,6 +58,10 @@ data class Ejercicio(
     val alternativas: List<String>,
     val fuentes: List<String>,
     val revisadoPor: String?,
+    /** Nombre dentro de su grupo de equipo, donde el resto ya se sabe: "inclinada". */
+    val corto: String = nombre,
+    /** Qué parte del músculo trabaja más. */
+    val enfoque: String? = null,
 ) {
     /** La del músculo principal, que va primero. */
     val zona get() = musculos.first().zona
@@ -104,7 +109,7 @@ class Catalogo(val ejercicios: List<Ejercicio>, val rutinas: List<Rutina>, val p
     fun problemas(): List<String> = buildList {
         ejercicios.groupBy { it.id }.filterValues { it.size > 1 }.keys.forEach { add("Id repetido: $it") }
         ejercicios.forEach { e ->
-            if (e.nombre.isBlank() || e.ajustes.isBlank()) add("${e.id}: falta un texto")
+            if (e.nombre.isBlank() || e.corto.isBlank() || e.ajustes.isBlank()) add("${e.id}: falta un texto")
             if (e.musculos.isEmpty() || e.pasos.isEmpty() || e.errores.isEmpty()) add("${e.id}: lista vacía")
             if (e.valorInicial <= 0 || e.valorObjetivo <= 0) add("${e.id}: valor inválido")
             val datosPeso = listOf(e.conteoPeso, e.pesoInicial, e.pasoPeso)

@@ -11,9 +11,9 @@ class CatalogoTest {
     private val catalogo = leerCatalogo(File("src/main/assets/catalogo.json").readText())
 
     @Test
-    fun `el catalogo no tiene problemas y trae los 44 ejercicios`() {
+    fun `el catalogo no tiene problemas y trae los 54 ejercicios`() {
         assertEquals(emptyList<String>(), catalogo.problemas())
-        assertEquals(44, catalogo.ejercicios.size)
+        assertEquals(54, catalogo.ejercicios.size)
     }
 
     @Test
@@ -47,6 +47,13 @@ class CatalogoTest {
                 assertEquals(id, esperados, ids.distinct().size)
                 assertEquals(id, ids.size, ids.distinct().size)
             }
+        }
+    }
+
+    @Test
+    fun `dentro de su grupo ningun ejercicio se llama igual que otro`() {
+        catalogo.ejercicios.groupBy { it.musculos.first() to it.equipo }.forEach { (grupo, ejercicios) ->
+            assertEquals("$grupo", ejercicios.size, ejercicios.distinctBy { it.corto }.size)
         }
     }
 

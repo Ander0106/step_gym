@@ -7,6 +7,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -145,6 +146,7 @@ class EntrenamientoCompletoTest {
         regla.onNodeWithText("Empezar").assertDoesNotExist()
         abrirElegir()
         regla.onNodeWithText("Espalda").performScrollTo().performClick()
+        abrirGrupo("Poleas")
         tocarBoton("Agregar Jalón en polea")
         regla.tocar("Agregar a la rutina de mañana")
         regla.esperar("Mañana te toca")
@@ -240,6 +242,7 @@ class EntrenamientoCompletoTest {
         regla.onNode(hasText("Día 2") and hasText("Armar")).performScrollTo().performClick()
         regla.esperar("Arma tu Día 2")
         regla.onNodeWithText("Pecho").performScrollTo().performClick()
+        abrirGrupo("Máquinas")
         tocarBoton("Agregar Press de pecho en máquina")
         regla.tocar("Guardar Día 2")
         regla.esperar("Editar")
@@ -255,6 +258,7 @@ class EntrenamientoCompletoTest {
         regla.tocarEnHoy("Elegir ejercicios")
         regla.esperar("¿Qué quieres entrenar?")
         regla.onNodeWithText("Espalda").performScrollTo().performClick()
+        abrirGrupo("Poleas")
         tocarBoton("Agregar Jalón en polea")
         regla.tocar("Agregar a la rutina de hoy")
         regla.irEnHoy(hasText("Empezar"))
@@ -342,9 +346,15 @@ class EntrenamientoCompletoTest {
         abrirElegir()
         // Lo de hoy va marcado y no se vuelve a sumar.
         regla.onNodeWithText("Piernas").performScrollTo().performClick()
+        // Cerrado dice cuántos ya están; abierto, cuáles.
+        regla.esperar("Prensa y extensión")
+        regla.onNodeWithText("Prensa de piernas").assertDoesNotExist()
+        abrirGrupo("Máquinas")
+        regla.esperar("Prensa de piernas")
         regla.esperar("Ya está en tu rutina")
         // Piernas se divide por músculo; pecho, que es uno solo, no.
         listOf("Cuádriceps", "Glúteos", "Femorales", "Pantorrillas").forEach { regla.onNodeWithText(it).assertExists() }
+        abrirGrupo("Máquinas", 1)
         regla.onNodeWithText("Curl femoral acostado").performScrollTo().performClick()
         regla.esperar("Leer más")
         regla.onNodeWithContentDescription("Volver").performClick()
@@ -354,12 +364,19 @@ class EntrenamientoCompletoTest {
         regla.onNodeWithText("Pecho").performScrollTo().performClick()
         regla.waitUntil(5_000) { regla.onAllNodesWithText("Femorales").fetchSemanticsNodes().isEmpty() }
         regla.onAllNodesWithText("Pecho").assertCountEquals(1)
+        listOf("Barra", "Mancuernas", "Poleas", "Máquinas", "Sin equipo").forEach { regla.onNodeWithText(it).assertExists() }
+        abrirGrupo("Máquinas")
         tocarBoton("Agregar Press de pecho en máquina")
         tocarBoton("Agregar Aperturas en máquina")
         regla.onNodeWithText("Brazos").performScrollTo().performClick()
         regla.esperar("Tríceps")
+        abrirGrupo("Mancuernas")
         tocarBoton("Agregar Curl martillo")
         tocarBoton("Quitar Aperturas en máquina")
+        // Lo elegido se sigue viendo con el grupo cerrado, y vuelve a estar abierto lo que se dejó abierto.
+        abrirGrupo("Mancuernas")
+        regla.esperar("Curl martillo")
+        regla.onNodeWithText("1 elegido").assertExists()
         regla.tocar("Agregar a la rutina de hoy")
 
         // Todavía no empezó: vuelve a Hoy con la lista más larga.
@@ -407,6 +424,7 @@ class EntrenamientoCompletoTest {
         regla.elegirPlan()
         abrirElegir()
         regla.onNodeWithText("Brazos").performScrollTo().performClick()
+        abrirGrupo("Mancuernas")
         tocarBoton("Agregar Curl de bíceps con mancuernas")
         regla.tocar("Agregar a la rutina de hoy")
         regla.tocarEnHoy("Editar")
@@ -430,9 +448,18 @@ class EntrenamientoCompletoTest {
         abrirElegir()
         regla.onNodeWithText("Brazos").performScrollTo().performClick()
         regla.esperar("Trabajaste brazos hoy o ayer")
+        abrirGrupo("Mancuernas")
         regla.esperar("Ya lo hiciste hoy")
         tocarBoton("Agregar Curl martillo")
         regla.esperar("Agregar a la rutina de mañana")
+    }
+
+    /** [lugar]: cuál de los que se llaman igual, si la zona tiene varios músculos. */
+    private fun abrirGrupo(equipo: String, lugar: Int = 0) {
+        val busca = hasText(equipo) and hasClickAction()
+        regla.waitUntil(10_000) { regla.onAllNodes(busca).fetchSemanticsNodes().size > lugar }
+        regla.onAllNodes(busca)[lugar].performScrollTo().performClick()
+        regla.waitForIdle()
     }
 
     private fun tocarBoton(boton: String) {

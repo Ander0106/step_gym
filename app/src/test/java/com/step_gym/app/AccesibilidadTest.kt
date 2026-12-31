@@ -79,6 +79,8 @@ class AccesibilidadTest {
         regla.esperar("¿Qué quieres entrenar?")
         regla.onNodeWithText("Piernas").performScrollTo().performClick()
         regla.esperar("Pantorrillas")
+        regla.onAllNodesWithText("Máquinas").onFirst().performScrollTo().performClick()
+        regla.esperar("Prensa de piernas")
         revisar("Agregar ejercicios")
         regla.onNodeWithContentDescription("Volver").performClick()
         regla.esperar("Listo")

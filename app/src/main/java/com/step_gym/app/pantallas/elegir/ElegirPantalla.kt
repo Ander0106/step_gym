@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -27,14 +28,20 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -52,6 +59,8 @@ import com.step_gym.app.core.diseno.figura.CuerpoZona
 import com.step_gym.app.core.diseno.figura.FiguraEjercicio
 import com.step_gym.app.core.diseno.fondoGrupo
 import com.step_gym.dominio.modelo.Ejercicio
+import com.step_gym.dominio.modelo.Equipo
+import com.step_gym.dominio.modelo.Musculo
 import com.step_gym.dominio.modelo.Zona
 
 @Composable
@@ -78,6 +87,9 @@ private fun Contenido(
 ) {
     val suave = MaterialTheme.colorScheme.onSurfaceVariant
     val nombre = stringResource(estado.zona.nombre)
+    // Los grupos empiezan cerrados: así se ve de un vistazo todo lo que hay.
+    var abiertos by rememberSaveable { mutableStateOf(listOf<String>()) }
+    val alAbrir = { grupo: String -> abiertos = if (grupo in abiertos) abiertos - grupo else abiertos + grupo }
     Scaffold(
         topBar = {
             IconButton(alVolver, Modifier.statusBarsPadding().padding(horizontal = 8.dp).size(48.dp)) {
@@ -157,12 +169,23 @@ private fun Contenido(
             }
             Tarjeta {
                 Titulo(stringResource(R.string.elegir_ejercicios, nombre.lowercase()), Modifier.padding(bottom = 6.dp))
-                if (estado.ejercicios.size == 1) {
-                    estado.ejercicios.values.first().forEach { FilaDeZona(it, alVerEjercicio, alElegir) }
-                } else {
-                    estado.ejercicios.forEach { (musculo, ejercicios) ->
+                val unSoloMusculo = estado.ejercicios.size == 1
+                estado.ejercicios.forEach { (musculo, ejercicios) ->
+                    val grupos = @Composable { modifier: Modifier ->
+                        PorEquipo(musculo, ejercicios, abiertos, alAbrir, modifier) {
+                            FilaDeZona(it, alVerEjercicio, alElegir)
+                        }
+                    }
+                    if (unSoloMusculo) {
+                        grupos(
+                            Modifier
+                                .padding(top = 8.dp)
+                                .background(fondoGrupo(MaterialTheme.colorScheme), MaterialTheme.shapes.large)
+                                .padding(horizontal = 10.dp),
+                        )
+                    } else {
                         BloqueMusculo(stringResource(musculo.titulo), musculo.ubicacion?.let { stringResource(it) }) {
-                            ejercicios.forEach { FilaDeZona(it, alVerEjercicio, alElegir) }
+                            grupos(Modifier)
                         }
                     }
                 }
@@ -186,6 +209,82 @@ private fun Contenido(
                 }
             }
         }
+    }
+}
+
+/** Un grupo por equipo, que se abre al tocarlo. Si todo se hace con lo mismo, va la lista directa. */
+@Composable
+private fun PorEquipo(
+    musculo: Musculo,
+    ejercicios: List<EjercicioZona>,
+    abiertos: List<String>,
+    alAbrir: (grupo: String) -> Unit,
+    modifier: Modifier,
+    fila: @Composable (EjercicioZona) -> Unit,
+) {
+    val grupos = ejercicios.groupBy { it.ejercicio.equipo }
+    if (grupos.size == 1) {
+        ejercicios.forEach { fila(it) }
+        return
+    }
+    grupos.forEach { (equipo, delGrupo) ->
+        val id = "${musculo.name} ${equipo.name}"
+        val abierto = id in abiertos
+        Column(modifier.fillMaxWidth()) {
+            CabeceraEquipo(equipo, delGrupo, abierto) { alAbrir(id) }
+            if (abierto) delGrupo.forEach { fila(it) }
+        }
+    }
+}
+
+@Composable
+private fun CabeceraEquipo(equipo: Equipo, ejercicios: List<EjercicioZona>, abierto: Boolean, alTocar: () -> Unit) {
+    val esquema = MaterialTheme.colorScheme
+    val estado = stringResource(if (abierto) R.string.elegir_grupo_abierto else R.string.elegir_grupo_cerrado)
+    val cantidad = pluralStringResource(R.plurals.elegir_en_grupo, ejercicios.size, ejercicios.size)
+    // Con el grupo cerrado, dice igual lo que ya está o se eligió.
+    val enLaRutina = ejercicios.count { it.lugar == Lugar.EN_LA_RUTINA }
+    val elegidos = ejercicios.count { it.lugar == Lugar.ELEGIDO }
+    val avisos = listOfNotNull(
+        stringResource(R.string.elegir_grupo_rutina, enLaRutina).takeIf { enLaRutina > 0 },
+        pluralStringResource(R.plurals.elegir_grupo_elegidos, elegidos, elegidos).takeIf { elegidos > 0 },
+    )
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.medium)
+            .clickable(
+                onClickLabel = stringResource(if (abierto) R.string.elegir_grupo_cerrar else R.string.elegir_grupo_abrir),
+                role = Role.Button,
+                onClick = alTocar,
+            )
+            .semantics { stateDescription = estado }
+            .heightIn(min = 60.dp)
+            .padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Box(
+            Modifier.size(40.dp).background(esquema.surfaceVariant, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) { Icon(equipo.icono, null, Modifier.size(22.dp), tint = esquema.primary) }
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(equipo.nombre), fontWeight = FontWeight.SemiBold)
+            Text(
+                enLista(ejercicios.map { it.ejercicio.corto }),
+                color = esquema.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            if (avisos.isNotEmpty()) {
+                Text(avisos.joinToString(), color = esquema.tertiary, style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+        Text(
+            "${ejercicios.size}",
+            Modifier.semantics { contentDescription = cantidad },
+            color = esquema.onSurfaceVariant,
+        )
+        Icon(if (abierto) Iconos.Arriba else Iconos.Abajo, null, Modifier.size(22.dp), tint = esquema.onSurfaceVariant)
     }
 }
 
@@ -218,7 +317,7 @@ private fun FilaDeZona(fila: EjercicioZona, alVerEjercicio: (id: String) -> Unit
     val lugar = when (fila.lugar) {
         Lugar.EN_LA_RUTINA -> stringResource(R.string.elegir_en_la_rutina)
         Lugar.MAS_ADELANTE -> stringResource(R.string.elegir_mas_adelante)
-        Lugar.LIBRE, Lugar.ELEGIDO -> null
+        Lugar.LIBRE, Lugar.ELEGIDO -> ejercicio.enfoque
     }
     val reciente = fila.reciente?.let {
         stringResource(if (it == Reciente.HOY) R.string.elegir_hecho_hoy else R.string.elegir_hecho_ayer)

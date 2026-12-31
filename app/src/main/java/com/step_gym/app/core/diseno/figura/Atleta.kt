@@ -32,6 +32,8 @@ internal class Colores(val piel: Color, val cabello: Color, val ropa: Ropa, val 
 }
 
 internal val ACTIVO = Color(0xFFF26B1D)
+/** Centro del lienzo: ahí se para quien se ve de frente. */
+private const val EJE = 150f
 private val HUECO = Color(0xFF20252C)
 private val CADERA = Color(0xFF8F9AA8)
 
@@ -173,6 +175,15 @@ private fun DrawScope.enLaMano(accesorio: Accesorio?, mano: Offset, giro: Float,
             caja(11f, -9f, 8f, 18f, 2f, c.claro)
         }
         Agarre -> drawCircle(c.claro, 8f, mano)
+        BarraDeLado -> {
+            drawCircle(c.claro, 16f, mano)
+            drawCircle(c.maquina, 11f, mano, style = Stroke(2f))
+        }
+        is Poleas -> {
+            val x = if (mano.x > EJE) accesorio.x.toFloat() else 2 * EJE - accesorio.x
+            drawLine(c.claro, Offset(x, accesorio.y.toFloat()), mano, 2.5f)
+            drawCircle(c.claro, 7f, mano)
+        }
         is Cable -> if (otraMano != null) cable(accesorio, mano, otraMano, c)
         Barra, Plataforma, is Rodillo, null -> Unit
     }

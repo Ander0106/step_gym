@@ -105,7 +105,7 @@ class ElegirViewModel @Inject constructor(
                     }
                     EjercicioZona(it, lugar, hechos[it.id])
                 }
-                    .sortedWith(compareBy({ it.ejercicio.musculos.first() }, { it.lugar == Lugar.MAS_ADELANTE }))
+                    .sortedWith(compareBy({ it.ejercicio.musculos.first() }, { it.ejercicio.equipo }, { it.lugar == Lugar.MAS_ADELANTE }))
                     .groupBy { it.ejercicio.musculos.first() },
                 elegidos = elegidos.filter { it !in enLaRutina }.mapNotNull(catalogo::ejercicio).groupBy { it.grupo },
                 paraManana = manana,

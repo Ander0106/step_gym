@@ -1,8 +1,11 @@
 package com.step_gym.app.pantallas.elegir
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import com.step_gym.app.R
+import com.step_gym.app.core.diseno.Iconos
+import com.step_gym.dominio.modelo.Equipo
 import com.step_gym.dominio.modelo.Grupo
 import com.step_gym.dominio.modelo.Musculo
 import com.step_gym.dominio.modelo.Zona
@@ -46,11 +49,33 @@ val Grupo.nombre: Int
         Grupo.ABDOMEN -> R.string.zona_abdomen
     }
 
+val Equipo.nombre: Int
+    get() = when (this) {
+        Equipo.BARRA -> R.string.equipo_barra
+        Equipo.MANCUERNAS -> R.string.equipo_mancuernas
+        Equipo.POLEA -> R.string.equipo_poleas
+        Equipo.MAQUINA -> R.string.equipo_maquinas
+        Equipo.NINGUNO -> R.string.equipo_ninguno
+    }
+
+val Equipo.icono: ImageVector
+    get() = when (this) {
+        Equipo.BARRA -> Iconos.Barra
+        Equipo.MANCUERNAS -> Iconos.Mancuerna
+        Equipo.POLEA -> Iconos.Polea
+        Equipo.MAQUINA -> Iconos.Maquina
+        Equipo.NINGUNO -> Iconos.SinEquipo
+    }
+
 /** "Espalda, bíceps y pecho". */
 @Composable
-fun nombresDe(grupos: List<Grupo>): String {
-    val nombres = grupos.mapIndexed { i, grupo ->
-        stringResource(grupo.nombre).let { if (i == 0) it else it.lowercase() }
+fun nombresDe(grupos: List<Grupo>): String = enLista(grupos.map { stringResource(it.nombre) })
+
+/** Junta con comas y una "y", con mayúscula solo al comienzo. */
+@Composable
+fun enLista(textos: List<String>): String {
+    val nombres = textos.mapIndexed { i, texto ->
+        if (i == 0) texto.replaceFirstChar(Char::uppercase) else texto.lowercase()
     }
     if (nombres.size < 2) return nombres.joinToString()
     return stringResource(R.string.lista_y, nombres.dropLast(1).joinToString(), nombres.last())

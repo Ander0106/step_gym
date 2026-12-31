@@ -50,7 +50,13 @@ internal object Agarre : Accesorio
 
 /** Barra con discos, tomada con las dos manos. Se dibuja de frente: de lado una mano tapa a la otra. */
 internal object Barra : Accesorio
+
+/** La misma barra vista de costado: solo se ve el disco. */
+internal object BarraDeLado : Accesorio
 internal object Plataforma : Accesorio
+
+/** Un cable por mano, desde las dos columnas. [x] e [y] son de la polea derecha; la otra es su espejo. */
+internal class Poleas(val x: Int, val y: Int) : Accesorio
 
 /** Agarre unido a la polea, que está en ([x], [y]). */
 internal class Cable(val x: Int, val y: Int, val agarre: AgarrePolea = AgarrePolea.BARRA) : Accesorio

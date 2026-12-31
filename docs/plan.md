@@ -105,7 +105,7 @@ El instructor revisó estos valores; falta aclarar los días para pasar de nivel
 
 Es la parte que no depende de programar y la que más puede frenar el lanzamiento.
 
-- 44 ejercicios, cada uno con dibujo, textos, otra opción y una fuente. El instructor aprobó 40; faltan tríceps en polea con triángulo y con soga, curl de bíceps con barra y curl en banco inclinado.
+- 54 ejercicios, cada uno con dibujo, textos, otra opción y una fuente. El instructor aprobó 40; faltan tríceps en polea con triángulo y con soga, curl de bíceps con barra, curl en banco inclinado, los jalones en polea cerrado y parado, y ocho de pecho: banca plana, inclinada y declinada con barra, press plano y declinado con mancuernas, y cruce en polea alta, media y baja. Los jalones y los de pecho se agregan desde Elegir ejercicios: no están en ninguna rutina. Falta que diga desde qué nivel ofrecer la banca con barra (hoy, todos).
 - 21 de ellos citan un artículo o una lista de ACE, no la ficha exacta de ese ejercicio. La guía del entrenador los señala.
 - Fuente general de las reglas: posición del ACSM de 2026, https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823. Solo se consultó el resumen.
 - Por ejercicio: textos, video o ilustración, alternativas, fuente y revisión de un entrenador.

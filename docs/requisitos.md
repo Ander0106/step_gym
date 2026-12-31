@@ -113,7 +113,8 @@ Volver a cargar un archivo exportado.
 
 | Id | Requisito | Se cumple cuando |
 |---|---|---|
-| R37 | Más ejercicios | Hay 44, cada uno con dibujo, fuente y otra opción de su zona y nivel |
+| R37 | Más ejercicios | Hay 54, cada uno con dibujo, fuente y otra opción de su zona y nivel |
+| R60 | Ejercicios por equipo | Al elegir, cada músculo se divide en barra, mancuernas, poleas, máquinas y sin equipo. Los grupos empiezan cerrados, dicen qué traen, cuántos ya están en la rutina y cuántos se eligieron, y se abren al tocarlos. Si un músculo usa un solo equipo, va la lista directa |
 | R38 | Leer la fuente | Desde Cómo se hace se abre la página en el navegador |
 | R39 | Recordar los días de entrenar | Se eligen días y hora; propone los del plan y viene apagado. Ajustes muestra la hora elegida |
 | R40 | No molestar | No avisa si ya entrenó hoy o tiene un entrenamiento en curso |

@@ -99,6 +99,7 @@ Objetivo, nivel, modo y días son preferencias y van en DataStore, sin tabla. El
 {
   "id": "prensa_piernas",
   "nombre": "Prensa de piernas",
+  "corto": "prensa",
   "nivelMinimo": 1,
   "musculos": ["CUADRICEPS", "GLUTEOS"],
   "equipo": "MAQUINA",
@@ -117,6 +118,6 @@ Objetivo, nivel, modo y días son preferencias y van en DataStore, sin tabla. El
 }
 ```
 
-`pesoInicial` es lo que aparece la primera vez y `pasoPeso` lo que suman los botones, en centésimas de kilo. `valorObjetivo` es la meta por serie cuando el ejercicio reemplaza a otro que se mide distinto. El archivo es `app/src/main/assets/catalogo.json` y también contiene las rutinas.
+`corto` es el nombre dentro de su grupo de equipo y `enfoque`, opcional, la parte del músculo que más trabaja. `pesoInicial` es lo que aparece la primera vez y `pasoPeso` lo que suman los botones, en centésimas de kilo. `valorObjetivo` es la meta por serie cuando el ejercicio reemplaza a otro que se mide distinto. El archivo es `app/src/main/assets/catalogo.json` y también contiene las rutinas.
 
 El `id` y el significado del peso nunca cambian. Si un ejercicio pasa a medirse de otra forma, se crea uno nuevo.
