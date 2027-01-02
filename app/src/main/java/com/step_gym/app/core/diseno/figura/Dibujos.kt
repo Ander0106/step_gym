@@ -26,6 +26,64 @@ internal val DIBUJOS: Map<String, Dibujo> = mapOf(
         ),
         accesorio = Plataforma,
     ),
+    "prensa_45" to Dibujo(
+        equipo = "M60 118L122 170H136L222 88V178M76 132V178M66 178H232",
+        poses = listOf(
+            Pose(126, 150, -50, Hasta(153, 123, 1, pie = -135), Hasta(128, 140, -1)),
+            Pose(126, 150, -50, Hasta(170, 106, 1, pie = -135), Hasta(128, 140, -1)),
+        ),
+        accesorio = PlataformaConDiscos,
+    ),
+    "sentadilla_hack" to Dibujo(
+        equipo = "M92 45L156 156V178M104 66V178M172 171L206 151V178M84 178H220",
+        poses = listOf(
+            Pose(146, 103, -30, Hasta(178, 158, 1, pie = -30), Angulos(-5, 185)),
+            Pose(161, 129, -30, Hasta(178, 158, 1, pie = -30), Angulos(-5, 185)),
+        ),
+        accesorio = DiscosEnHombros,
+        principal = 1,
+        bajaPrimero = true,
+    ),
+    "sentadilla_smith" to Dibujo(
+        equipo = "M142 178V6H206V178M84 178H222",
+        poses = listOf(
+            Pose(146, 99, 0, Hasta(158, 166, 1), Angulos(-35, 155)),
+            Pose(127, 132, 24, Hasta(158, 166, 1), Angulos(-59, 131)),
+        ),
+        accesorio = DiscosEnHombros,
+        principal = 1,
+        bajaPrimero = true,
+    ),
+    "sentadilla_v" to Dibujo(
+        equipo = "M84 152V178M66 178H214",
+        poses = listOf(
+            Pose(140, 101, -10, Hasta(160, 166, 1), Hasta(143, 53, -1)),
+            Pose(124, 130, -14, Hasta(160, 166, 1), Hasta(124, 82, -1)),
+        ),
+        accesorio = RespaldoMovil(84, 152),
+        principal = 1,
+        bajaPrimero = true,
+    ),
+    "sentadilla_palanca" to Dibujo(
+        equipo = "M222 74V178M84 178H236",
+        poses = listOf(
+            Pose(118, 99, 10, Hasta(120, 166, 1), Hasta(146, 54, -1)),
+            Pose(92, 130, 40, Hasta(120, 166, 1), Hasta(143, 94, -1)),
+        ),
+        accesorio = Palanca(222, 74),
+        principal = 1,
+        bajaPrimero = true,
+    ),
+    "sentadilla_barra" to Dibujo(
+        equipo = SUELO,
+        poses = listOf(
+            Pose(146, 99, 4, PARADO, Angulos(-39, 151)),
+            Pose(118, 132, 34, PARADO, Angulos(-69, 121)),
+        ),
+        accesorio = DiscosEnHombros,
+        principal = 1,
+        bajaPrimero = true,
+    ),
     "extension_piernas" to Dibujo(
         equipo = ASIENTO_RESPALDO,
         poses = listOf(
@@ -368,6 +426,50 @@ internal val DIBUJOS: Map<String, Dibujo> = mapOf(
         accesorio = Mancuerna,
         principal = 1,
         bajaPrimero = true,
+    ),
+    "patada_gluteo_polea" to Dibujo(
+        equipo = "M84 178H222M202 178V40",
+        poses = listOf(
+            Pose(
+                140, 99, 16, Angulos(14, 4), Hasta(196, 76, -1),
+                otraPierna = Hasta(138, 166, 1), otroBrazo = Hasta(196, 66, -1),
+            ),
+            Pose(
+                140, 99, 24, Angulos(-40, -48), Hasta(196, 76, -1),
+                otraPierna = Hasta(138, 166, 1), otroBrazo = Hasta(196, 66, -1),
+            ),
+        ),
+        accesorio = CableTobillo(202, 164),
+        principal = 1,
+    ),
+    "maquina_abductores" to Dibujo(
+        equipo = "M150 56V136M120 142H180M150 142V178M124 178H176M180 128V142M120 128V142",
+        poses = listOf(
+            Pose(150, 126, 0, Puntos(161, 138, 161, 166), Puntos(180, 102, 180, 125)),
+            Pose(150, 126, 0, Puntos(190, 135, 196, 163), Puntos(180, 102, 180, 125)),
+        ),
+        accesorio = Almohadillas(1),
+        principal = 1,
+        vista = Vista.FRENTE,
+    ),
+    "hiperextension_banco" to Dibujo(
+        equipo = "M144 118L130 132M137 126V178M80 144L102 166M92 156V178M76 178H200",
+        poses = listOf(
+            Pose(140, 96, 45, Angulos(-45, -45), Angulos(-25, 105)),
+            Pose(140, 96, 130, Angulos(-45, -45), Angulos(-110, 20)),
+        ),
+        principal = 1,
+        bajaPrimero = true,
+    ),
+    "maquina_aductores" to Dibujo(
+        equipo = "M150 56V136M120 142H180M150 142V178M124 178H176M180 128V142M120 128V142",
+        poses = listOf(
+            Pose(150, 126, 0, Puntos(190, 135, 196, 163), Puntos(180, 102, 180, 125)),
+            Pose(150, 126, 0, Puntos(164, 138, 164, 166), Puntos(180, 102, 180, 125)),
+        ),
+        accesorio = Almohadillas(-1),
+        principal = 1,
+        vista = Vista.FRENTE,
     ),
     "curl_femoral_acostado" to Dibujo(
         equipo = "M118 138H206M130 138V178M194 138V178M100 178H222",

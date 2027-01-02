@@ -55,7 +55,7 @@ private val MUSCULO_FRENTE = mapOf(
     Musculo.PECHO to trazo("M-15 -47H15L13 -31H-13Z"),
     Musculo.ESPALDA to trazo("M-15 -47H15L9 -20H-9Z"),
     Musculo.ABDOMEN to trazo("M-10 -28H10L8 -5H-8Z"),
-    Musculo.GLUTEOS to trazo("M-12 -4H12V8H-12Z"),
+    Musculo.GLUTEOS to trazo("M-10 -5H-15Q-19 1 -16 9H-9ZM10 -5H15Q19 1 16 9H9Z"),
 )
 
 /** Sin [detalle], para las miniaturas, no se dibujan los pernos ni la cara: ahí solo ensucian. */
@@ -75,10 +75,14 @@ internal fun DrawScope.atleta(dibujo: Dibujo, t: Float, c: Colores, musculo: Mus
         brazo(cuerpo.brazo, c, musculo, detalle)
     }
 
+    detrasDelCuerpo(dibujo.accesorio, cuerpo, c)
     enLaPierna(dibujo.accesorio, cuerpo.pierna, c)
     if (lado) cuerpo.otroBrazo?.let { brazo(it, fondo, null, detalle) }
     if (dibujo.vista == Vista.ESPALDA) brazos()
-    cuerpo.otraPierna?.let { pierna(it, fondo, musculoFondo, lado, detalle) }
+    cuerpo.otraPierna?.let {
+        if (!lado) enLaPierna(dibujo.accesorio, it, c)
+        pierna(it, fondo, musculoFondo, lado, detalle)
+    }
     pierna(cuerpo.pierna, c, musculo, lado, detalle)
     torso(cuerpo, c, musculo, lado, detalle)
     cabeza(cuerpo, c, dibujo.vista, detalle)
@@ -93,7 +97,7 @@ internal fun DrawScope.atleta(dibujo: Dibujo, t: Float, c: Colores, musculo: Mus
 }
 
 private fun DrawScope.pierna(p: Tramo, c: Colores, musculo: Musculo?, lado: Boolean, detalle: Boolean) {
-    val muslo = musculo == Musculo.CUADRICEPS || musculo == Musculo.FEMORALES
+    val muslo = musculo == Musculo.CUADRICEPS || musculo == Musculo.FEMORALES || musculo == Musculo.ADUCTORES
     hueso(p.medio, p.fin, 13f, 8f, if (musculo == Musculo.PANTORRILLAS) ACTIVO else c.piel)
     hueso(p.inicio, p.medio, 17f, 12f, if (muslo) ACTIVO else c.piel)
     if (!muslo) {
@@ -176,8 +180,7 @@ private fun DrawScope.enLaMano(accesorio: Accesorio?, mano: Offset, giro: Float,
         }
         Agarre -> drawCircle(c.claro, 8f, mano)
         BarraDeLado -> {
-            drawCircle(c.claro, 16f, mano)
-            drawCircle(c.maquina, 11f, mano, style = Stroke(2f))
+            discos(mano, 16f, c)
         }
         is Poleas -> {
             val x = if (mano.x > EJE) accesorio.x.toFloat() else 2 * EJE - accesorio.x
@@ -185,7 +188,7 @@ private fun DrawScope.enLaMano(accesorio: Accesorio?, mano: Offset, giro: Float,
             drawCircle(c.claro, 7f, mano)
         }
         is Cable -> if (otraMano != null) cable(accesorio, mano, otraMano, c)
-        Barra, Plataforma, is Rodillo, null -> Unit
+        Barra, DiscosEnHombros, is Palanca, is RespaldoMovil, Plataforma, PlataformaConDiscos, is Rodillo, is Almohadillas, is CableTobillo, null -> Unit
     }
 }
 
@@ -198,6 +201,36 @@ private fun DrawScope.barra(izquierda: Offset, derecha: Offset, color: Color) {
             caja(lado * 52f - 2.5f, -11f, 5f, 22f, 2f, color)
         }
     }
+}
+
+private fun DrawScope.detrasDelCuerpo(accesorio: Accesorio?, cuerpo: Cuerpo, c: Colores) {
+    when (accesorio) {
+        DiscosEnHombros -> discos(cuerpo.brazo.fin, 20f, c)
+        is Palanca -> {
+            val eje = Offset(accesorio.x.toFloat(), accesorio.y.toFloat())
+            val apoyo = cuerpo.hombros + Offset(-6f, -9f)
+            drawLine(c.maquina, apoyo, eje, 7f, StrokeCap.Round)
+            drawLine(c.claro, apoyo, apoyo + (eje - apoyo) * 0.3f, 9f, StrokeCap.Round)
+            discos(apoyo + (eje - apoyo) * 0.72f, 16f, c)
+        }
+        is RespaldoMovil -> {
+            val giro = cuerpo.torso * PI.toFloat() / 180f
+            fun punto(x: Float, y: Float) =
+                cuerpo.cadera + Offset(x * cos(giro) - y * sin(giro), x * sin(giro) + y * cos(giro))
+            val abajo = punto(-18f, -4f)
+            drawLine(c.maquina, abajo, Offset(accesorio.x.toFloat(), accesorio.y.toFloat()), 7f, StrokeCap.Round)
+            drawLine(c.maquina, abajo, punto(-40f, -12f), 7f, StrokeCap.Round)
+            drawLine(c.claro, abajo, punto(-18f, -52f), 8f, StrokeCap.Round)
+            drawLine(c.claro, punto(-18f, -56f), punto(8f, -56f), 8f, StrokeCap.Round)
+            discos(punto(-40f, -12f), 16f, c)
+        }
+        else -> Unit
+    }
+}
+
+private fun DrawScope.discos(centro: Offset, radio: Float, c: Colores) {
+    drawCircle(c.claro, radio, centro)
+    drawCircle(c.maquina, radio * 0.7f, centro, style = Stroke(2f))
 }
 
 private fun DrawScope.cable(cable: Cable, mano: Offset, otra: Offset, c: Colores) {
@@ -228,6 +261,19 @@ private fun DrawScope.cable(cable: Cable, mano: Offset, otra: Offset, c: Colores
 private fun DrawScope.enLaPierna(accesorio: Accesorio?, p: Tramo, c: Colores) {
     when (accesorio) {
         Plataforma -> en(p.fin, p.pie) { caja(-20f, 8f, 50f, 8f, 4f, c.claro) }
+        PlataformaConDiscos -> en(p.fin, p.pie) {
+            caja(-20f, 8f, 50f, 8f, 4f, c.claro)
+            caja(2f, 14f, 6f, 16f, 2f, c.maquina)
+            discos(Offset(5f, 32f), 14f, c)
+        }
+        is CableTobillo -> {
+            drawLine(c.claro, Offset(accesorio.x.toFloat(), accesorio.y.toFloat()), p.fin, 2.5f)
+            drawCircle(c.claro, 7f, p.fin)
+        }
+        is Almohadillas -> {
+            val afuera = if (p.medio.x > EJE) 1 else -1
+            en(p.medio + Offset(11f * afuera * accesorio.lado, 0f), 0f) { caja(-3.5f, -13f, 7f, 26f, 3f, c.claro) }
+        }
         is Rodillo -> {
             val u = (p.fin - p.medio) / PANTORRILLA
             drawCircle(c.claro, 8f, p.medio + u * 28f + Offset(u.y, -u.x) * (13f * accesorio.lado))

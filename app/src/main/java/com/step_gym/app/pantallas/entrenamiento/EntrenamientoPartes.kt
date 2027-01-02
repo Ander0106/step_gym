@@ -69,7 +69,7 @@ import kotlinx.coroutines.flow.StateFlow
 
 /**
  * Un arco por serie: verde la hecha, del color elegido la que toca. Al descansar, la cuenta ocupa el lugar del
- * dibujo: así nada de la pantalla se mueve.
+ * dibujo: así nada de la pantalla se mueve. Un texto dice en qué etapa está: haciendo ejercicio o descansando.
  */
 @Composable
 internal fun Anillo(
@@ -83,7 +83,8 @@ internal fun Anillo(
     val segundos by descanso.collectAsStateWithLifecycle()
     val lado = if (LocalConfiguration.current.screenHeightDp < 700) 172.dp else 208.dp
     // Con letra grande el texto no cabe dentro del anillo y va debajo.
-    val letraGrande = LocalDensity.current.fontScale > 1.3f
+    val letra = LocalDensity.current.fontScale
+    val letraGrande = letra > 1.3f
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.size(lado), contentAlignment = Alignment.Center) {
             Canvas(Modifier.fillMaxSize()) {
@@ -107,13 +108,11 @@ internal fun Anillo(
                 }
             }
             when {
-                segundos == 0 -> Column(
-                    Modifier.padding(horizontal = 24.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
+                segundos == 0 -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     FiguraEjercicio(
                         estado.ejercicio.id,
-                        Modifier.fillMaxWidth().height(lado * 0.52f),
+                        // Abajo el anillo se angosta: con letra algo más grande, el dibujo cede lugar a los textos.
+                        Modifier.fillMaxWidth().padding(horizontal = 24.dp).height(lado * if (letra > 1.1f) 0.44f else 0.52f),
                         animada = true,
                         musculo = estado.ejercicio.musculos.first(),
                     )
@@ -172,13 +171,24 @@ private fun TextoSerie(estado: Entrenando, descansando: Boolean) {
         else -> stringResource(R.string.entreno_serie, estado.numeroSerie, estado.seriesObjetivo)
     }
     val soloDescansa = descansando && estado.corrigiendo == null && !estado.completo
+    if (!descansando && estado.corrigiendo == null && !estado.completo) {
+        Text(
+            stringResource(R.string.entreno_haciendo),
+            color = MaterialTheme.colorScheme.primary,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
+            softWrap = false,
+            style = MaterialTheme.typography.bodyMedium,
+        )
+    }
     Text(
         // La ficha marcada ya muestra cuál sigue. Con TalkBack se dice.
-        if (soloDescansa) stringResource(R.string.descanso_ahora) else serie,
+        if (soloDescansa) stringResource(R.string.descanso_titulo) else serie,
         Modifier.semantics {
             liveRegion = LiveRegionMode.Polite
             if (soloDescansa) contentDescription = serie
         },
+        color = if (soloDescansa) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurface,
         fontWeight = FontWeight.Bold,
         style = MaterialTheme.typography.bodyMedium,
     )

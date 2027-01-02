@@ -2,14 +2,14 @@ package com.step_gym.dominio.modelo
 
 import java.time.LocalDate
 
-enum class Musculo { CUADRICEPS, GLUTEOS, FEMORALES, PANTORRILLAS, ABDOMEN, PECHO, ESPALDA, HOMBROS, BICEPS, TRICEPS }
+enum class Musculo { CUADRICEPS, GLUTEOS, FEMORALES, ADUCTORES, PANTORRILLAS, ABDOMEN, PECHO, ESPALDA, HOMBROS, BICEPS, TRICEPS }
 
 /** Partes del cuerpo entre las que elige la persona. */
 enum class Zona { PECHO, ESPALDA, HOMBROS, BRAZOS, PIERNAS, ABDOMEN }
 
 val Musculo.zona: Zona
     get() = when (this) {
-        Musculo.CUADRICEPS, Musculo.GLUTEOS, Musculo.FEMORALES, Musculo.PANTORRILLAS -> Zona.PIERNAS
+        Musculo.CUADRICEPS, Musculo.GLUTEOS, Musculo.FEMORALES, Musculo.ADUCTORES, Musculo.PANTORRILLAS -> Zona.PIERNAS
         Musculo.ABDOMEN -> Zona.ABDOMEN
         Musculo.PECHO -> Zona.PECHO
         Musculo.ESPALDA -> Zona.ESPALDA

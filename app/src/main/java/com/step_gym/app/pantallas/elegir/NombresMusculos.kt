@@ -25,6 +25,7 @@ val Musculo.titulo: Int
     get() = when (this) {
         Musculo.CUADRICEPS -> R.string.grupo_cuadriceps
         Musculo.GLUTEOS -> R.string.grupo_gluteos
+        Musculo.ADUCTORES -> R.string.grupo_aductores
         Musculo.FEMORALES -> R.string.grupo_femorales
         Musculo.PANTORRILLAS -> R.string.grupo_pantorrillas
         else -> grupo.nombre
@@ -35,6 +36,7 @@ val Musculo.ubicacion: Int?
     get() = when (this) {
         Musculo.CUADRICEPS -> R.string.grupo_cuadriceps_donde
         Musculo.FEMORALES -> R.string.grupo_femorales_donde
+        Musculo.ADUCTORES -> R.string.grupo_aductores_donde
         else -> null
     }
 
@@ -69,14 +71,12 @@ val Equipo.icono: ImageVector
 
 /** "Espalda, bíceps y pecho". */
 @Composable
-fun nombresDe(grupos: List<Grupo>): String = enLista(grupos.map { stringResource(it.nombre) })
+fun nombresDe(grupos: List<Grupo>): String = enLista(grupos.map { stringResource(it.nombre).lowercase() })
 
-/** Junta con comas y una "y", con mayúscula solo al comienzo. */
+/** Junta con comas y una "y", y pone en mayúscula el comienzo. */
 @Composable
 fun enLista(textos: List<String>): String {
-    val nombres = textos.mapIndexed { i, texto ->
-        if (i == 0) texto.replaceFirstChar(Char::uppercase) else texto.lowercase()
-    }
+    val nombres = textos.mapIndexed { i, texto -> if (i == 0) texto.replaceFirstChar(Char::uppercase) else texto }
     if (nombres.size < 2) return nombres.joinToString()
     return stringResource(R.string.lista_y, nombres.dropLast(1).joinToString(), nombres.last())
 }

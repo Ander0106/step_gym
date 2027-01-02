@@ -54,6 +54,7 @@ class EntrenamientoCompletoTest {
         regla.elegirPlan()
         regla.tocar("Empezar")
         regla.esperar("Serie 1 de 3")
+        regla.onNodeWithText("Haciendo ejercicio").assertIsDisplayed()
 
         regla.onNodeWithText(ayuda, substring = true).assertIsDisplayed()
 
@@ -67,11 +68,13 @@ class EntrenamientoCompletoTest {
         guardarSerie("Serie 1: 42,5 kg × 12")
         // La cuenta va en el anillo: al descansar nada se mueve de lugar.
         regla.esperar("Saltar descanso")
-        regla.esperar("Descansa")
+        regla.esperar("Descansando")
+        regla.onNodeWithText("Haciendo ejercicio").assertDoesNotExist()
         regla.onNodeWithText(ayuda, substring = true).assertDoesNotExist()
         assertEquals(antes, regla.lugarDe("repeticiones"))
         regla.onNodeWithContentDescription("Saltar descanso").performClick()
-        regla.waitUntil(5_000) { regla.onAllNodesWithText("Descansa").fetchSemanticsNodes().isEmpty() }
+        regla.waitUntil(5_000) { regla.onAllNodesWithText("Descansando").fetchSemanticsNodes().isEmpty() }
+        regla.onNodeWithText("Haciendo ejercicio").assertExists()
         assertEquals(antes, regla.lugarDe("repeticiones"))
 
         // Las series se suman y se quitan a los costados de sus fichas.
@@ -85,6 +88,7 @@ class EntrenamientoCompletoTest {
         regla.esperar("Serie 2 de 2")
         regla.onNodeWithContentDescription("Quitar una serie").performScrollTo().performClick()
         regla.esperar("1 serie lista")
+        regla.onNodeWithText("Haciendo ejercicio").assertDoesNotExist()
         regla.onNodeWithContentDescription("Quitar una serie").assertIsNotEnabled()
         repeat(2) { regla.onNodeWithContentDescription("Agregar una serie").performScrollTo().performClick() }
         regla.esperar("Serie 2 de 3")
@@ -347,14 +351,16 @@ class EntrenamientoCompletoTest {
         // Lo de hoy va marcado y no se vuelve a sumar.
         regla.onNodeWithText("Piernas").performScrollTo().performClick()
         // Cerrado dice cuántos ya están; abierto, cuáles.
-        regla.esperar("Prensa y extensión")
+        regla.esperar("Prensa, prensa a 45°, sentadilla hack, sentadilla en V, sentadilla Smith y extensión")
         regla.onNodeWithText("Prensa de piernas").assertDoesNotExist()
         abrirGrupo("Máquinas")
         regla.esperar("Prensa de piernas")
         regla.esperar("Ya está en tu rutina")
         // Piernas se divide por músculo; pecho, que es uno solo, no.
-        listOf("Cuádriceps", "Glúteos", "Femorales", "Pantorrillas").forEach { regla.onNodeWithText(it).assertExists() }
+        listOf("Cuádriceps", "Glúteos", "Femorales", "Aductores", "Pantorrillas").forEach { regla.onNodeWithText(it).assertExists() }
         abrirGrupo("Máquinas", 1)
+        regla.esperar("Hiperextensión en banco")
+        abrirGrupo("Máquinas", 2)
         regla.onNodeWithText("Curl femoral acostado").performScrollTo().performClick()
         regla.esperar("Leer más")
         regla.onNodeWithContentDescription("Volver").performClick()

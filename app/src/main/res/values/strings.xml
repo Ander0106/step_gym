@@ -18,6 +18,7 @@
     </plurals>
 
     <string name="musculo_cuadriceps">cuádriceps</string>
+    <string name="musculo_aductores">parte interna del muslo</string>
     <string name="musculo_gluteos">glúteos</string>
     <string name="musculo_femorales">parte de atrás del muslo</string>
     <string name="musculo_pantorrillas">pantorrillas</string>
@@ -118,6 +119,8 @@
     <string name="elegir_reciente">Trabajaste %1$s hoy o ayer. Mejor espera un día más o elige otra zona.</string>
     <string name="grupo_cuadriceps">Cuádriceps</string>
     <string name="grupo_cuadriceps_donde">Parte de adelante del muslo</string>
+    <string name="grupo_aductores">Aductores</string>
+    <string name="grupo_aductores_donde">Parte interna del muslo</string>
     <string name="grupo_gluteos">Glúteos</string>
     <string name="grupo_femorales">Femorales</string>
     <string name="grupo_femorales_donde">Parte de atrás del muslo</string>
@@ -194,6 +197,7 @@
     <string name="plan_sin_revisar">Un entrenador todavía no revisó este plan.</string>
 
     <string name="entreno_posicion">Ejercicio %1$d de %2$d</string>
+    <string name="entreno_haciendo">Haciendo ejercicio</string>
     <string name="entreno_serie">Serie %1$d de %2$d</string>
     <string name="entreno_primera_vez">Es tu primera vez. Empieza liviano: que te sobren unas 3 repeticiones.</string>
     <string name="entreno_primera_vez_sin_peso">Es tu primera vez. Hazlo con calma y detente si pierdes la postura.</string>
@@ -287,7 +291,6 @@
     <string name="descanso_mas_leer">Sumar 15 segundos</string>
     <string name="descanso_saltar">Saltar</string>
     <string name="descanso_saltar_leer">Saltar descanso</string>
-    <string name="descanso_ahora">Descansa</string>
     <string name="descanso_titulo">Descansando</string>
     <string name="descanso_fin">Descanso terminado</string>
     <string name="descanso_fin_texto">Ya puedes hacer la siguiente serie.</string>

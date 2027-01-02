@@ -14,7 +14,7 @@ Las etapas siguientes están en [plan.md](plan.md); sus requisitos se escriben a
 | R3 | Registrar una serie | Con un toque se guardan peso y repeticiones, o segundos |
 | R4 | Cambiar los valores | Se puede usar + y −, o escribir el número |
 | R5 | Recordar la última vez | Se ven peso y repeticiones de la última sesión terminada con ese ejercicio |
-| R6 | Descansar entre series | Empieza una cuenta de 90 segundos que se puede saltar o alargar. Se ve grande en el anillo, en el lugar del dibujo, y nada más se mueve de lugar. Antes de la primera serie de cada entrenamiento, una frase explica que el descanso empieza al tocar "Serie lista" |
+| R6 | Descansar entre series | Empieza una cuenta de 90 segundos que se puede saltar o alargar. Se ve grande en el anillo, en el lugar del dibujo, y nada más se mueve de lugar. El anillo dice la etapa: "Haciendo ejercicio" o "Descansando". Antes de la primera serie de cada entrenamiento, una frase explica que el descanso empieza al tocar "Serie lista" |
 | R7 | Continuar tras cerrar la app | Vuelve al mismo ejercicio, con todas las series y el descanso correcto |
 | R8 | Terminar o cancelar | Está en el menú ⋯ del entrenamiento, separado del resto. Terminar guarda y muestra el resumen; cancelar pide confirmación |
 | R9 | Ver el resumen | Muestra ejercicios, series y duración, primero lo que mejoró con la vez anterior y después el resto. "Listo" queda siempre a la vista. Si todo es nuevo, una sola frase dice que la próxima vez se verá el avance |
@@ -113,7 +113,7 @@ Volver a cargar un archivo exportado.
 
 | Id | Requisito | Se cumple cuando |
 |---|---|---|
-| R37 | Más ejercicios | Hay 54, cada uno con dibujo, fuente y otra opción de su zona y nivel |
+| R37 | Más ejercicios | Hay 64, cada uno con dibujo, fuente y otra opción de su zona y nivel |
 | R60 | Ejercicios por equipo | Al elegir, cada músculo se divide en barra, mancuernas, poleas, máquinas y sin equipo. Los grupos empiezan cerrados, dicen qué traen, cuántos ya están en la rutina y cuántos se eligieron, y se abren al tocarlos. Si un músculo usa un solo equipo, va la lista directa |
 | R38 | Leer la fuente | Desde Cómo se hace se abre la página en el navegador |
 | R39 | Recordar los días de entrenar | Se eligen días y hora; propone los del plan y viene apagado. Ajustes muestra la hora elegida |

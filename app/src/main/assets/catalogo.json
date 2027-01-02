@@ -36,6 +36,181 @@
       "revisadoPor": "Instructor, 2026-12"
     },
     {
+      "id": "prensa_45",
+      "nombre": "Prensa inclinada a 45°",
+      "corto": "prensa a 45°",
+      "nivelMinimo": 1,
+      "musculos": [
+        "CUADRICEPS",
+        "GLUTEOS"
+      ],
+      "equipo": "MAQUINA",
+      "medicion": "PESO_REPETICIONES",
+      "conteoPeso": "TOTAL",
+      "pesoInicial": 2000,
+      "pasoPeso": 500,
+      "valorInicial": 12,
+      "valorObjetivo": 12,
+      "ajustes": "Recuéstate con la espalda y la cadera bien apoyadas. Anota solo los discos, sumando los dos lados.",
+      "pasos": [
+        "Pon los pies al ancho de los hombros, en el centro de la plataforma, y quita los seguros.",
+        "Baja la plataforma despacio, hasta que las rodillas queden a unos 90°.",
+        "Empuja con todo el pie hasta casi estirar las piernas. Al terminar, vuelve a poner los seguros."
+      ],
+      "errores": [
+        "Estirar las rodillas de golpe hasta bloquearlas.",
+        "Bajar tanto que la cadera se despegue del asiento."
+      ],
+      "alternativas": [
+        "prensa_piernas",
+        "sentadilla_mancuerna"
+      ],
+      "fuentes": [
+        "https://www.strengthlog.com/leg-press/"
+      ],
+      "revisadoPor": null
+    },
+    {
+      "id": "sentadilla_hack",
+      "nombre": "Sentadilla hack",
+      "corto": "sentadilla hack",
+      "nivelMinimo": 1,
+      "musculos": [
+        "CUADRICEPS",
+        "GLUTEOS"
+      ],
+      "equipo": "MAQUINA",
+      "medicion": "PESO_REPETICIONES",
+      "conteoPeso": "TOTAL",
+      "pesoInicial": 1000,
+      "pasoPeso": 250,
+      "valorInicial": 12,
+      "valorObjetivo": 12,
+      "ajustes": "Apoya la espalda en el respaldo y los hombros debajo de las almohadillas. Pruébala primero sin discos. Anota solo los discos, sumando los dos lados.",
+      "pasos": [
+        "Pon los pies al ancho de los hombros, en el centro de la plataforma, y quita los seguros.",
+        "Baja despacio doblando las rodillas, sin despegar la espalda.",
+        "Empuja con todo el pie para subir, sin bloquear las rodillas."
+      ],
+      "errores": [
+        "Levantar los talones.",
+        "Dejar que las rodillas se junten."
+      ],
+      "alternativas": [
+        "prensa_piernas",
+        "prensa_45"
+      ],
+      "fuentes": [
+        "https://www.strengthlog.com/hack-squat-machine/"
+      ],
+      "revisadoPor": null
+    },
+    {
+      "id": "sentadilla_v",
+      "nombre": "Sentadilla en V (V-squat)",
+      "corto": "sentadilla en V",
+      "nivelMinimo": 1,
+      "musculos": [
+        "CUADRICEPS",
+        "GLUTEOS"
+      ],
+      "equipo": "MAQUINA",
+      "medicion": "PESO_REPETICIONES",
+      "conteoPeso": "TOTAL",
+      "pesoInicial": 1000,
+      "pasoPeso": 250,
+      "valorInicial": 12,
+      "valorObjetivo": 12,
+      "ajustes": "Apoya la espalda en el respaldo y los hombros debajo de las almohadillas, mirando hacia afuera de la máquina. Pruébala primero sin discos. Anota solo los discos, sumando los dos lados.",
+      "pasos": [
+        "Pon los pies al ancho de los hombros, un poco adelante, y quita el seguro.",
+        "Baja despacio doblando las rodillas, sin despegar la espalda del respaldo.",
+        "Empuja con todo el pie para subir, sin bloquear las rodillas. Al terminar, pon el seguro."
+      ],
+      "errores": [
+        "Levantar los talones.",
+        "Dejar que las rodillas se junten."
+      ],
+      "alternativas": [
+        "prensa_piernas",
+        "sentadilla_hack"
+      ],
+      "fuentes": [
+        "https://www.inspireusafoundation.org/v-squat"
+      ],
+      "revisadoPor": null
+    },
+    {
+      "id": "sentadilla_smith",
+      "nombre": "Sentadilla en máquina Smith",
+      "corto": "sentadilla Smith",
+      "nivelMinimo": 1,
+      "musculos": [
+        "CUADRICEPS",
+        "GLUTEOS"
+      ],
+      "equipo": "MAQUINA",
+      "medicion": "PESO_REPETICIONES",
+      "conteoPeso": "TOTAL",
+      "pesoInicial": 1000,
+      "pasoPeso": 250,
+      "valorInicial": 12,
+      "valorObjetivo": 12,
+      "ajustes": "Es la barra que sube y baja por rieles. Ponla a la altura de los hombros y pon los topes un poco más abajo de donde llegas. Anota solo los discos, sumando los dos lados.",
+      "pasos": [
+        "Apoya la barra sobre la espalda alta, no en el cuello, con los pies un poco adelante. Gírala para soltarla.",
+        "Baja despacio, como si te sentaras, con el pecho arriba.",
+        "Empuja el suelo para subir. Al terminar, gira la barra para engancharla."
+      ],
+      "errores": [
+        "Poner los pies muy adelante o muy atrás.",
+        "Dejar que las rodillas se junten."
+      ],
+      "alternativas": [
+        "prensa_piernas",
+        "sentadilla_mancuerna"
+      ],
+      "fuentes": [
+        "https://www.strengthlog.com/smith-machine-squat/"
+      ],
+      "revisadoPor": null
+    },
+    {
+      "id": "sentadilla_barra",
+      "nombre": "Sentadilla con barra",
+      "corto": "sentadilla",
+      "nivelMinimo": 1,
+      "musculos": [
+        "CUADRICEPS",
+        "GLUTEOS"
+      ],
+      "equipo": "BARRA",
+      "medicion": "PESO_REPETICIONES",
+      "conteoPeso": "TOTAL",
+      "pesoInicial": 2000,
+      "pasoPeso": 250,
+      "valorInicial": 12,
+      "valorObjetivo": 12,
+      "ajustes": "Hazla dentro de la jaula, con los seguros a la altura de tu cadera cuando estás abajo. Cuenta también el peso de la barra: la grande pesa unos 20 kg. Empieza con la barra sola.",
+      "pasos": [
+        "Apoya la barra sobre la espalda alta, no en el cuello. Da un paso atrás y pon los pies al ancho de los hombros.",
+        "Baja despacio, como si te sentaras, con el pecho arriba y la espalda recta.",
+        "Empuja el suelo con todo el pie para subir."
+      ],
+      "errores": [
+        "Encorvar la espalda.",
+        "Levantar los talones o dejar que las rodillas se junten."
+      ],
+      "alternativas": [
+        "sentadilla_smith",
+        "sentadilla_mancuerna"
+      ],
+      "fuentes": [
+        "https://www.acefitness.org/resources/everyone/exercise-library/11/back-squat/"
+      ],
+      "revisadoPor": null
+    },
+    {
       "id": "extension_piernas",
       "nombre": "Extensión de piernas",
       "corto": "extensión",
@@ -1456,6 +1631,180 @@
         "https://www.acefitness.org/resources/pros/expert-articles/5028/6-lower-body-exercises-to-do-instead-of-squats/"
       ],
       "revisadoPor": "Instructor, 2026-12"
+    },
+    {
+      "id": "patada_gluteo_polea",
+      "nombre": "Patada de glúteo en polea",
+      "corto": "patada",
+      "nivelMinimo": 1,
+      "musculos": [
+        "GLUTEOS",
+        "FEMORALES"
+      ],
+      "equipo": "POLEA",
+      "medicion": "PESO_REPETICIONES",
+      "conteoPeso": "TOTAL",
+      "pesoInicial": 500,
+      "pasoPeso": 250,
+      "valorInicial": 12,
+      "valorObjetivo": 12,
+      "ajustes": "Pon la polea abajo de todo y ajusta la tobillera. Da un paso atrás, para que el cable quede tirante. Haz las repeticiones con cada pierna.",
+      "pasos": [
+        "Mira hacia la polea, sujétate de la máquina e inclina un poco el tronco. Dobla apenas la pierna de apoyo.",
+        "Lleva la pierna del cable hacia atrás, casi estirada, apretando el glúteo.",
+        "Vuelve despacio, sin que el cable se afloje."
+      ],
+      "errores": [
+        "Arquear la espalda para subir más la pierna.",
+        "Balancear la pierna con impulso."
+      ],
+      "alternativas": [
+        "puente_gluteos",
+        "hiperextension_banco"
+      ],
+      "fuentes": [
+        "https://www.puregym.com/exercises/glutes/glute-kickbacks/cable-kickbacks/"
+      ],
+      "revisadoPor": null
+    },
+    {
+      "id": "maquina_abductores",
+      "nombre": "Máquina de abductores (abrir)",
+      "corto": "abductores",
+      "enfoque": "Costado del glúteo",
+      "nivelMinimo": 1,
+      "musculos": [
+        "GLUTEOS"
+      ],
+      "equipo": "MAQUINA",
+      "medicion": "PESO_REPETICIONES",
+      "conteoPeso": "TOTAL",
+      "pesoInicial": 1500,
+      "pasoPeso": 250,
+      "valorInicial": 12,
+      "valorObjetivo": 12,
+      "ajustes": "Pon las almohadillas por fuera de las rodillas y empieza con las piernas juntas.",
+      "pasos": [
+        "Siéntate con la espalda apoyada y toma los agarres.",
+        "Abre las piernas empujando con las rodillas, hasta donde llegues sin dolor.",
+        "Vuelve despacio, sin dejar que las pesas choquen."
+      ],
+      "errores": [
+        "Abrir de golpe, con impulso.",
+        "Mover el tronco para ayudarte."
+      ],
+      "alternativas": [
+        "puente_gluteos",
+        "hiperextension_banco"
+      ],
+      "fuentes": [
+        "https://www.puregym.com/exercises/legs/inner-outer-thigh/seated-hip-abduction/"
+      ],
+      "revisadoPor": null
+    },
+    {
+      "id": "sentadilla_palanca",
+      "nombre": "Sentadilla con palanca",
+      "corto": "sentadilla con palanca",
+      "nivelMinimo": 1,
+      "musculos": [
+        "GLUTEOS",
+        "CUADRICEPS"
+      ],
+      "equipo": "MAQUINA",
+      "medicion": "PESO_REPETICIONES",
+      "conteoPeso": "TOTAL",
+      "pesoInicial": 1000,
+      "pasoPeso": 250,
+      "valorInicial": 12,
+      "valorObjetivo": 12,
+      "ajustes": "Párate mirando hacia la máquina, con los hombros debajo de las almohadillas. Pruébala primero sin discos. Anota solo los discos, sumando los dos lados.",
+      "pasos": [
+        "Toma los agarres, pon los pies al ancho de los hombros y quita el seguro.",
+        "Lleva la cadera hacia atrás y baja despacio, con la espalda recta.",
+        "Empuja con todo el pie y aprieta los glúteos para subir. Al terminar, pon el seguro."
+      ],
+      "errores": [
+        "Encorvar la espalda.",
+        "Levantar los talones o dejar que las rodillas se junten."
+      ],
+      "alternativas": [
+        "hiperextension_banco",
+        "puente_gluteos"
+      ],
+      "fuentes": [
+        "https://loadmuscle.com/exercises/lever-squat-plate-loaded"
+      ],
+      "revisadoPor": null
+    },
+    {
+      "id": "hiperextension_banco",
+      "nombre": "Hiperextensión en banco",
+      "corto": "hiperextensión",
+      "nivelMinimo": 1,
+      "musculos": [
+        "GLUTEOS",
+        "FEMORALES"
+      ],
+      "equipo": "MAQUINA",
+      "medicion": "REPETICIONES",
+      "conteoPeso": null,
+      "pesoInicial": null,
+      "pasoPeso": null,
+      "valorInicial": 12,
+      "valorObjetivo": 12,
+      "ajustes": "Ajusta la almohadilla para que quede justo debajo de la cadera: el tronco tiene que poder doblarse libre. Traba los talones.",
+      "pasos": [
+        "Cruza los brazos sobre el pecho, con el cuerpo en línea recta.",
+        "Baja el tronco despacio, doblándote desde la cadera y con la espalda recta.",
+        "Aprieta los glúteos y sube hasta quedar otra vez en línea recta."
+      ],
+      "errores": [
+        "Subir de más y arquear la espalda.",
+        "Bajar encorvando la espalda. Si te duele, elige otro ejercicio."
+      ],
+      "alternativas": [
+        "puente_gluteos",
+        "peso_muerto_rumano"
+      ],
+      "fuentes": [
+        "https://fitnessvolt.com/45-degree-hyperextension/"
+      ],
+      "revisadoPor": null
+    },
+    {
+      "id": "maquina_aductores",
+      "nombre": "Máquina de aductores (cerrar)",
+      "corto": "aductores",
+      "nivelMinimo": 1,
+      "musculos": [
+        "ADUCTORES"
+      ],
+      "equipo": "MAQUINA",
+      "medicion": "PESO_REPETICIONES",
+      "conteoPeso": "TOTAL",
+      "pesoInicial": 1500,
+      "pasoPeso": 250,
+      "valorInicial": 12,
+      "valorObjetivo": 12,
+      "ajustes": "Pon las almohadillas por dentro de las rodillas. Empieza con una apertura cómoda, sin que te tire.",
+      "pasos": [
+        "Siéntate con la espalda apoyada y toma los agarres.",
+        "Cierra las piernas apretando las almohadillas, hasta casi juntarlas.",
+        "Deja que se abran despacio, hasta donde empezaste."
+      ],
+      "errores": [
+        "Empezar con las piernas demasiado abiertas.",
+        "Cerrar de golpe y dejar que las pesas choquen."
+      ],
+      "alternativas": [
+        "prensa_piernas",
+        "sentadilla_mancuerna"
+      ],
+      "fuentes": [
+        "https://www.puregym.com/exercises/legs/inner-outer-thigh/seated-hip-adduction/"
+      ],
+      "revisadoPor": null
     },
     {
       "id": "curl_femoral_acostado",

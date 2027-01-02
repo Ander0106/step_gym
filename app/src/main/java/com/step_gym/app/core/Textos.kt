@@ -74,6 +74,7 @@ val Musculo.nombre: Int
     get() = when (this) {
         Musculo.CUADRICEPS -> R.string.musculo_cuadriceps
         Musculo.GLUTEOS -> R.string.musculo_gluteos
+        Musculo.ADUCTORES -> R.string.musculo_aductores
         Musculo.FEMORALES -> R.string.musculo_femorales
         Musculo.PANTORRILLAS -> R.string.musculo_pantorrillas
         Musculo.ABDOMEN -> R.string.musculo_abdomen

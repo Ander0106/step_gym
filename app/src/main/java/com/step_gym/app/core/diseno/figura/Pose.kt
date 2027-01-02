@@ -53,7 +53,17 @@ internal object Barra : Accesorio
 
 /** La misma barra vista de costado: solo se ve el disco. */
 internal object BarraDeLado : Accesorio
+
+/** Discos a la altura de los hombros, por detrás del cuerpo: no tapan la cara. */
+internal object DiscosEnHombros : Accesorio
 internal object Plataforma : Accesorio
+
+/** Brazo con discos que descansa en los hombros y gira en ([x], [y]), delante de la persona. */
+internal class Palanca(val x: Int, val y: Int) : Accesorio
+
+/** Respaldo con hombreras y discos que baja con la espalda y gira en ([x], [y]), detrás de la persona. */
+internal class RespaldoMovil(val x: Int, val y: Int) : Accesorio
+internal object PlataformaConDiscos : Accesorio
 
 /** Un cable por mano, desde las dos columnas. [x] e [y] son de la polea derecha; la otra es su espejo. */
 internal class Poleas(val x: Int, val y: Int) : Accesorio
@@ -64,8 +74,14 @@ internal class Cable(val x: Int, val y: Int, val agarre: AgarrePolea = AgarrePol
 /** Todos se toman con las dos manos: el dibujo tiene que llevar el otro brazo. */
 internal enum class AgarrePolea { BARRA, TRIANGULO, SOGA }
 
+/** Cable de una polea, que está en ([x], [y]), enganchado al tobillo. */
+internal class CableTobillo(val x: Int, val y: Int) : Accesorio
+
 /** Rodillo de la máquina: [lado] 1 delante del tobillo, -1 detrás. */
 internal class Rodillo(val lado: Int) : Accesorio
+
+/** Apoyos de la máquina en las rodillas, de frente: [lado] 1 por fuera, -1 por dentro. */
+internal class Almohadillas(val lado: Int) : Accesorio
 
 /** [bajaPrimero]: el ejercicio empieza por la parte lenta, como la sentadilla. */
 internal class Dibujo(
